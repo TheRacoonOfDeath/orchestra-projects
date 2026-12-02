@@ -1044,7 +1044,9 @@ check(sent and sent[0].get("from_name") == "Orchestra",
 _, page = conductor.get(manage_url(spring, "assignments"))
 check(CHANGES_NOTICE not in text(page), "informed changes are forgotten")
 
-_, page = organizer.get(EMAIL + "&orchestra_view=automatic" if "?" in EMAIL else EMAIL + "?orchestra_view=automatic")
+# The tab shows one automatic email at a time (orchestra-email 0.13), chosen in the URL.
+_, page = organizer.get(EMAIL + ("&" if "?" in EMAIL else "?")
+                        + "orchestra_view=automatic&orchestra_automatic=orchestra_projects_changed_parts")
 check("Changed parts" in page and "{changes}" in page, "organizers change the text of the automatic email")
 form = next((f for f in re.findall(r"<form.*?</form>", page, flags=re.S) if "orchestra_email_automatic" in f), "")
 organizer.post("/wp-admin/admin-post.php", {
