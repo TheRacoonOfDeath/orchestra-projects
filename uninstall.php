@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Removes all projects, programs, participation, assignments, project fields and their answers when
- * the plugin is deleted.
+ * Removes all projects, programs, participation (with the payments of fees), assignments, project
+ * fields and their answers and the default bank details when the plugin is deleted.
  *
  * Deactivating the plugin intentionally keeps all data.
  */
@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Orchestra\Projects\Database\Schema;
 use Orchestra\Projects\Email\DeadlineReminder;
+use Orchestra\Projects\Fee\FeeRepository;
 use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Project\ProjectPostType;
 
@@ -37,4 +38,5 @@ foreach ($orchestraProjectsIds as $orchestraProjectsId) {
 
 (new Schema($orchestraProjectsDatabase))->drop();
 delete_option(ProjectFields::OPTION);
+delete_option(FeeRepository::OPTION);
 wp_clear_scheduled_hook(DeadlineReminder::CRON_HOOK);

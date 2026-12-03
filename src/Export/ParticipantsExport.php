@@ -9,6 +9,8 @@ use Orchestra\Members\Member;
 use Orchestra\Members\MembersService;
 use Orchestra\Members\Profile\Profile;
 use Orchestra\Members\Profile\ProfileField;
+use Orchestra\Projects\Fee\FeeService;
+use Orchestra\Projects\Fee\Money;
 use Orchestra\Projects\Field\ProjectAnswers;
 use Orchestra\Projects\Field\ProjectField;
 use Orchestra\Projects\Participation\Participation;
@@ -19,7 +21,8 @@ use Orchestra\Projects\Participation\ParticipationStatus;
 /**
  * The accepted participants of a project as a table: last name, first name, email address, birth
  * date and age at the start of the project, one column per profile field, one per project field the
- * project shows, the member's comment and the organizers' note. Below them, the number of
+ * project shows, the fee with when it was marked as paid and verified (if the project has a fee), the
+ * member's comment and the organizers' note. Below them, the number of
  * participants per answer of every choice list (e.g. 5 vegetarian, 3 vegan). Profile values,
  * answers, comments and notes are for organizers; the caller checks the capabilities.
  */
@@ -33,6 +36,7 @@ final class ParticipantsExport
         private readonly MembersService $members,
         private readonly ?ProjectAnswers $answers = null,
         private readonly bool $birthDates = false,
+        private readonly ?FeeService $fees = null,
     ) {
     }
 
@@ -58,6 +62,23 @@ final class ParticipantsExport
         foreach ($this->participations->forProject($projectId, ParticipationStatus::Accepted) as $participation) {
             $participations[$participation->userId ?? 0] = $participation;
         }
+        $fees = $this->fees;
+        $fee = $fees?->fee($project);
+        $payments = null;
+        if ($fees !== null && $fee !== null) {
+            $payments = [];
+            foreach ($participations as $userId => $participation) {
+                $variant = $fees->due($fee, $participation);
+                $payments[$userId] = [
+                    $variant === null
+                        ? \__('member chooses', 'orchestra-projects')
+                        : Money::format($fee->amountOf($variant))
+                            . ($fee->discounted === null ? '' : ' (' . $variant->label() . ')'),
+                    self::gmtDate($participation->paidAt),
+                    self::gmtDate($participation->paymentVerifiedAt),
+                ];
+            }
+        }
         $people = [];
         foreach ($userIds as $userId) {
             $member = $this->members->member($userId);
@@ -78,8 +99,17 @@ final class ParticipantsExport
             $this->answers?->fields($project) ?? [],
             $this->answers?->forProject($project) ?? [],
             $this->birthDates,
-            $project->startDate
+            $project->startDate,
+            $payments
         );
+    }
+
+    /**
+     * A UTC date and time of the database as a date in the CSV date format, or "".
+     */
+    private static function gmtDate(?string $dateTime): string
+    {
+        return $dateTime === null ? '' : self::date(\get_date_from_gmt($dateTime, 'Y-m-d'));
     }
 
     /**
@@ -92,6 +122,8 @@ final class ParticipantsExport
      * @param array<int, array<string, string>> $projectAnswers user ID => field ID => answer
      * @param bool $birthDates Whether to add the birth date and the age at the start of the project
      * @param string|null $startDate The start of the project (Y-m-d), for the age
+     * @param array<int, array{string, string, string}>|null $payments user ID => fee, marked as paid,
+     *     verified; null if the project has no fee
      * @return list<list<string>> the headings first, the counts of the choice lists last
      */
     public static function table(
@@ -101,6 +133,7 @@ final class ParticipantsExport
         array $projectAnswers = [],
         bool $birthDates = false,
         ?string $startDate = null,
+        ?array $payments = null,
     ): array {
         $rows = [];
         $answers = [];
@@ -126,6 +159,9 @@ final class ParticipantsExport
                 $answers['project:' . $field->id][] = $value;
                 $row[] = $value === '' && $field->type !== ProjectField::TYPE_CHECKBOX ? '' : $field->display($value);
             }
+            if ($payments !== null) {
+                \array_push($row, ...($payments[$member->id] ?? ['', '', '']));
+            }
             $row[] = $comment;
             $row[] = $note;
             $rows[] = $row;
@@ -141,6 +177,11 @@ final class ParticipantsExport
                 : []),
             ...\array_map(static fn (ProfileField $field): string => $field->label, $fields),
             ...\array_map(static fn (ProjectField $field): string => $field->label, $projectFields),
+            ...($payments === null ? [] : [
+                \__('Fee', 'orchestra-projects'),
+                \__('Marked as paid', 'orchestra-projects'),
+                \__('Payment verified', 'orchestra-projects'),
+            ]),
             \__('Comment', 'orchestra-projects'),
             \__('Organizer note', 'orchestra-projects'),
         ];

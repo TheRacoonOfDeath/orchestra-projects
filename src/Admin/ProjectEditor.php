@@ -13,7 +13,7 @@ use Orchestra\Projects\Ui\ProjectFormView;
 use WP_Post;
 
 /**
- * The meta boxes for dates, staff and project fields on the project edit screen in wp-admin. They show the fields
+ * The meta boxes for dates, staff, project fields and fee on the project edit screen in wp-admin. They show the fields
  * of {@see ProjectFormView} and are saved by {@see ProjectFormHandler}, like the projects page.
  */
 final class ProjectEditor
@@ -45,6 +45,7 @@ final class ProjectEditor
         \add_meta_box('orchestra-projects-dates', $dates, [$this, 'renderDates'], null, 'side');
         \add_meta_box('orchestra-projects-staff', $staff, [$this, 'renderStaff']);
         \add_meta_box('orchestra-projects-fields', \__('Questions', 'orchestra-projects'), [$this, 'renderFields']);
+        \add_meta_box('orchestra-projects-fee', \__('Fee', 'orchestra-projects'), [$this, 'renderFee']);
     }
 
 
@@ -80,6 +81,15 @@ final class ProjectEditor
     public function renderFields(WP_Post $post): void
     {
         echo '<div class="orchestra orchestra--admin">' . $this->form->fieldChoice($post->ID) . '</div>'; // escaped
+    }
+
+    /**
+     * @internal Meta box callback.
+     */
+    public function renderFee(WP_Post $post): void
+    {
+        $html = $this->form->feeFields($this->projects->find($post->ID));
+        echo '<div class="orchestra orchestra--admin">' . $html . '</div>'; // escaped by the view
     }
 
     /**

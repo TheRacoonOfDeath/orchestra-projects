@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 15:48+0100\n"
+"POT-Creation-Date: 2026-12-03 14:38+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -23,53 +23,54 @@ msgstr "Ehemaliges Mitglied"
 msgid "%s (inactive)"
 msgstr "%s (inaktiv)"
 
-#: src/Admin/ProjectActions.php:77 src/Admin/ProjectActions.php:309
-#: src/Admin/ProjectsPage.php:124 src/ProjectsService.php:140
-#: src/Ui/ProjectsShortcode.php:99
+#: src/Admin/ProjectActions.php:80 src/Admin/ProjectActions.php:314
+#: src/Admin/ProjectsPage.php:144 src/ProjectsService.php:140
+#: src/Ui/ProjectsShortcode.php:109
 msgid "The project does not exist."
 msgstr "Das Projekt existiert nicht."
 
-#: src/Admin/ProjectActions.php:92 src/Admin/ProjectActions.php:135
-#: src/Admin/ProjectActions.php:176 src/Export/AssignmentsPdfController.php:68
+#: src/Admin/ProjectActions.php:96 src/Admin/ProjectActions.php:139
+#: src/Admin/ProjectActions.php:180 src/Export/AssignmentsPdfController.php:68
 #: src/Export/ParticipantsExportController.php:87
-#: src/Frontend/AnswersController.php:57 src/Frontend/ResponseController.php:60
+#: src/Frontend/AnswersController.php:57 src/Frontend/FeeController.php:60
+#: src/Frontend/ResponseController.php:60
 msgid "You are not allowed to do this."
 msgstr "Du darfst das nicht tun."
 
-#: src/Admin/ProjectActions.php:104
+#: src/Admin/ProjectActions.php:108
 msgid "The changes are no longer listed. The members were not informed."
 msgstr ""
 "Die Änderungen werden nicht mehr angezeigt. Die Mitglieder wurden nicht "
 "informiert."
 
-#: src/Admin/ProjectActions.php:117 src/Admin/ProjectActions.php:314
+#: src/Admin/ProjectActions.php:121 src/Admin/ProjectActions.php:319
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: src/Admin/ProjectActions.php:144
+#: src/Admin/ProjectActions.php:148
 msgid "Please enter a name."
 msgstr "Bitte gib einen Namen ein."
 
-#: src/Admin/ProjectActions.php:163
+#: src/Admin/ProjectActions.php:167
 msgid "The project has been saved."
 msgstr "Das Projekt wurde gespeichert."
 
 #. translators: %s: name of the project
-#: src/Admin/ProjectActions.php:181
+#: src/Admin/ProjectActions.php:185
 #, php-format
 msgid "The project %s has been deleted."
 msgstr "Das Projekt %s wurde gelöscht."
 
-#: src/Admin/ProjectActions.php:183
+#: src/Admin/ProjectActions.php:187
 msgid "The project could not be deleted."
 msgstr "Das Projekt konnte nicht gelöscht werden."
 
-#: src/Admin/ProjectActions.php:222
+#: src/Admin/ProjectActions.php:227
 msgid "There are no changes to inform the members about."
 msgstr ""
 "Es gibt keine Änderungen, über die die Mitglieder informiert werden könnten."
 
-#: src/Admin/ProjectActions.php:227
+#: src/Admin/ProjectActions.php:232
 msgid ""
 "The parts changed in the meantime. Please check the changes again before "
 "informing the members."
@@ -78,14 +79,14 @@ msgstr ""
 "einmal, bevor du die Mitglieder informierst."
 
 #. translators: 1: number of members emailed, 2: number of members with changes
-#: src/Admin/ProjectActions.php:238
+#: src/Admin/ProjectActions.php:243
 #, php-format
 msgid "%1$d of %2$d members with changed parts are informed by email."
 msgstr ""
 "%1$d von %2$d Mitgliedern mit geänderten Stimmen werden per E-Mail "
 "informiert."
 
-#: src/Admin/ProjectActions.php:252
+#: src/Admin/ProjectActions.php:257
 msgid ""
 "Nobody was assigned: no member without a part has played one of these pieces "
 "before."
@@ -93,53 +94,57 @@ msgstr ""
 "Niemand wurde eingeteilt: Kein Mitglied ohne Stimme hat eines dieser Stücke "
 "schon einmal gespielt."
 
-#: src/Admin/ProjectActions.php:259
+#: src/Admin/ProjectActions.php:264
 #, php-format
 msgid "%d part was assigned to the member who played it last time."
 msgid_plural "%d parts were assigned to the members who played them last time."
 msgstr[0] "%d Mitglied wurde in die zuletzt gespielte Stimme eingeteilt."
 msgstr[1] "%d Einteilungen in die zuletzt gespielte Stimme wurden vorgenommen."
 
-#: src/Admin/ProjectActions.php:285
+#: src/Admin/ProjectActions.php:290
 #, php-format
 msgid "The assignment was taken over: %d part was assigned."
 msgid_plural "The assignment was taken over: %d parts were assigned."
 msgstr[0] "Die Verteilung wurde übernommen: %d Stimme wurde eingeteilt."
 msgstr[1] "Die Verteilung wurde übernommen: %d Stimmen wurden eingeteilt."
 
-#: src/Admin/ProjectActions.php:305
+#: src/Admin/ProjectActions.php:310
 msgid "Unknown status."
 msgstr "Unbekannter Status."
 
 #. translators: %s: project status
-#: src/Admin/ProjectActions.php:319
+#: src/Admin/ProjectActions.php:324
 #, php-format
 msgid "The status is now \"%s\"."
 msgstr "Der Status ist jetzt „%s“."
 
-#: src/Admin/ProjectActions.php:321
+#: src/Admin/ProjectActions.php:326
 msgid "The members were not informed by email."
 msgstr "Die Mitglieder wurden nicht per E-Mail informiert."
 
-#: src/Admin/ProjectActions.php:327
+#: src/Admin/ProjectActions.php:332
 msgid "There was nobody to inform by email."
 msgstr "Es gab niemanden, der per E-Mail informiert werden konnte."
 
-#: src/Admin/ProjectActions.php:331
+#: src/Admin/ProjectActions.php:336
 #, php-format
 msgid "%1$d of %2$d member was informed by email."
 msgid_plural "%1$d of %2$d members were informed by email."
 msgstr[0] "%1$d von %2$d Mitglied wurde per E-Mail informiert."
 msgstr[1] "%1$d von %2$d Mitgliedern wurden per E-Mail informiert."
 
-#: src/Admin/ProjectActions.php:350
+#: src/Admin/ProjectActions.php:355
 msgid "Select at least one member and a status."
 msgstr "Wähle mindestens ein Mitglied und einen Status aus."
 
-#: src/Admin/ProjectActions.php:357 src/Admin/ProjectActions.php:373
-#: src/Admin/ProjectActions.php:386
+#: src/Admin/ProjectActions.php:362 src/Admin/ProjectActions.php:378
+#: src/Admin/ProjectActions.php:393 src/Admin/ProjectActions.php:416
 msgid "The participation does not exist."
 msgstr "Die Teilnahme existiert nicht."
+
+#: src/Admin/ProjectActions.php:407
+msgid "Unknown change."
+msgstr "Unbekannte Änderung."
 
 #: src/Admin/ProjectEditor.php:43
 msgid "Dates and status"
@@ -149,36 +154,48 @@ msgstr "Termine und Status"
 msgid "Conductors and organizers"
 msgstr "Dirigenten und Organisatoren"
 
-#: src/Admin/ProjectEditor.php:47 src/Ui/MemberProjectView.php:206
-#: src/Ui/ProjectFormView.php:190
+#: src/Admin/ProjectEditor.php:47 src/Ui/MemberProjectView.php:214
+#: src/Ui/ProjectFormView.php:197
 msgid "Questions"
 msgstr "Fragen"
 
-#: src/Admin/ProjectEditor.php:62
+#: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
+#: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:289
+#: src/Ui/ParticipationView.php:162 src/Ui/ProjectFormView.php:264
+#: src/Ui/ProjectView.php:213
+msgid "Fee"
+msgstr "Teilnahmebeitrag"
+
+#: src/Admin/ProjectEditor.php:63
 msgid "Manage project"
 msgstr "Projekt verwalten"
 
-#: src/Admin/ProjectsPage.php:67 src/Admin/ProjectsPage.php:68
-#: src/Admin/ProjectsPage.php:81 src/Admin/ProjectsPage.php:139
-#: src/Plugin.php:391 src/Project/ProjectPostType.php:53
+#: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
+#: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
+#: src/Plugin.php:420 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr "Projekte"
 
-#: src/Admin/ProjectsPage.php:82
+#: src/Admin/ProjectsPage.php:86
 msgid "All Projects"
 msgstr "Alle Projekte"
 
-#: src/Admin/ProjectsPage.php:88 src/Admin/ProjectsPage.php:89
+#: src/Admin/ProjectsPage.php:92 src/Admin/ProjectsPage.php:93
 #: src/Project/ProjectPostType.php:55
 msgid "Add Project"
 msgstr "Projekt hinzufügen"
 
-#: src/Admin/ProjectsPage.php:95 src/Admin/ProjectsPage.php:96
-#: src/Admin/ProjectsPage.php:108
+#: src/Admin/ProjectsPage.php:99 src/Admin/ProjectsPage.php:100
+#: src/Admin/ProjectsPage.php:128
 msgid "Project Fields"
 msgstr "Projektfelder"
 
-#: src/Admin/ProjectsPage.php:127
+#: src/Admin/ProjectsPage.php:107 src/Admin/ProjectsPage.php:108
+#: src/Admin/ProjectsPage.php:120
+msgid "Bank Details"
+msgstr "Bankverbindung"
+
+#: src/Admin/ProjectsPage.php:147
 msgid "You are not allowed to view this page."
 msgstr "Du darfst diese Seite nicht ansehen."
 
@@ -467,7 +484,7 @@ msgstr "Das Programm hat noch keine Stücke."
 msgid "The piece has no parts."
 msgstr "Das Stück hat keine Stimmen."
 
-#: src/Export/AssignmentsPdf.php:78 src/Privacy/PersonalData.php:133
+#: src/Export/AssignmentsPdf.php:78 src/Privacy/PersonalData.php:139
 #: src/Ui/AssignmentsView.php:277
 msgid "Part"
 msgstr "Stimme"
@@ -487,7 +504,7 @@ msgid "Assignments: %s"
 msgstr "Stimmverteilung: %s"
 
 #: src/Export/AssignmentsPdf.php:132 src/Ui/AssignmentsView.php:195
-#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:138
+#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:147
 msgid "Member"
 msgstr "Mitglied"
 
@@ -495,8 +512,8 @@ msgstr "Mitglied"
 msgid "Parts by member"
 msgstr "Stimmen nach Mitgliedern"
 
-#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:140
-#: src/Ui/ProgramView.php:124 src/Ui/ProjectView.php:95
+#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:149
+#: src/Ui/ProgramView.php:124 src/Ui/ProjectView.php:97
 msgid "Assignments"
 msgstr "Stimmverteilung"
 
@@ -507,45 +524,58 @@ msgctxt "CSV column separator"
 msgid ","
 msgstr ";"
 
-#: src/Export/ParticipantsExport.php:136
+#: src/Export/ParticipantsExport.php:74 src/Ui/ParticipationView.php:286
+msgid "member chooses"
+msgstr "wählt das Mitglied"
+
+#: src/Export/ParticipantsExport.php:172
 msgid "Last name"
 msgstr "Nachname"
 
-#: src/Export/ParticipantsExport.php:137
+#: src/Export/ParticipantsExport.php:173
 msgid "First name"
 msgstr "Vorname"
 
-#: src/Export/ParticipantsExport.php:138
+#: src/Export/ParticipantsExport.php:174
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
-#: src/Export/ParticipantsExport.php:140
+#: src/Export/ParticipantsExport.php:176
 msgid "Age at project start"
 msgstr "Alter bei Projektbeginn"
 
-#: src/Export/ParticipantsExport.php:140
+#: src/Export/ParticipantsExport.php:176
 msgid "Birth date"
 msgstr "Geburtsdatum"
 
-#: src/Export/ParticipantsExport.php:144
+#: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:313
+msgid "Marked as paid"
+msgstr "Als bezahlt markiert"
+
+#: src/Export/ParticipantsExport.php:183 src/Privacy/PersonalData.php:315
+#: src/Ui/MemberProjectView.php:274
+msgid "Payment verified"
+msgstr "Zahlung bestätigt"
+
+#: src/Export/ParticipantsExport.php:185
 msgid "Comment"
 msgstr "Kommentar"
 
-#: src/Export/ParticipantsExport.php:145 src/Privacy/PersonalData.php:112
+#: src/Export/ParticipantsExport.php:186 src/Privacy/PersonalData.php:117
 msgid "Organizer note"
 msgstr "Notiz der Organisatoren"
 
 #. translators: PHP date format of dates in the participants export, which Excel reads as dates
-#: src/Export/ParticipantsExport.php:192
+#: src/Export/ParticipantsExport.php:233
 msgctxt "CSV date format"
 msgid "Y-m-d"
 msgstr "d.m.Y"
 
-#: src/Export/ParticipantsExport.php:236
+#: src/Export/ParticipantsExport.php:277
 msgid "Number"
 msgstr "Anzahl"
 
-#: src/Export/ParticipantsExport.php:241
+#: src/Export/ParticipantsExport.php:282
 msgid "No answer"
 msgstr "Keine Angabe"
 
@@ -554,6 +584,82 @@ msgstr "Keine Angabe"
 #, php-format
 msgid "%s - participants.csv"
 msgstr "%s - Teilnehmende.csv"
+
+#. translators: %d: maximum number of characters
+#: src/Fee/BankDetails.php:59
+#, php-format
+msgid "The recipient can have at most %d characters."
+msgstr "Der Empfänger darf höchstens %d Zeichen haben."
+
+#: src/Fee/BankDetails.php:64
+msgid "The IBAN is not valid. Please check it."
+msgstr "Die IBAN ist ungültig. Bitte prüfe sie."
+
+#. translators: %d: maximum number of characters
+#: src/Fee/BankDetails.php:69
+#, php-format
+msgid "The purpose can have at most %d characters."
+msgstr "Der Verwendungszweck darf höchstens %d Zeichen haben."
+
+#: src/Fee/FeeInput.php:37
+msgid "Please enter the normal fee too."
+msgstr "Bitte gib auch den normalen Beitrag ein."
+
+#: src/Fee/FeeInput.php:43
+msgid "Please enter the fee as an amount in euros, e.g. 120 or 120.50."
+msgstr "Bitte gib den Beitrag als Betrag in Euro ein, z. B. 120 oder 120,50."
+
+#: src/Fee/FeeInput.php:47
+msgid "Please enter the discounted fee as an amount in euros, e.g. 80."
+msgstr "Bitte gib den ermäßigten Beitrag als Betrag in Euro ein, z. B. 80."
+
+#: src/Fee/FeeInput.php:49
+msgid "The discounted fee must be less than the normal fee."
+msgstr "Der ermäßigte Beitrag muss niedriger sein als der normale."
+
+#: src/Fee/FeeRules.php:50
+msgid "This project has no fee."
+msgstr "Dieses Projekt hat keinen Teilnahmebeitrag."
+
+#: src/Fee/FeeRules.php:53
+msgid "Payments are recorded once the project is open for participation."
+msgstr "Zahlungen werden erfasst, sobald das Projekt zur Teilnahme geöffnet ist."
+
+#: src/Fee/FeeRules.php:56
+msgid "Only participants who accepted pay the fee."
+msgstr "Nur angemeldete Teilnehmende zahlen den Beitrag."
+
+#: src/Fee/FeeService.php:148
+msgid "The organizers have already verified your payment. Please contact them."
+msgstr "Die Organisatoren haben deine Zahlung bereits bestätigt. Bitte wende dich an sie."
+
+#: src/Fee/FeeService.php:161
+msgid "Please choose which fee you paid."
+msgstr "Bitte wähle, welchen Beitrag du bezahlt hast."
+
+#: src/Fee/FeeService.php:179
+msgid "Please mark the fee as paid first."
+msgstr "Bitte markiere den Beitrag zuerst als bezahlt."
+
+#: src/Fee/FeeVariant.php:18
+msgid "normal"
+msgstr "normal"
+
+#: src/Fee/FeeVariant.php:19
+msgid "discounted"
+msgstr "ermäßigt"
+
+#. translators: %s: amount, e.g. 120.50
+#: src/Fee/Money.php:37
+#, php-format
+msgid "%s €"
+msgstr "%s €"
+
+#. translators: 1: normal amount, 2: discounted amount
+#: src/Fee/ProjectFee.php:42
+#, php-format
+msgid "%1$s (discounted %2$s)"
+msgstr "%1$s (ermäßigt %2$s)"
 
 #: src/Field/ProjectAnswers.php:80
 msgid ""
@@ -648,6 +754,14 @@ msgstr "Die Bezeichnung „%s“ wird mehrfach verwendet."
 msgid "Your answers have been saved."
 msgstr "Deine Antworten wurden gespeichert."
 
+#: src/Frontend/FeeController.php:72
+msgid "Thank you! The organizers will verify your payment."
+msgstr "Danke! Die Organisatoren bestätigen deine Zahlung."
+
+#: src/Frontend/FeeController.php:73
+msgid "The fee is no longer marked as paid."
+msgstr "Der Beitrag ist nicht mehr als bezahlt markiert."
+
 #: src/Frontend/ResponseController.php:68
 msgid "Your comment has been saved."
 msgstr "Dein Kommentar wurde gespeichert."
@@ -709,20 +823,20 @@ msgstr "Angemeldet"
 msgid "Declined"
 msgstr "Abgesagt"
 
-#: src/Plugin.php:383
+#: src/Plugin.php:412
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr "Projekte planen, dich anmelden und deine Noten herunterladen."
 
-#: src/Plugin.php:386
+#: src/Plugin.php:415
 msgid "Plan projects: program, participation, parts and seating."
 msgstr "Projekte planen: Programm, Teilnahme, Stimmverteilung und Sitzplan."
 
-#: src/Plugin.php:387
+#: src/Plugin.php:416
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 "Auf Projekte antworten, deine Stimmen sehen und deine Noten herunterladen."
 
-#: src/Plugin.php:416
+#: src/Plugin.php:445
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."
@@ -730,80 +844,78 @@ msgstr ""
 "Orchestra Projects benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
 "Library und Orchestra Members."
 
-#: src/Privacy/PersonalData.php:57 src/Privacy/PersonalData.php:72
+#: src/Privacy/PersonalData.php:62 src/Privacy/PersonalData.php:77
 msgid "Orchestra projects"
 msgstr "Orchesterprojekte"
 
-#: src/Privacy/PersonalData.php:93
+#: src/Privacy/PersonalData.php:98
 msgid "Project participation"
 msgstr "Projektteilnahme"
 
-#: src/Privacy/PersonalData.php:97 src/Privacy/PersonalData.php:125
-#: src/Privacy/PersonalData.php:145 src/Privacy/PersonalData.php:168
+#: src/Privacy/PersonalData.php:102 src/Privacy/PersonalData.php:131
+#: src/Privacy/PersonalData.php:151 src/Privacy/PersonalData.php:174
 #: src/Project/ProjectPostType.php:54
 msgid "Project"
 msgstr "Projekt"
 
-#: src/Privacy/PersonalData.php:100 src/Ui/ProjectView.php:88
-#: src/Ui/ProjectView.php:211
+#: src/Privacy/PersonalData.php:105 src/Ui/ProjectView.php:90
+#: src/Ui/ProjectView.php:217
 msgid "Participation"
 msgstr "Teilnahme"
 
-#: src/Privacy/PersonalData.php:101
+#: src/Privacy/PersonalData.php:106
 msgid "Responded"
 msgstr "Geantwortet"
 
-#: src/Privacy/PersonalData.php:103
+#: src/Privacy/PersonalData.php:108
 msgid "Last changed"
 msgstr "Zuletzt geändert"
 
-#: src/Privacy/PersonalData.php:107
+#: src/Privacy/PersonalData.php:112
 msgid "Your comment"
 msgstr "Dein Kommentar"
 
-#: src/Privacy/PersonalData.php:121
+#: src/Privacy/PersonalData.php:127
 msgid "Assigned parts"
 msgstr "Eingeteilte Stimmen"
 
-#: src/Privacy/PersonalData.php:129 src/Ui/ProgramView.php:120
+#: src/Privacy/PersonalData.php:135 src/Ui/ProgramView.php:120
 msgid "Piece"
 msgstr "Stück"
 
-#: src/Privacy/PersonalData.php:155
+#: src/Privacy/PersonalData.php:161
 msgid "Answers to project questions"
 msgstr "Antworten auf Fragen von Projekten"
 
-#: src/Privacy/PersonalData.php:164
+#: src/Privacy/PersonalData.php:170
 msgid "Projects you run"
 msgstr "Projekte, die du leitest"
 
-#: src/Privacy/PersonalData.php:172
+#: src/Privacy/PersonalData.php:178
 msgid "Role"
 msgstr "Rolle"
 
-#: src/Privacy/PersonalData.php:174
+#: src/Privacy/PersonalData.php:180
 msgid "Conductor"
 msgstr "Dirigent"
 
-#: src/Privacy/PersonalData.php:175
+#: src/Privacy/PersonalData.php:181
 msgid "Organizer"
 msgstr "Organisator"
 
-#: src/Privacy/PersonalData.php:207
+#: src/Privacy/PersonalData.php:213
 msgid ""
-"Participation and assigned parts are kept as history and anonymized when the "
-"account is deleted."
-msgstr ""
-"Teilnahmen und eingeteilte Stimmen bleiben als Verlauf erhalten und werden "
-"anonymisiert, wenn das Konto gelöscht wird."
+"Participation, payments of project fees and assigned parts are kept as "
+"history and proof of payment, and anonymized when the account is deleted."
+msgstr "Teilnahme, Zahlungen von Teilnahmebeiträgen und zugeteilte Stimmen bleiben als Historie und Zahlungsnachweis erhalten und werden anonymisiert, wenn das Konto gelöscht wird."
 
-#: src/Privacy/PersonalData.php:226
+#: src/Privacy/PersonalData.php:233
 msgid "For each project, we store whether members accepted or declined."
 msgstr ""
 "Für jedes Projekt speichern wir, ob Mitglieder sich angemeldet oder abgesagt "
 "haben."
 
-#: src/Privacy/PersonalData.php:228
+#: src/Privacy/PersonalData.php:235
 msgid ""
 "Everyone who can see a project sees the names of those who accepted; who "
 "declined or has not responded yet is only visible to conductors and "
@@ -813,7 +925,7 @@ msgstr ""
 "angemeldet haben; wer abgesagt oder noch nicht geantwortet hat, sehen nur "
 "Dirigenten und Organisatoren."
 
-#: src/Privacy/PersonalData.php:233
+#: src/Privacy/PersonalData.php:240
 msgid ""
 "Members can add a comment for the organizers, and organizers can add a note; "
 "only organizers see them on the website."
@@ -821,7 +933,7 @@ msgstr ""
 "Mitglieder können einen Kommentar für die Organisatoren hinzufügen und "
 "Organisatoren eine Notiz; auf der Website sehen nur Organisatoren sie."
 
-#: src/Privacy/PersonalData.php:238
+#: src/Privacy/PersonalData.php:245
 msgid ""
 "Projects can ask the members who accepted a few questions, e.g. how they "
 "arrive. Only the member and the organizers see the answers; they are deleted "
@@ -831,7 +943,17 @@ msgstr ""
 "wie sie anreisen. Die Antworten sehen nur das Mitglied und die "
 "Organisatoren; sie werden auf Anfrage und mit dem Konto gelöscht."
 
-#: src/Privacy/PersonalData.php:246
+#: src/Privacy/PersonalData.php:253
+msgid ""
+"Projects can have a fee. We store whether members who accepted marked it as "
+"paid, which of the amounts they paid and whether the organizers verified the "
+"payment. If the discount depends on a field of the member profile (e.g. "
+"financial support), the fee shown to the member follows that field. Only the "
+"member and the organizers see the payments; they are kept as proof of "
+"payment and no longer show the name once the account is deleted."
+msgstr "Projekte können einen Teilnahmebeitrag haben. Wir speichern, ob angemeldete Mitglieder ihn als bezahlt markiert haben, welchen der Beträge sie bezahlt haben und ob die Organisatoren die Zahlung bestätigt haben. Hängt die Ermäßigung von einem Feld des Mitgliederprofils ab (z. B. finanzielle Unterstützung), richtet sich der angezeigte Beitrag nach diesem Feld. Nur das Mitglied und die Organisatoren sehen die Zahlungen; sie bleiben als Zahlungsnachweis erhalten und zeigen keinen Namen mehr, sobald das Konto gelöscht ist."
+
+#: src/Privacy/PersonalData.php:263
 msgid ""
 "We store which parts members play in each project, to plan future projects. "
 "Once the parts are assigned, all members can see who plays which part; "
@@ -842,7 +964,7 @@ msgstr ""
 "Mitglieder sehen, wer welche Stimme spielt; Dirigenten und Organisatoren "
 "können dies als PDF herunterladen."
 
-#: src/Privacy/PersonalData.php:254
+#: src/Privacy/PersonalData.php:271
 msgid ""
 "Organizers can download the profiles of the members who accepted a project, "
 "including the information they entered in their profile and their answers to "
@@ -853,7 +975,7 @@ msgstr ""
 "Antworten auf die Fragen des Projekts als Datei herunterladen, um das "
 "Projekt zu planen."
 
-#: src/Privacy/PersonalData.php:262
+#: src/Privacy/PersonalData.php:279
 msgid ""
 "This history is kept after members leave, based on the legitimate interest "
 "of the orchestra in its history, and no longer shows their name once their "
@@ -865,7 +987,7 @@ msgstr ""
 "zeigt ihren Namen nicht mehr, sobald ihr Konto gelöscht ist. Auf Anfrage "
 "werden Kommentare, Notizen und Antworten sofort gelöscht."
 
-#: src/Privacy/PersonalData.php:273
+#: src/Privacy/PersonalData.php:290
 msgid "Orchestra Projects"
 msgstr "Orchesterprojekte"
 
@@ -908,20 +1030,20 @@ msgstr "Die Stimme ist im Projekt „%s“ eingeteilt."
 msgid "%s is not a valid date."
 msgstr "%s ist kein gültiges Datum."
 
-#: src/Project/ProjectDates.php:46 src/Ui/ProjectFormView.php:114
+#: src/Project/ProjectDates.php:46 src/Ui/ProjectFormView.php:121
 msgid "Start date"
 msgstr "Startdatum"
 
-#: src/Project/ProjectDates.php:47 src/Ui/ProjectFormView.php:115
+#: src/Project/ProjectDates.php:47 src/Ui/ProjectFormView.php:122
 msgid "End date"
 msgstr "Enddatum"
 
-#: src/Project/ProjectDates.php:48 src/Ui/ProjectFormView.php:133
-#: src/Ui/ProjectView.php:197
+#: src/Project/ProjectDates.php:48 src/Ui/ProjectFormView.php:140
+#: src/Ui/ProjectView.php:199
 msgid "Registration deadline"
 msgstr "Anmeldeschluss"
 
-#: src/Project/ProjectDates.php:51 src/Ui/ProjectFormView.php:179
+#: src/Project/ProjectDates.php:51 src/Ui/ProjectFormView.php:186
 msgid "Concert date"
 msgstr "Konzertdatum"
 
@@ -961,7 +1083,7 @@ msgstr "Offen für Anmeldungen"
 msgid "Preparation"
 msgstr "Anmeldung geschlossen"
 
-#: src/Project/ProjectStatus.php:34 src/Ui/ProjectListView.php:49
+#: src/Project/ProjectStatus.php:34 src/Ui/ProjectListView.php:50
 msgid "Completed"
 msgstr "Abgeschlossen"
 
@@ -1072,7 +1194,7 @@ msgid "Take over"
 msgstr "Übernehmen"
 
 #: src/Ui/AssignmentsView.php:416 src/Ui/ProgramView.php:108
-#: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:174
+#: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:181
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -1089,6 +1211,48 @@ msgstr "Mitglieder einteilen"
 #: src/Ui/AssignmentsView.php:484
 msgid "Members"
 msgstr "Mitglieder"
+
+#: src/Ui/BankDetailsController.php:36
+msgid "You are not allowed to change the bank details."
+msgstr "Du darfst die Bankverbindung nicht ändern."
+
+#: src/Ui/BankDetailsController.php:43
+msgid "The bank details have been saved."
+msgstr "Die Bankverbindung wurde gespeichert."
+
+#: src/Ui/BankDetailsView.php:38
+msgid ""
+"Members who accepted a project with a fee see these bank details, unless the "
+"project has its own."
+msgstr "Mitglieder, die sich zu einem Projekt mit Teilnahmebeitrag angemeldet haben, sehen diese Bankverbindung, sofern das Projekt keine eigene hat."
+
+#: src/Ui/BankDetailsView.php:47 src/Ui/MemberProjectView.php:248
+#: src/Ui/ProjectFormView.php:294
+msgid "Recipient"
+msgstr "Empfänger"
+
+#: src/Ui/BankDetailsView.php:50
+msgid "The account holder, e.g. the name of the orchestra."
+msgstr "Der Kontoinhaber, z. B. der Name des Orchesters."
+
+#: src/Ui/BankDetailsView.php:52 src/Ui/MemberProjectView.php:251
+#: src/Ui/ProjectFormView.php:301
+msgid "IBAN"
+msgstr "IBAN"
+
+#: src/Ui/BankDetailsView.php:55 src/Ui/MemberProjectView.php:255
+#: src/Ui/ProjectFormView.php:308
+msgid "Purpose"
+msgstr "Verwendungszweck"
+
+#: src/Ui/BankDetailsView.php:58
+msgid "Usually set per project, e.g. \"Spring Concert 2027\"."
+msgstr "Meist pro Projekt festgelegt, z. B. „Frühjahrskonzert 2027“."
+
+#: src/Ui/BankDetailsView.php:60 src/Ui/ProjectFieldsView.php:42
+#: src/Ui/ProjectFieldsView.php:91 src/Ui/ProjectFormView.php:81
+msgid "Save"
+msgstr "Speichern"
 
 #. translators: %s: date of the registration deadline
 #: src/Ui/Dates.php:50
@@ -1122,37 +1286,37 @@ msgstr "%s: eigene Antwort"
 msgid "Other: please specify"
 msgstr "Sonstiges: bitte angeben"
 
-#: src/Ui/MemberProjectView.php:60
+#: src/Ui/MemberProjectView.php:68
 msgid "Your participation:"
 msgstr "Deine Teilnahme:"
 
-#: src/Ui/MemberProjectView.php:66
+#: src/Ui/MemberProjectView.php:74
 msgid "Your decision is final. To change it later, contact an organizer."
 msgstr ""
 "Deine Entscheidung ist endgültig. Um sie später zu ändern, wende dich an "
 "einen Organisator."
 
-#: src/Ui/MemberProjectView.php:106
+#: src/Ui/MemberProjectView.php:114
 msgid "Your comment:"
 msgstr "Dein Kommentar:"
 
-#: src/Ui/MemberProjectView.php:114
+#: src/Ui/MemberProjectView.php:122
 msgid "Add a comment for the organizers"
 msgstr "Kommentar für die Organisatoren hinzufügen"
 
-#: src/Ui/MemberProjectView.php:115
+#: src/Ui/MemberProjectView.php:123
 msgid "Change your comment"
 msgstr "Kommentar ändern"
 
-#: src/Ui/MemberProjectView.php:122
+#: src/Ui/MemberProjectView.php:130
 msgid "Save comment"
 msgstr "Kommentar speichern"
 
-#: src/Ui/MemberProjectView.php:130
+#: src/Ui/MemberProjectView.php:138
 msgid "Comment for the organizers (optional)"
 msgstr "Kommentar für die Organisatoren (optional)"
 
-#: src/Ui/MemberProjectView.php:134
+#: src/Ui/MemberProjectView.php:142
 msgid ""
 "E.g. if you can only come to some of the concerts. Only the organizers see "
 "it."
@@ -1160,55 +1324,97 @@ msgstr ""
 "Z. B. wenn du nur bei einigen Konzerten dabei sein kannst. Nur die "
 "Organisatoren sehen ihn."
 
-#: src/Ui/MemberProjectView.php:143 src/Ui/MemberProjectView.php:344
+#: src/Ui/MemberProjectView.php:151 src/Ui/MemberProjectView.php:473
 msgid "Accept to participate? Your decision is final."
 msgstr "Anmelden? Deine Entscheidung ist endgültig."
 
-#: src/Ui/MemberProjectView.php:144 src/Ui/MemberProjectView.php:345
+#: src/Ui/MemberProjectView.php:152 src/Ui/MemberProjectView.php:474
 msgid "Decline to participate? Your decision is final."
 msgstr "Teilnahme absagen? Deine Entscheidung ist endgültig."
 
-#: src/Ui/MemberProjectView.php:149 src/Ui/MemberProjectView.php:341
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:470
 msgid "Accept"
 msgstr "Anmelden"
 
-#: src/Ui/MemberProjectView.php:149 src/Ui/MemberProjectView.php:341
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:470
 msgid "Decline"
 msgstr "Absagen"
 
-#: src/Ui/MemberProjectView.php:191
+#: src/Ui/MemberProjectView.php:199
 msgid "* Please answer."
 msgstr "* Bitte beantworten."
 
-#: src/Ui/MemberProjectView.php:193
+#: src/Ui/MemberProjectView.php:201
 msgid "Save answers"
 msgstr "Antworten speichern"
 
-#: src/Ui/MemberProjectView.php:208
+#: src/Ui/MemberProjectView.php:216
 msgid "Please answer"
 msgstr "Bitte beantworten"
 
-#: src/Ui/MemberProjectView.php:259
+#: src/Ui/MemberProjectView.php:246
+msgid "Amount"
+msgstr "Betrag"
+
+#: src/Ui/MemberProjectView.php:261
+msgid ""
+"Please transfer the fee and then mark it as paid. The organizers then verify "
+"the payment."
+msgstr "Bitte überweise den Beitrag und markiere ihn dann als bezahlt. Die Organisatoren bestätigen dann die Zahlung."
+
+#. translators: %s: date
+#: src/Ui/MemberProjectView.php:270
+#, php-format
+msgid "You marked the fee as paid on %s."
+msgstr "Du hast den Beitrag am %s als bezahlt markiert."
+
+#: src/Ui/MemberProjectView.php:273
+msgid "Not verified yet"
+msgstr "Noch nicht bestätigt"
+
+#: src/Ui/MemberProjectView.php:279
+msgid "Not paid yet"
+msgstr "Noch nicht bezahlt"
+
+#: src/Ui/MemberProjectView.php:291
+msgid "Please pay"
+msgstr "Bitte bezahlen"
+
+#. translators: %s: amount
+#: src/Ui/MemberProjectView.php:311
+#, php-format
+msgid "%s (discounted)"
+msgstr "%s (ermäßigt)"
+
+#: src/Ui/MemberProjectView.php:325
+msgid "Which fee did you pay?"
+msgstr "Welchen Beitrag hast du bezahlt?"
+
+#: src/Ui/MemberProjectView.php:341
+msgid "I have paid"
+msgstr "Ich habe bezahlt"
+
+#: src/Ui/MemberProjectView.php:388
 msgid "No part assigned yet"
 msgstr "Noch keine Stimme zugeteilt"
 
-#: src/Ui/MemberProjectView.php:260
+#: src/Ui/MemberProjectView.php:389
 msgid "No part"
 msgstr "Keine Stimme"
 
-#: src/Ui/MemberProjectView.php:286
+#: src/Ui/MemberProjectView.php:415
 msgid "No sheet music yet"
 msgstr "Noch keine Noten"
 
-#: src/Ui/MemberProjectView.php:289
+#: src/Ui/MemberProjectView.php:418
 msgid "Download"
 msgstr "Herunterladen"
 
-#: src/Ui/MemberProjectView.php:302
+#: src/Ui/MemberProjectView.php:431
 msgid "Download all as a zip file"
 msgstr "Alle als ZIP-Datei herunterladen"
 
-#: src/Ui/MemberProjectView.php:316
+#: src/Ui/MemberProjectView.php:445
 msgid "Your parts"
 msgstr "Deine Stimmen"
 
@@ -1242,7 +1448,7 @@ msgstr ""
 "Fortfahren?"
 
 #: src/Ui/PartChangesView.php:115 src/Ui/PartChangesView.php:133
-#: src/Ui/ProjectView.php:236
+#: src/Ui/ProjectView.php:242
 msgid "Email"
 msgstr "E-Mail"
 
@@ -1286,12 +1492,12 @@ msgid "No email: turned off in the profile"
 msgstr "Keine E-Mail: im Profil abgeschaltet"
 
 #. translators: 1: number accepted, 2: number declined, 3: number pending
-#: src/Ui/ParticipationView.php:59
+#: src/Ui/ParticipationView.php:65
 #, php-format
 msgid "%1$d accepted, %2$d declined, %3$d pending"
 msgstr "%1$d angemeldet, %2$d abgesagt, %3$d unentschlossen"
 
-#: src/Ui/ParticipationView.php:79
+#: src/Ui/ParticipationView.php:85
 msgid ""
 "Nobody has accepted yet. Everyone who registers for the project is listed "
 "here."
@@ -1300,49 +1506,49 @@ msgstr ""
 "stehen hier."
 
 #. translators: %d: number of people
-#: src/Ui/ParticipationView.php:87
+#: src/Ui/ParticipationView.php:93
 #, php-format
 msgid "%d person has accepted."
 msgid_plural "%d people have accepted."
 msgstr[0] "%d Person hat sich angemeldet."
 msgstr[1] "%d Personen haben sich angemeldet."
 
-#: src/Ui/ParticipationView.php:99
+#: src/Ui/ParticipationView.php:105
 msgid "Members are asked to respond when the project is opened."
 msgstr ""
 "Die Mitglieder werden um eine Antwort gebeten, sobald das Projekt geöffnet "
 "wird."
 
-#: src/Ui/ParticipationView.php:100
+#: src/Ui/ParticipationView.php:106
 msgid "Nobody has been asked to respond."
 msgstr "Noch niemand wurde um eine Antwort gebeten."
 
-#: src/Ui/ParticipationView.php:132
+#: src/Ui/ParticipationView.php:141
 msgid "Nobody"
 msgstr "Niemand"
 
-#: src/Ui/ParticipationView.php:139
+#: src/Ui/ParticipationView.php:148
 msgid "Last change"
 msgstr "Letzte Änderung"
 
-#: src/Ui/ParticipationView.php:145
+#: src/Ui/ParticipationView.php:154
 msgid "Select"
 msgstr "Auswählen"
 
-#: src/Ui/ParticipationView.php:149
+#: src/Ui/ParticipationView.php:158
 msgid "Answers"
 msgstr "Antworten"
 
-#: src/Ui/ParticipationView.php:153
+#: src/Ui/ParticipationView.php:166
 msgid "Comment and note"
 msgstr "Kommentar und Notiz"
 
-#: src/Ui/ParticipationView.php:154 src/Ui/ParticipationView.php:405
+#: src/Ui/ParticipationView.php:167 src/Ui/ParticipationView.php:515
 msgid "Change"
 msgstr "Ändern"
 
 #. translators: %d: number of parts the member plays in the project
-#: src/Ui/ParticipationView.php:165
+#: src/Ui/ParticipationView.php:178
 #, php-format
 msgid "%d part"
 msgid_plural "%d parts"
@@ -1350,30 +1556,66 @@ msgstr[0] "%d Stimme"
 msgstr[1] "%d Stimmen"
 
 #. translators: %s: member name
-#: src/Ui/ParticipationView.php:173
+#: src/Ui/ParticipationView.php:186
 #, php-format
 msgid "Select %s"
 msgstr "%s auswählen"
 
-#: src/Ui/ParticipationView.php:187 src/Ui/ProjectView.php:123
+#: src/Ui/ParticipationView.php:203 src/Ui/ProjectView.php:125
 msgid "Edit"
 msgstr "Bearbeiten"
 
 #. translators: 1: number of answered questions, 2: number of questions
-#: src/Ui/ParticipationView.php:227
+#: src/Ui/ParticipationView.php:243
 #, php-format
 msgid "%1$d of %2$d answered"
 msgstr "%1$d von %2$d beantwortet"
 
-#: src/Ui/ParticipationView.php:230
+#: src/Ui/ParticipationView.php:246
 msgid "Required missing"
 msgstr "Pflichtangabe fehlt"
 
-#: src/Ui/ParticipationView.php:285
+#. translators: 1: number marked as paid, 2: number of accepted participants, 3: number verified
+#: src/Ui/ParticipationView.php:269
+#, php-format
+msgid "Fee: %1$d of %2$d marked as paid, %3$d verified"
+msgstr "Teilnahmebeitrag: %1$d von %2$d als bezahlt markiert, %3$d bestätigt"
+
+#: src/Ui/ParticipationView.php:290 src/Ui/ParticipationView.php:329
+msgid "Not paid"
+msgstr "Nicht bezahlt"
+
+#. translators: %s: date
+#: src/Ui/ParticipationView.php:294
+#, php-format
+msgid "Marked as paid on %s"
+msgstr "Am %s als bezahlt markiert"
+
+#: src/Ui/ParticipationView.php:298
+msgid "Verified"
+msgstr "Bestätigt"
+
+#: src/Ui/ParticipationView.php:316
+msgid "Paid fee"
+msgstr "Bezahlter Beitrag"
+
+#: src/Ui/ParticipationView.php:321
+msgid "Mark as paid"
+msgstr "Als bezahlt markieren"
+
+#: src/Ui/ParticipationView.php:323
+msgid "Verify"
+msgstr "Bestätigen"
+
+#: src/Ui/ParticipationView.php:336
+msgid "Undo verification"
+msgstr "Bestätigung zurücknehmen"
+
+#: src/Ui/ParticipationView.php:395
 msgid "Export accepted participants (CSV)"
 msgstr "Angemeldete exportieren (CSV)"
 
-#: src/Ui/ParticipationView.php:315
+#: src/Ui/ParticipationView.php:425
 msgid ""
 "Selected members who are no longer accepted lose their parts in this "
 "project. Continue?"
@@ -1381,44 +1623,44 @@ msgstr ""
 "Ausgewählte Mitglieder, die nicht mehr angemeldet sind, verlieren ihre "
 "Stimmen in diesem Projekt. Fortfahren?"
 
-#: src/Ui/ParticipationView.php:330
+#: src/Ui/ParticipationView.php:440
 msgid "Selected:"
 msgstr "Ausgewählte:"
 
-#: src/Ui/ParticipationView.php:331 src/Ui/ParticipationView.php:403
+#: src/Ui/ParticipationView.php:441 src/Ui/ParticipationView.php:513
 msgid "New status"
 msgstr "Neuer Status"
 
-#: src/Ui/ParticipationView.php:333
+#: src/Ui/ParticipationView.php:443
 msgid "Change selected"
 msgstr "Ausgewählte ändern"
 
-#: src/Ui/ParticipationView.php:349
+#: src/Ui/ParticipationView.php:459
 msgid "No comment"
 msgstr "Kein Kommentar"
 
-#: src/Ui/ParticipationView.php:356
+#: src/Ui/ParticipationView.php:466
 msgid "Add a note"
 msgstr "Notiz hinzufügen"
 
-#: src/Ui/ParticipationView.php:357
+#: src/Ui/ParticipationView.php:467
 msgid "Note:"
 msgstr "Notiz:"
 
-#: src/Ui/ParticipationView.php:366
+#: src/Ui/ParticipationView.php:476
 msgid "Note for the organizers"
 msgstr "Notiz für die Organisatoren"
 
-#: src/Ui/ParticipationView.php:368
+#: src/Ui/ParticipationView.php:478
 msgid "Only organizers see the note."
 msgstr "Nur Organisatoren sehen die Notiz."
 
-#: src/Ui/ParticipationView.php:369
+#: src/Ui/ParticipationView.php:479
 msgid "Save note"
 msgstr "Notiz speichern"
 
 #. translators: %d: number of assignments
-#: src/Ui/ParticipationView.php:388
+#: src/Ui/ParticipationView.php:498
 #, php-format
 msgid "The member's %d assignments in this project will be removed. Continue?"
 msgstr ""
@@ -1426,7 +1668,7 @@ msgstr ""
 "Fortfahren?"
 
 #. translators: %s: name of the organizer
-#: src/Ui/ParticipationView.php:424
+#: src/Ui/ParticipationView.php:534
 #, php-format
 msgid "entered by %s"
 msgstr "eingetragen von %s"
@@ -1513,11 +1755,6 @@ msgstr ""
 "Mitglieder beantworten sie, solange die Anmeldung offen ist. Die Antworten "
 "sehen nur sie selbst, die Organisatoren und die Administratoren."
 
-#: src/Ui/ProjectFieldsView.php:42 src/Ui/ProjectFieldsView.php:91
-#: src/Ui/ProjectFormView.php:74
-msgid "Save"
-msgstr "Speichern"
-
 #: src/Ui/ProjectFieldsView.php:50
 #, php-format
 msgid "Delete the field \"%s\"? The answers of all projects are deleted too."
@@ -1595,44 +1832,45 @@ msgstr "Mitglieder können eine eigene Antwort schreiben, höchstens %d Zeichen.
 msgid "Choices, one per line"
 msgstr "Auswahlmöglichkeiten, eine pro Zeile"
 
-#: src/Ui/ProjectFormView.php:44 src/Ui/ProjectListView.php:46
+#: src/Ui/ProjectFormView.php:50 src/Ui/ProjectListView.php:47
 msgid "New project"
 msgstr "Neues Projekt"
 
-#: src/Ui/ProjectFormView.php:45
+#: src/Ui/ProjectFormView.php:51
 msgid "Edit project"
 msgstr "Projekt bearbeiten"
 
-#: src/Ui/ProjectFormView.php:50 src/Ui/ProjectView.php:119
-#: src/Ui/ProjectsShortcode.php:85 src/Ui/ProjectsShortcode.php:98
+#: src/Ui/ProjectFormView.php:56 src/Ui/ProjectView.php:121
+#: src/Ui/ProjectsShortcode.php:90 src/Ui/ProjectsShortcode.php:95
+#: src/Ui/ProjectsShortcode.php:108
 msgid "All projects"
 msgstr "Alle Projekte"
 
-#: src/Ui/ProjectFormView.php:57
+#: src/Ui/ProjectFormView.php:63
 msgid "Name"
 msgstr "Name"
 
-#: src/Ui/ProjectFormView.php:60
+#: src/Ui/ProjectFormView.php:66
 msgid "e.g. Spring Concert 2027"
 msgstr "z. B. Frühjahrskonzert 2027"
 
-#: src/Ui/ProjectFormView.php:65
+#: src/Ui/ProjectFormView.php:71
 msgid "Description"
 msgstr "Beschreibung"
 
-#: src/Ui/ProjectFormView.php:68
+#: src/Ui/ProjectFormView.php:74
 msgid "Shown to all members, e.g. rehearsal times and places."
 msgstr "Wird allen Mitgliedern angezeigt, z. B. Probenzeiten und -orte."
 
-#: src/Ui/ProjectFormView.php:75
+#: src/Ui/ProjectFormView.php:82
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: src/Ui/ProjectFormView.php:92
+#: src/Ui/ProjectFormView.php:99
 msgid "Delete project"
 msgstr "Projekt löschen"
 
-#: src/Ui/ProjectFormView.php:97
+#: src/Ui/ProjectFormView.php:104
 #, php-format
 msgid ""
 "Delete the project %s permanently, with its program, participation and "
@@ -1641,7 +1879,7 @@ msgstr ""
 "Das Projekt %s mit Programm, Teilnahmen und Stimmverteilung endgültig "
 "löschen? Das kann nicht rückgängig gemacht werden."
 
-#: src/Ui/ProjectFormView.php:137
+#: src/Ui/ProjectFormView.php:144
 msgid ""
 "Until when members should respond. Shown while the project is open for "
 "participation."
@@ -1649,28 +1887,28 @@ msgstr ""
 "Bis wann sich die Mitglieder an- oder abmelden sollen. Wird angezeigt, "
 "solange die Anmeldung offen ist."
 
-#: src/Ui/ProjectFormView.php:141
+#: src/Ui/ProjectFormView.php:148
 msgid "Members who have not responded are reminded by email seven days before."
 msgstr ""
 "Unentschlossene Mitglieder werden sieben Tage vorher per E-Mail erinnert."
 
-#: src/Ui/ProjectFormView.php:156
+#: src/Ui/ProjectFormView.php:163
 msgid "Concerts"
 msgstr "Konzerte"
 
-#: src/Ui/ProjectFormView.php:164
+#: src/Ui/ProjectFormView.php:171
 msgid "+ Add concert"
 msgstr "+ Konzert hinzufügen"
 
-#: src/Ui/ProjectFormView.php:166
+#: src/Ui/ProjectFormView.php:173
 msgid "A project can have any number of concerts, or none."
 msgstr "Ein Projekt kann beliebig viele Konzerte haben, auch keines."
 
-#: src/Ui/ProjectFormView.php:197
+#: src/Ui/ProjectFormView.php:204
 msgid "There are no project fields yet."
 msgstr "Es gibt noch keine Projektfelder."
 
-#: src/Ui/ProjectFormView.php:208
+#: src/Ui/ProjectFormView.php:215
 msgid ""
 "Members who accepted answer the chosen questions while the project is open "
 "for participation; * marks required ones. Unticking a question hides its "
@@ -1680,23 +1918,72 @@ msgstr ""
 "Anmeldung offen ist; * kennzeichnet Pflichtfragen. Wird eine Frage "
 "abgewählt, sind ihre Antworten in diesem Projekt ausgeblendet."
 
-#: src/Ui/ProjectFormView.php:214
+#: src/Ui/ProjectFormView.php:221
 msgid "Manage the project fields"
 msgstr "Projektfelder verwalten"
 
-#: src/Ui/ProjectFormView.php:223 src/Ui/ProjectView.php:201
+#: src/Ui/ProjectFormView.php:240
+msgid "Nobody: members choose themselves"
+msgstr "Niemand: Mitglieder wählen selbst"
+
+#: src/Ui/ProjectFormView.php:251
+msgid "e.g. 120"
+msgstr "z. B. 120"
+
+#: src/Ui/ProjectFormView.php:268
+msgid "Normal fee"
+msgstr "Normaler Beitrag"
+
+#: src/Ui/ProjectFormView.php:270
+msgid "Empty if the project has no fee."
+msgstr "Leer, wenn das Projekt keinen Teilnahmebeitrag hat."
+
+#: src/Ui/ProjectFormView.php:274
+msgid "Discounted fee"
+msgstr "Ermäßigter Beitrag"
+
+#: src/Ui/ProjectFormView.php:276
+msgid "Optional."
+msgstr "Optional."
+
+#: src/Ui/ProjectFormView.php:281
+msgid "Discount for members who ticked"
+msgstr "Ermäßigung für Mitglieder, die angekreuzt haben"
+
+#: src/Ui/ProjectFormView.php:285
+msgid ""
+"A checkbox of the member profile, e.g. \"Financial support\". Without one, "
+"members choose the fee they pay."
+msgstr "Ein Kontrollkästchen des Mitgliederprofils, z. B. „Finanzielle Unterstützung“. Ohne eines wählen die Mitglieder selbst, welchen Beitrag sie zahlen."
+
+#: src/Ui/ProjectFormView.php:289
+msgid "The chosen profile field no longer exists, so members choose."
+msgstr "Das gewählte Profilfeld gibt es nicht mehr, daher wählen die Mitglieder selbst."
+
+#: src/Ui/ProjectFormView.php:314
+msgid ""
+"Everyone who sees the project sees the fee. Members who accepted also see "
+"the bank details and mark the fee as paid; organizers verify the payments on "
+"the Participation tab. Empty bank details are taken from the defaults."
+msgstr "Alle, die das Projekt sehen, sehen den Teilnahmebeitrag. Angemeldete Mitglieder sehen auch die Bankverbindung und markieren den Beitrag als bezahlt; die Organisatoren bestätigen die Zahlungen im Tab Teilnahme. Leere Felder der Bankverbindung werden aus den Standardwerten übernommen."
+
+#: src/Ui/ProjectFormView.php:321
+msgid "Change the default bank details"
+msgstr "Standard-Bankverbindung ändern"
+
+#: src/Ui/ProjectFormView.php:330 src/Ui/ProjectView.php:203
 msgid "Conductors"
 msgstr "Dirigenten"
 
-#: src/Ui/ProjectFormView.php:224 src/Ui/ProjectView.php:205
+#: src/Ui/ProjectFormView.php:331 src/Ui/ProjectView.php:207
 msgid "Organizers"
 msgstr "Organisatoren"
 
-#: src/Ui/ProjectFormView.php:234
+#: src/Ui/ProjectFormView.php:341
 msgid "Nobody has this role yet."
 msgstr "Noch niemand hat diese Rolle."
 
-#: src/Ui/ProjectFormView.php:247
+#: src/Ui/ProjectFormView.php:354
 msgid ""
 "Shown on the project page. Every conductor and organizer has their rights in "
 "all projects."
@@ -1704,15 +1991,19 @@ msgstr ""
 "Wird auf der Projektseite angezeigt. Alle Dirigenten und Organisatoren haben "
 "ihre Rechte in allen Projekten."
 
-#: src/Ui/ProjectListView.php:44 src/Ui/ProjectsShortcode.php:86
+#: src/Ui/ProjectListView.php:44 src/Ui/ProjectsShortcode.php:91
 msgid "Project fields"
 msgstr "Projektfelder"
 
-#: src/Ui/ProjectListView.php:49
+#: src/Ui/ProjectListView.php:46 src/Ui/ProjectsShortcode.php:96
+msgid "Bank details"
+msgstr "Bankverbindung"
+
+#: src/Ui/ProjectListView.php:50
 msgid "Active"
 msgstr "Aktiv"
 
-#: src/Ui/ProjectListView.php:56
+#: src/Ui/ProjectListView.php:57
 msgid ""
 "There are no completed projects yet. Projects move here once the organizers "
 "complete them."
@@ -1720,7 +2011,7 @@ msgstr ""
 "Es gibt noch keine abgeschlossenen Projekte. Projekte stehen hier, sobald "
 "die Organisatoren sie abschließen."
 
-#: src/Ui/ProjectListView.php:60
+#: src/Ui/ProjectListView.php:61
 msgid ""
 "There are no current projects. New projects appear here as soon as the "
 "organizers open them."
@@ -1728,11 +2019,11 @@ msgstr ""
 "Es gibt keine aktuellen Projekte. Neue Projekte erscheinen hier, sobald die "
 "Organisatoren sie öffnen."
 
-#: src/Ui/ProjectListView.php:87
+#: src/Ui/ProjectListView.php:88
 msgid "Ended, please complete"
 msgstr "Vorbei, bitte abschließen"
 
-#: src/Ui/ProjectView.php:58
+#: src/Ui/ProjectView.php:60
 #, php-format
 msgid ""
 "%d member has not been informed about changed parts; the changes will be "
@@ -1747,24 +2038,24 @@ msgstr[1] ""
 "%d Mitglieder wurden nicht über geänderte Stimmen informiert; die Änderungen "
 "werden verworfen."
 
-#: src/Ui/ProjectView.php:82
+#: src/Ui/ProjectView.php:84
 msgid "Overview"
 msgstr "Übersicht"
 
-#: src/Ui/ProjectView.php:85
+#: src/Ui/ProjectView.php:87
 msgid "Program"
 msgstr "Programm"
 
-#: src/Ui/ProjectView.php:91
+#: src/Ui/ProjectView.php:93
 msgid "Who accepted"
 msgstr "Anmeldungen"
 
-#: src/Ui/ProjectView.php:118
+#: src/Ui/ProjectView.php:120
 msgid "Completed projects"
 msgstr "Abgeschlossene Projekte"
 
 #. translators: %s: date
-#: src/Ui/ProjectView.php:157
+#: src/Ui/ProjectView.php:159
 #, php-format
 msgid ""
 "The project ended on %s. Complete it to move it to the completed projects."
@@ -1772,11 +2063,11 @@ msgstr ""
 "Das Projekt ist am %s zu Ende gegangen. Schließe es ab, damit es unter den "
 "abgeschlossenen Projekten steht."
 
-#: src/Ui/ProjectView.php:162
+#: src/Ui/ProjectView.php:164
 msgid "Complete the project"
 msgstr "Projekt abschließen"
 
-#: src/Ui/ProjectView.php:165
+#: src/Ui/ProjectView.php:167
 msgid ""
 "Complete the project? Its program, participation and parts can no longer be "
 "changed."
@@ -1784,33 +2075,33 @@ msgstr ""
 "Projekt abschließen? Programm, Teilnahme und Stimmverteilung können danach "
 "nicht mehr geändert werden."
 
-#: src/Ui/ProjectView.php:189 src/Ui/ProjectView.php:285
+#: src/Ui/ProjectView.php:191 src/Ui/ProjectView.php:291
 msgid "Status"
 msgstr "Status"
 
-#: src/Ui/ProjectView.php:192
+#: src/Ui/ProjectView.php:194
 msgid "Dates"
 msgstr "Termine"
 
-#: src/Ui/ProjectView.php:229
+#: src/Ui/ProjectView.php:235
 msgid "Email accepted participants"
 msgstr "E-Mail an Angemeldete"
 
-#: src/Ui/ProjectView.php:231
+#: src/Ui/ProjectView.php:237
 msgid "Email pending participants"
 msgstr "E-Mail an Unentschlossene"
 
-#: src/Ui/ProjectView.php:233
+#: src/Ui/ProjectView.php:239
 msgid "Email accepted and pending"
 msgstr "E-Mail an Angemeldete und Unentschlossene"
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:256
+#: src/Ui/ProjectView.php:262
 #, php-format
 msgid "Change the status to \"%s\"?"
 msgstr "Den Status zu „%s“ ändern?"
 
-#: src/Ui/ProjectView.php:262
+#: src/Ui/ProjectView.php:268
 msgid ""
 "All active members and organizers who have not been asked yet will be asked "
 "to respond."
@@ -1819,26 +2110,26 @@ msgstr ""
 "werden um eine Antwort gebeten."
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:268
+#: src/Ui/ProjectView.php:274
 #, php-format
 msgid "Move to \"%s\""
 msgstr "Weiter zu „%s“"
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:270
+#: src/Ui/ProjectView.php:276
 #, php-format
 msgid "Back to \"%s\""
 msgstr "Zurück zu „%s“"
 
-#: src/Ui/ProjectView.php:311
+#: src/Ui/ProjectView.php:317
 msgid "Inform the members by email"
 msgstr "Mitglieder per E-Mail informieren"
 
-#: src/Ui/ProjectsShortcode.php:64
+#: src/Ui/ProjectsShortcode.php:68
 msgid "Please log in to see the projects."
 msgstr "Bitte logge dich ein, um die Projekte zu sehen."
 
-#: src/Ui/ProjectsShortcode.php:67
+#: src/Ui/ProjectsShortcode.php:71
 msgid "You are not allowed to see the projects."
 msgstr "Du darfst die Projekte nicht sehen."
 
@@ -1887,9 +2178,6 @@ msgstr "Du darfst die Projekte nicht sehen."
 #~ msgid "Everyone playing %s"
 #~ msgstr "Alle, die %s spielen"
 
-#~ msgid "Fee"
-#~ msgstr "Beitrag"
-
 #~ msgid "Fee paid"
 #~ msgstr "Beitrag bezahlt"
 
@@ -1905,9 +2193,6 @@ msgstr "Du darfst die Projekte nicht sehen."
 #~ msgid "Mark as not paid"
 #~ msgstr "Als nicht bezahlt markieren"
 
-#~ msgid "Mark as paid"
-#~ msgstr "Als bezahlt markieren"
-
 #~ msgid ""
 #~ "Members can add a comment for the organizers, and organizers can add a "
 #~ "note; only organizers see them."
@@ -1917,9 +2202,6 @@ msgstr "Du darfst die Projekte nicht sehen."
 
 #~ msgid "Nobody has accepted yet."
 #~ msgstr "Noch niemand hat sich angemeldet."
-
-#~ msgid "Not paid"
-#~ msgstr "Nicht bezahlt"
 
 #~ msgid "Only open projects and projects in preparation can be completed."
 #~ msgstr ""
@@ -1954,6 +2236,13 @@ msgstr "Du darfst die Projekte nicht sehen."
 
 #~ msgid "Paid"
 #~ msgstr "Bezahlt"
+
+#~ msgid ""
+#~ "Participation and assigned parts are kept as history and anonymized when "
+#~ "the account is deleted."
+#~ msgstr ""
+#~ "Teilnahmen und eingeteilte Stimmen bleiben als Verlauf erhalten und "
+#~ "werden anonymisiert, wenn das Konto gelöscht wird."
 
 #~ msgid ""
 #~ "Sent when organizers move a project to \"Open for Participation\" and "

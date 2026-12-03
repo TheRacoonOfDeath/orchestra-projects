@@ -68,6 +68,24 @@ final class ParticipantsExportTest extends TestCase
         $this->assertSame(['Muster', 'Mia', 'user1@example.com', '2008-05-08', '', '', ''], $withoutStart[1]);
     }
 
+    public function testAddsTheFeeAndThePaymentWhenTheProjectHasAFee(): void
+    {
+        $people = [
+            [self::member(1, 'Mia', 'Muster'), null, '', ''],
+            [self::member(2, 'Anna', 'Muster'), null, '', ''],
+        ];
+        $payments = [1 => ['80,00 € (discounted)', '2026-11-30', '2026-12-01']];
+
+        $this->assertSame([
+            [
+                'Last name', 'First name', 'Email address', 'Fee', 'Marked as paid', 'Payment verified', 'Comment',
+                'Organizer note',
+            ],
+            ['Muster', 'Anna', 'user2@example.com', '', '', '', '', ''],
+            ['Muster', 'Mia', 'user1@example.com', '80,00 € (discounted)', '2026-11-30', '2026-12-01', '', ''],
+        ], ParticipantsExport::table([], $people, [], [], false, null, $payments));
+    }
+
     public function testLeavesTheBirthDateOutWithAnOlderOrchestraMembers(): void
     {
         $people = [[self::member(1, 'Mia', 'Muster'), new Profile(1, true, [], '2008-05-08'), '', '']];

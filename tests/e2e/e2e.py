@@ -120,7 +120,7 @@ def admin_url(project, tab="overview"):
 
 
 TAB_OF = {"status": "overview", "complete": "overview", "participation": "participation",
-          "participation_note": "participation", "assign": "assignments", "unassign": "assignments",
+          "participation_note": "participation", "participation_fee": "participation", "assign": "assignments", "unassign": "assignments",
           "assign_last": "assignments", "changes_inform": "assignments", "changes_forget": "assignments"}
 nonces = {}
 
@@ -1306,6 +1306,126 @@ check("orchestra_projects_answer" not in page and "Friday evening" in text(page)
       and "orchestra-projects-deadline" not in page,
       "after the registration, members see their answers without changing them, and no red deadline")
 
+# --- Project fees --------------------------------------------------------------------------
+BANK_PAGE = f"{DASHBOARD}&orchestra_bank_details=1"
+status, page = conductor.get(BANK_PAGE)
+check("orchestra_projects_save_bank_details" not in page, "conductors do not change the bank details")
+status, _ = conductor.post("/wp-admin/admin-post.php", {"action": "orchestra_projects_save_bank_details", "_wpnonce": "x"})
+check(status == 403, "conductors cannot save the bank details")
+_, page = organizer.get(DASHBOARD)
+check("orchestra_bank_details=1" in page, "organizers find the bank details on the project list")
+_, page = organizer.get(BANK_PAGE)
+bank = {"action": "orchestra_projects_save_bank_details", "_wpnonce": field(page, "_wpnonce") or "missing",
+        "redirect_to": BANK_PAGE, "orchestra_projects_fee_recipient": "Orchestra e.V."}
+_, page = organizer.post("/wp-admin/admin-post.php", {**bank, "orchestra_projects_fee_iban": "DE00 1234 5678"})
+check("The IBAN is not valid." in text(page) and wp_eval('echo json_encode(get_option("orchestra_projects_bank_details"));')
+      == "false", "an invalid IBAN is rejected")
+_, page = organizer.post("/wp-admin/admin-post.php", {**bank, "orchestra_projects_fee_iban": "de89 3704 0044 0532 0130 00",
+                                                       "orchestra_projects_fee_purpose": "Project fee"})
+check("The bank details have been saved." in text(page) and 'value="DE89 3704 0044 0532 0130 00"' in page,
+      "organizers save the default bank details")
+
+wp_eval('update_option("orchestra_members_profile_fields", ['
+        '["id" => "financial_support", "label" => "Financial support", "type" => "checkbox", "hint" => ""]]);')
+wp("user", "meta", "update", str(ids["mia"]), "orchestra_members_financial_support", "1")
+wp("user", "meta", "update", str(ids["max"]), "orchestra_members_financial_support", "")
+
+
+def save_autumn(**fee):
+    _, page = organizer.get(f"{DASHBOARD}&orchestra_project={autumn}&orchestra_edit=1")
+    return organizer.post("/wp-admin/admin-post.php", {
+        "action": "orchestra_projects", "op": "save", "project": str(autumn),
+        "_wpnonce": field(page, "_wpnonce") or "missing", "redirect_to": manage_url(autumn),
+        "orchestra_projects_title": "Autumn Workshop", "orchestra_projects_description": "Bring a stand.",
+        "orchestra_projects_start_date": day(30), "orchestra_projects_end_date": day(32),
+        "orchestra_projects_fee_shown": "1", **{f"orchestra_projects_fee_{k}": v for k, v in fee.items()},
+    })
+
+
+_, page = organizer.get(f"{DASHBOARD}&orchestra_project={autumn}&orchestra_edit=1")
+check('name="orchestra_projects_fee_amount"' in page and 'value="financial_support"' in page
+      and 'placeholder="Orchestra e.V."' in page,
+      "the project form has the fee, the checkbox profile fields and the default bank details")
+_, page = save_autumn(amount="120", discounted="120")
+check("The discounted fee must be less than the normal fee." in text(page)
+      and wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_amount", true);') == "",
+      "an invalid fee is not saved")
+save_autumn(amount="120", discounted="80", discount_field="financial_support", purpose="Autumn Workshop 2026")
+check(wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_amount", true);') == "12000",
+      "organizers set the fee of a project")
+
+_, page = max_.get(f"{DASHBOARD}&orchestra_project={autumn}")
+check("120.00 € (discounted 80.00 €)" in text(page) and "orchestra_projects_fee" not in page
+      and "DE89" not in page, "everyone sees the fee; bank details only after accepting")
+_, page = mia.get(DASHBOARD)
+card = page.split("Autumn Workshop", 1)[1].split("</article>", 1)[0] if "Autumn Workshop" in page else ""
+check('Fee</h4> <span class="orchestra-badge orchestra-badge--warning">Please pay' in card,
+      "the card asks accepted members to pay")
+_, page = mia.get(f"{DASHBOARD}&orchestra_project={autumn}")
+plain = text(page)
+check("80.00 € (discounted)" in plain and "Orchestra e.V." in plain and "DE89 3704 0044 0532 0130 00" in plain
+      and "Autumn Workshop 2026" in plain and "Project fee" not in plain,
+      "members who ticked the profile field see the discounted fee and the bank details, with the project's purpose")
+fee_form = form_with(page, 'value="orchestra_projects_fee"')
+autumn_mia = participation_of(autumn, "mia")["id"]
+pay = {"action": "orchestra_projects_fee", "participation": str(autumn_mia),
+       "_wpnonce": field(fee_form, "_wpnonce") or "missing", "redirect_to": DASHBOARD}
+
+
+def payment_of(login):
+    return wp_json(f'global $wpdb; echo json_encode($wpdb->get_row($wpdb->prepare("SELECT fee_variant, paid_at,'
+                   f' payment_verified_at FROM {{$wpdb->prefix}}orchestra_projects_participation WHERE project_id = %d'
+                   f' AND user_id = %d", {autumn}, {ids[login]}), ARRAY_A));')
+
+
+_, page = mia.post("/wp-admin/admin-post.php", {**pay, "paid": "1"})
+check("The organizers will verify your payment." in text(page) and payment_of("mia")["fee_variant"] == "discounted",
+      "members mark the fee as paid")
+status, _ = max_.post("/wp-admin/admin-post.php", {**pay, "paid": "0"})
+check(status == 403, "members cannot change the payment of others")
+mia.post("/wp-admin/admin-post.php", {**pay, "paid": "0"})
+check(payment_of("mia")["paid_at"] is None, "members take back their mark")
+mia.post("/wp-admin/admin-post.php", {**pay, "paid": "1"})
+
+_, page = conductor.get(manage_url(autumn, "participation"))
+check("Marked as paid" not in page and "marked as paid" not in page, "conductors do not see the payments")
+_, page = organizer.get(manage_url(autumn, "participation"))
+check("Fee: 1 of" in text(page) and "Marked as paid on" in text(page), "organizers see who marked the fee as paid")
+act(organizer, autumn, "participation_fee", participation=autumn_mia, fee="verified")
+check(payment_of("mia")["payment_verified_at"] is not None, "organizers verify the payment")
+_, page = mia.get(f"{DASHBOARD}&orchestra_project={autumn}")
+check("Payment verified" in text(page) and "Not paid yet" not in text(page), "members see the verification")
+_, page = mia.post("/wp-admin/admin-post.php", {**pay, "paid": "0"})
+check("already verified your payment" in text(page) and payment_of("mia")["paid_at"] is not None,
+      "members cannot take back a verified payment")
+
+max_autumn = participation_of(autumn, "max")["id"]
+act(organizer, autumn, "participation", participation=max_autumn, status="accepted")
+save_autumn(amount="120", discounted="80", discount_field="", purpose="Autumn Workshop 2026")
+_, page = max_.get(f"{DASHBOARD}&orchestra_project={autumn}")
+max_form = form_with(page, 'value="orchestra_projects_fee"')
+check('name="variant" value="discounted"' in max_form, "without a profile field, members choose the fee")
+max_pay = {"action": "orchestra_projects_fee", "participation": str(max_autumn), "paid": "1",
+           "_wpnonce": field(max_form, "_wpnonce") or "missing", "redirect_to": DASHBOARD}
+_, page = max_.post("/wp-admin/admin-post.php", max_pay)
+check("Please choose which fee you paid." in text(page), "members have to choose the fee they paid")
+max_.post("/wp-admin/admin-post.php", {**max_pay, "variant": "normal"})
+check(payment_of("max")["fee_variant"] == "normal" and payment_of("mia")["fee_variant"] == "discounted",
+      "the chosen fee is stored, the earlier payments keep theirs")
+
+status, _, body = organizer.request(f"/wp-admin/admin-post.php?action=orchestra_projects_export_participants&project={autumn}")
+csv_text = body.decode("utf-8-sig")
+mia_row = next((line for line in csv_text.splitlines() if "mia@example.com" in line), "")
+check('"Fee","Marked as paid","Payment verified"' in csv_text and '"80.00 € (discounted)"' in mia_row,
+      f"the export has the fee and the payments: {mia_row}")
+export = wp_json(
+    '$e = apply_filters("wp_privacy_personal_data_exporters", [])["orchestra-projects"];'
+    'echo json_encode(call_user_func($e["callback"], "mia@example.com", 1));'
+)
+check("Marked as paid" in [item["name"] for group in export["data"] for item in group["data"]],
+      "the personal data export has the payments")
+wp("option", "delete", "orchestra_members_profile_fields")
+
 # --- Upgrading from the fees of 0.23 and 0.24 ------------------------------------------------
 wp_eval('global $wpdb; $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_projects_participation'
         ' ADD COLUMN fee_paid tinyint(1) NOT NULL DEFAULT 0");'
@@ -1314,8 +1434,10 @@ organizer.get(DASHBOARD)
 columns = wp_json('global $wpdb; echo json_encode($wpdb->get_col("SHOW COLUMNS FROM {$wpdb->prefix}orchestra_projects_participation"));')
 check("fee_paid" not in columns and "organizer_note" in columns
       and wp_eval(f'echo get_post_meta({spring}, "orchestra_projects_fee", true);') == ""
-      and wp_eval('echo get_option("orchestra_projects_schema_version");') == "7",
-      "updating removes the fees and who paid them")
+      and wp_eval('echo get_option("orchestra_projects_schema_version");') == "8"
+      and wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_amount", true);') == "12000"
+      and "paid_at" in columns,
+      "updating removes the fees of 0.23 and 0.24 and keeps the new ones")
 created_by = wp_json('global $wpdb; echo json_encode($wpdb->get_row("SHOW COLUMNS FROM'
                      ' {$wpdb->prefix}orchestra_projects_assignments LIKE \'created_by\'", ARRAY_A));')
 check(created_by["Null"] == "YES", "who made an assignment can be anonymized")
@@ -1389,6 +1511,7 @@ tables = wp_eval('global $wpdb; echo json_encode($wpdb->get_col("SHOW TABLES LIK
 check(tables == "[]" and wp_eval(f'echo (int) (get_post({spring}) !== null);') == "0",
       "uninstall removes the tables and projects")
 check(wp_eval('echo json_encode(get_option("orchestra_projects_fields"));') == "false"
+      and wp_eval('echo json_encode(get_option("orchestra_projects_bank_details"));') == "false"
       and wp("cron", "event", "list", "--hook=orchestra_projects_deadline_reminders", "--format=count") == "0",
       "uninstall removes the project fields and the reminder event")
 

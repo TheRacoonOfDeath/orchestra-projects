@@ -20,6 +20,11 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
   **Projects → Project Fields**) and chosen per project. Members who accepted answer them while the
   project is open for participation, in "Questions" on the card (closed until opened) and on the
   project page; organizers see the answers on the Participation tab and in the CSV export
+- Project fees: a normal and optionally a discounted fee per project, the discount given by a
+  checkbox of the member profile (e.g. "Financial support") or chosen by the members, and bank details
+  (recipient, IBAN, purpose) with defaults for all projects. Members who accepted see what they owe
+  and where to transfer it and mark the fee as paid; organizers verify the payments on the
+  Participation tab, and the CSV export lists them
 - An ordered program of pieces from the library, with the duration of each piece and the total
 - Participation: opening a project asks every active member and organizer to accept or decline;
   the decision is final, organizers can change it. On the Participation tab, the accepted, pending
@@ -53,7 +58,7 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
   for participation, administrators every project (permanently, after a confirmation)
 - Pieces and parts used in projects cannot be deleted in the library
 - Privacy (GDPR): export and erasure with the WordPress privacy tools (erasing deletes comments,
-  notes, answers to project fields and staff entries and keeps decisions and parts as history; deleting an account anonymizes
+  notes, answers to project fields and staff entries and keeps decisions, payments and parts as history; deleting an account anonymizes
   it), a suggested privacy policy text, and the inactive status only shown to conductors and
   organizers
 - An API for other plugins

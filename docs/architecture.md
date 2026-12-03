@@ -15,14 +15,17 @@ active status, only through their public services.
 | Answers to the project fields (since 0.41) | table `orchestra_projects_answers` (project, user, field ID, answer; schema version 7); empty answers are not stored |
 | Conductors and organizers of a project | table `orchestra_projects_staff` |
 | Program | table `orchestra_projects_program` (project, piece, position) |
-| Participation | table `orchestra_projects_participation` (project, user, status, responded at, changed by and at, member's comment, organizers' note; schema version 4) |
+| Participation | table `orchestra_projects_participation` (project, user, status, responded at, changed by and at, member's comment, organizers' note; schema version 4; since 0.46 the payment of the fee: `fee_variant`, `paid_at`, `payment_verified_at`, schema version 8) |
+| Project fee (since 0.46) | post meta `orchestra_projects_fee_amount` and `_fee_discounted` (cents), `_fee_discount_field` (profile field ID), `_fee_recipient`, `_fee_iban`, `_fee_purpose`; none without a fee |
+| Default bank details (since 0.46) | option `orchestra_projects_bank_details` (`recipient`, `iban`, `purpose`) |
 | Assignments | table `orchestra_projects_assignments` (project, piece, part, user, who made it; `created_by` nullable since schema version 6) |
 | What members were last informed about (Parts assigned only) | table `orchestra_projects_informed` (project, piece, part, user; schema version 5) and post meta `orchestra_projects_informed` |
 | Statuses whose automatic email was sent (since 0.37) | post meta `orchestra_projects_status_emails` (list of status values) |
 
 - The project status replaces the WordPress post status: saved projects are always published.
 - Schema version 4 drops the column `fee_paid` and the post meta `orchestra_projects_fee` of the
-  project fees of 0.23 and 0.24, which were removed again.
+  project fees of 0.23 and 0.24, which were removed again. Since 0.46 this runs only for
+  installations below version 4; the fees of 0.46 use other names (see [Project fees](#project-fees)).
 - Assignments store the piece of their part. Parts never move between pieces; the column makes
   "one part per piece and member" a unique key and the history queries simple.
 - When a user is deleted, the user ID in participation and assignments becomes NULL, and so do
@@ -36,20 +39,23 @@ active status, only through their public services.
 See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoonOfDeath/orchestra-core/blob/main/docs/gdpr.md).
 
 - **Tools → Export Personal Data**: every participation (project, decision, responded, last
-  changed, comment, organizers' note), the answers to the project fields per project, every
+  changed, comment, organizers' note, and since 0.46 the fee paid, when it was marked as paid and
+  verified), the answers to the project fields per project, every
   assigned part and the projects the person runs as conductor or organizer. The note is exported because it is data about the member, although the
   site shows it to organizers only.
 - **Tools → Erase Personal Data** (since 0.38): deletes comments and notes, the answers to the
   project fields (since 0.41), the staff entries and the changed parts not yet reported, and removes the person as the one who changed decisions or
-  made assignments. The decisions and the assigned parts are the orchestra's history and are
-  kept; the eraser reports them as retained. Deleting the account then anonymizes them (above).
+  made assignments. The decisions, the payments of fees (proof of payment) and the assigned parts
+  are the orchestra's history and are kept; the eraser reports them as retained. Deleting the account then anonymizes them (above).
 - Whether someone is inactive ("Name (inactive)", `Admin\Names`) is shown only to users with
   `orchestra_projects_participation_read_others` (conductors, organizers); members see the name.
 - The Participation tab and the participation counts list inactive members only if they accepted
   (`ParticipationView`): who took part is history, a pending or declined response of someone who
   left is not. The records are kept, so a reactivated member shows up again.
-- **Settings → Privacy** suggests a text for the privacy policy: who sees decisions, comments,
+- **Settings → Privacy** suggests a text for the privacy policy: who sees decisions, comments, payments of fees,
   answers to project fields, assignments, the participants export, and why the history is kept.
+- The payments of project fees are shown only to the member and the organizers
+  (`orchestra_projects_participation_manage`); conductors do not see them.
 - The answers to the project fields are not history: only the member and the organizers
   (`orchestra_projects_participation_manage`) see them, like the comments; conductors do not.
 - Deleting a project deletes its rows in all tables (`ProjectCleanup`, on `before_delete_post`).
@@ -189,6 +195,48 @@ then has to be ticked).
 - Organizers see the answers of the accepted participants on the Participation tab ("2 of 3
   answered", opened for the answers, "Required missing" if needed) and in the participants export.
 
+## Project fees
+
+Since 0.46 (`Fee\…`). A project can have a fee: a normal amount and optionally a discounted one, in
+euros (stored in cents; entered as "120", "120,50" or "120.50", shown with `number_format_i18n`).
+
+- **Setting it** (`orchestra_projects_project_manage`): the card "Fee" of the project form (in
+  wp-admin a meta box), saved by `ProjectFormHandler` through `FeeService::saveFromForm()`; an empty
+  normal fee removes the fee. The discounted fee must be less than the normal fee. "Discount for
+  members who ticked" lists the checkbox profile fields of orchestra-members
+  (`MembersService::profileFields()`); without one, or when the field was deleted in
+  orchestra-members, members choose the amount themselves. A field is only linked with a discounted
+  fee. Invalid input saves nothing of the fee and names the problem.
+- **Bank details**: recipient (at most 70 characters), IBAN (normalized, checked with mod 97, shown
+  in groups of four) and purpose (at most 140 characters), the limits of SEPA. Organizers set
+  defaults with **Bank details** next to "Project fields" on the project list
+  (`?orchestra_bank_details=1`) or **Projects → Bank Details** in wp-admin (`BankDetailsView`,
+  `BankDetailsController`, `admin-post.php?action=orchestra_projects_save_bank_details`); every
+  empty field of a project takes the default. The purpose is plain text, the same for every member.
+- **Who sees what**: the overview shows "Fee: 120,00 € (discounted 80,00 €)" to everyone who sees the
+  project. Members who accepted see the section "Fee" (`MemberProjectView::fee()`, on the card
+  collapsed like "Questions", marked "Please pay" until it is marked as paid): the amount they owe
+  and the bank details.
+- **Due amount** (`FeeRules::due()`): the variant stored when the fee was marked as paid; otherwise
+  normal without a discounted fee; otherwise discounted if the member ticked the linked profile field
+  (`Profile::value() === '1'`), normal if not; otherwise the member chooses.
+- **Payments** are recorded from Open for Participation on, also after the project is completed
+  (`FeeRules::paymentsOpen()`), for accepted participants only:
+  - members mark the fee as paid ("I have paid", choosing the amount if needed;
+    `Frontend\FeeController`, `admin-post.php?action=orchestra_projects_fee` with a nonce per
+    participation, only for their own participation) and take it back ("Not paid yet") until it is
+    verified;
+  - organizers (`orchestra_projects_participation_manage`) see on the Participation tab "Fee: 5 of 12
+    marked as paid, 3 verified" and, in the Accepted group, a column "Fee" with the amount owed,
+    "Marked as paid on …" and "Verified", and change both at any time (`op=participation_fee` with
+    `fee=paid|unpaid|verified|unverified`, `variant` when the member chooses). Taking back the mark
+    also removes the verification; only marked payments can be verified.
+- Changing the amounts later does not change the variant of earlier payments; the amount shown is
+  the current amount of that variant. A participation that leaves Accepted keeps its payment (e.g. to
+  handle a refund with the note); it is shown only in the Accepted group.
+- The participants export has the columns "Fee", "Marked as paid" and "Payment verified" (dates in
+  the CSV date format) when the project has a fee.
+
 ## Informing members about changed parts
 
 Since 0.33, with orchestra-email 0.10. Members see their parts from Parts assigned on, so changes
@@ -289,13 +337,13 @@ views in **Projects** in wp-admin (views in `src/Ui`, shared by both).
 
 | View | Who | Content |
 |------|-----|---------|
-| Project list | everyone | a card per project: the status above the title, the dates (the concerts only on the project page) and, while open for participation, the registration deadline (in red while the user has not responded yet); members who take part: response, "Questions" (members who accepted, see [Project fields](#project-fields)) and "Your parts", closed until opened (since 0.40, `<details class="orchestra-projects-parts">`): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; staff: all projects; organizers: "New project". The whole card opens the project (`orchestra-card--linked` of orchestra-core 0.15; its buttons and downloads stay clickable); the cards fill the width, up to three per row, and are as high as their content |
-| Project → Overview | everyone who may see the project | details (with the registration deadline), staff, description, own response, questions and parts (always open); email buttons and status changes for staff |
+| Project list | everyone | a card per project: the status above the title, the dates (the concerts only on the project page) and, while open for participation, the registration deadline (in red while the user has not responded yet); members who take part: response, "Questions" (members who accepted, see [Project fields](#project-fields)), "Fee" (see [Project fees](#project-fees)) and "Your parts", closed until opened (since 0.40, `<details class="orchestra-projects-parts">`): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; staff: all projects; organizers: "New project". The whole card opens the project (`orchestra-card--linked` of orchestra-core 0.15; its buttons and downloads stay clickable); the cards fill the width, up to three per row, and are as high as their content |
+| Project → Overview | everyone who may see the project | details (with the registration deadline), staff, description, own response, questions, fee and parts (always open); email buttons and status changes for staff |
 | Project → Who accepted | members | the names of everyone who accepted (conductors and organizers see them on the Participation tab) |
 | Project → Program | everyone who may see the project | members: the ordered list of pieces; conductors and organizers: add, order and remove pieces |
-| Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
+| Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
 | Project → Assignments | everyone who may see the project | "By piece": parts with assigned members; conductors and organizers assign there, members only see it (no forms, history marks, warnings or PDF); "By member" (`&orchestra_assignments_view=members`): a read-only table with a row per member and a column per piece (`AssignmentMatrix`); in Parts assigned, the changed parts to inform the members about (see above) |
-| Project form | organizers | name, description, dates and registration deadline, staff, questions (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
+| Project form | organizers | name, description, dates and registration deadline, staff, questions, fee and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
 
 URLs on the projects page: `?orchestra_project=ID&orchestra_tab=program`, `&orchestra_edit=1`,
 `?orchestra_project=new`. All forms post to `admin-post.php` with a nonce per project (or per

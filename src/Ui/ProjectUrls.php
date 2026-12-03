@@ -16,13 +16,20 @@ final class ProjectUrls
      * @param Closure(int $projectId, string $tab): string $project
      * @param Closure(?int $projectId): string $edit The form for a new (null) or existing project
      * @param Closure(): string $fields The project fields
+     * @param Closure(): string $bankDetails The default bank details of the project fees
      */
     public function __construct(
         private readonly Closure $list,
         private readonly Closure $project,
         private readonly Closure $edit,
         private readonly Closure $fields,
+        private readonly Closure $bankDetails,
     ) {
+    }
+
+    public function bankDetails(): string
+    {
+        return ($this->bankDetails)();
     }
 
     public function fields(): string

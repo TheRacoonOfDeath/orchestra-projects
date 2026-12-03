@@ -7,10 +7,12 @@ namespace Orchestra\Projects\Project;
 use Orchestra\Core\Authorization\Roles;
 use Orchestra\Members\Member;
 use Orchestra\Members\MembersService;
+use Orchestra\Projects\Fee\FeeInput;
+use Orchestra\Projects\Fee\FeeService;
 use Orchestra\Projects\Field\ProjectFields;
 
 /**
- * Saves the dates, staff and project fields of a project, from the project editor in wp-admin or the project form
+ * Saves the dates, staff, project fields and fee of a project, from the project editor in wp-admin or the project form
  * on the projects page. The caller checks that the user may edit the project.
  */
 final class ProjectFormHandler
@@ -25,6 +27,7 @@ final class ProjectFormHandler
         private readonly StaffRepository $staff,
         private readonly MembersService $members,
         private readonly ProjectFields $fields,
+        private readonly FeeService $fees,
     ) {
     }
 
@@ -57,7 +60,12 @@ final class ProjectFormHandler
             $this->fields->select($projectId, \array_values(\array_filter($ids, 'is_string')));
         }
 
-        return $dates->errors;
+        $errors = $dates->errors;
+        if (($input[FeeInput::FIELD_SHOWN] ?? null) === '1') {
+            $errors = [...$errors, ...$this->fees->saveFromForm($projectId, $input)];
+        }
+
+        return $errors;
     }
 
     /**

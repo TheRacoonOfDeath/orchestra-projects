@@ -16,7 +16,7 @@ use wpdb;
 final class Schema
 {
     /** Increase whenever a table definition changes; dbDelta() applies the difference. */
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     public const OPTION_VERSION = 'orchestra_projects_schema_version';
 
@@ -78,7 +78,7 @@ final class Schema
             return;
         }
 
-        $this->migrate();
+        $this->migrate(\is_numeric($installed) ? (int) $installed : 0);
     }
 
     /**
@@ -92,7 +92,7 @@ final class Schema
         \delete_option(self::OPTION_VERSION);
     }
 
-    private function migrate(): void
+    private function migrate(int $installed): void
     {
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
@@ -129,6 +129,9 @@ final class Schema
   changed_at datetime DEFAULT NULL,
   member_comment text DEFAULT NULL,
   organizer_note text DEFAULT NULL,
+  fee_variant varchar(20) DEFAULT NULL,
+  paid_at datetime DEFAULT NULL,
+  payment_verified_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY project_user (project_id,user_id),
   KEY user_id (user_id)
@@ -174,7 +177,10 @@ final class Schema
   KEY field_id (field_id)
 ) {$charsetCollate};");
 
-        $this->removeFees();
+        // Only installs that had the fees of 0.23 and 0.24; later fees use other names, see FeeRepository.
+        if ($installed > 0 && $installed < 4) {
+            $this->removeFees();
+        }
         $this->allowAnonymousCreators();
         \update_option(self::OPTION_VERSION, self::VERSION, true);
     }

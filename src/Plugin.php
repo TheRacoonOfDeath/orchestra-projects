@@ -33,10 +33,13 @@ use Orchestra\Projects\Export\AssignmentsPdf;
 use Orchestra\Projects\Export\AssignmentsPdfController;
 use Orchestra\Projects\Export\ParticipantsExport;
 use Orchestra\Projects\Export\ParticipantsExportController;
+use Orchestra\Projects\Fee\FeeRepository;
+use Orchestra\Projects\Fee\FeeService;
 use Orchestra\Projects\Field\AnswerRepository;
 use Orchestra\Projects\Field\ProjectAnswers;
 use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Frontend\AnswersController;
+use Orchestra\Projects\Frontend\FeeController;
 use Orchestra\Projects\Frontend\ResponseController;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationService;
@@ -51,6 +54,8 @@ use Orchestra\Projects\Project\ProjectRepository;
 use Orchestra\Projects\Project\ProjectStatusService;
 use Orchestra\Projects\Project\StaffRepository;
 use Orchestra\Projects\Ui\AssignmentsView;
+use Orchestra\Projects\Ui\BankDetailsController;
+use Orchestra\Projects\Ui\BankDetailsView;
 use Orchestra\Projects\Ui\MemberProjectView;
 use Orchestra\Projects\Ui\ParticipationView;
 use Orchestra\Projects\Ui\PartChangesView;
@@ -211,7 +216,9 @@ final class Plugin
             $library
         );
         $statusService = new ProjectStatusService($this->projectRepository, $participation);
-        $formHandler = new ProjectFormHandler($this->projectRepository, $this->staff, $members, $this->fields);
+        $feeRepository = new FeeRepository();
+        $fees = new FeeService($feeRepository, $this->participations, $members);
+        $formHandler = new ProjectFormHandler($this->projectRepository, $this->staff, $members, $this->fields, $fees);
         $projectAnswers = new ProjectAnswers($this->fields, $this->answers);
         $names = new Names($members);
         // The export needs the names and profile fields of orchestra-members 0.9. Plugins are
@@ -278,7 +285,8 @@ final class Plugin
             $this->staff,
             $this->informed,
             $this->answers,
-            $this->fields
+            $this->fields,
+            $feeRepository
         ))->register();
 
         // The views are shared by the projects page and the wp-admin screens.
@@ -288,7 +296,8 @@ final class Plugin
             $this->program,
             $library,
             $assignmentService,
-            $projectAnswers
+            $projectAnswers,
+            $fees
         );
         $participationView = new ParticipationView(
             $this->participations,
@@ -296,7 +305,8 @@ final class Plugin
             $names,
             $members,
             $exportAvailable,
-            $projectAnswers
+            $projectAnswers,
+            $fees
         );
         $listView = new ProjectListView($this->projectRepository, $memberView, $participationView);
         $deletion = new ProjectDeletion($this->participations);
@@ -305,9 +315,11 @@ final class Plugin
             $members,
             $this->fields,
             $deletion,
+            $fees,
             $deadlineReminder !== null
         );
         $fieldsView = new ProjectFieldsView($this->fields);
+        $bankDetailsView = new BankDetailsView($fees);
         $projectView = new ProjectView(
             $this->staff,
             $names,
@@ -324,6 +336,7 @@ final class Plugin
                 $partChangesView
             ),
             $emailLinks,
+            $fees,
             $partChangesView,
             $statusEmails
         );
@@ -331,10 +344,12 @@ final class Plugin
         (new ResponseController($this->participations, $participation))->register();
         (new AnswersController($this->participations, $this->projectRepository, $projectAnswers))->register();
         (new ProjectFieldsController($this->fields, $this->answers))->register();
+        (new FeeController($this->participations, $this->projectRepository, $fees))->register();
+        (new BankDetailsController($fees))->register();
         if ($exportAvailable) {
             (new ParticipantsExportController(
                 $this->projectRepository,
-                new ParticipantsExport($this->participations, $members, $projectAnswers, $birthDates)
+                new ParticipantsExport($this->participations, $members, $projectAnswers, $birthDates, $fees)
             ))->register();
         }
         (new AssignmentsPdfController(
@@ -358,15 +373,29 @@ final class Plugin
             $formHandler,
             $changes,
             $deletion,
+            $fees,
             $changedPartsEmail,
             $statusEmails
         ))->register();
-        (new ProjectsShortcode($this->projectRepository, $listView, $projectView, $formView, $fieldsView))->register();
+        (new ProjectsShortcode(
+            $this->projectRepository,
+            $listView,
+            $projectView,
+            $formView,
+            $fieldsView,
+            $bankDetailsView
+        ))->register();
         \add_action(Menu::REGISTER_ACTION, [self::class, 'registerMenuItem']);
 
         if (\is_admin()) {
             (new ProjectEditor($this->projectRepository, $formView, $formHandler))->register();
-            (new ProjectsPage($this->projectRepository, $listView, $projectView, $fieldsView))->register();
+            (new ProjectsPage(
+                $this->projectRepository,
+                $listView,
+                $projectView,
+                $fieldsView,
+                $bankDetailsView
+            ))->register();
         }
     }
 

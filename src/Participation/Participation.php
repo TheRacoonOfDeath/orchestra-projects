@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Orchestra\Projects\Participation;
 
+use Orchestra\Projects\Fee\FeeVariant;
+
 final class Participation
 {
     public function __construct(
@@ -22,6 +24,12 @@ final class Participation
         public readonly ?string $memberComment = null,
         /** The organizers' note on the member's participation; only for organizers */
         public readonly ?string $organizerNote = null,
+        /** The variant of the project fee, stored when it was marked as paid */
+        public readonly ?FeeVariant $feeVariant = null,
+        /** When the fee was marked as paid (UTC, Y-m-d H:i:s), by the member or an organizer */
+        public readonly ?string $paidAt = null,
+        /** When an organizer verified the payment (UTC, Y-m-d H:i:s) */
+        public readonly ?string $paymentVerifiedAt = null,
     ) {
     }
 }

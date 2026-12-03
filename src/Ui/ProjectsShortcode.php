@@ -14,7 +14,8 @@ use Orchestra\Projects\Project\ProjectRepository;
  * respond and download their sheet music; conductors and organizers manage projects here.
  *
  * `?orchestra_project=ID&orchestra_tab=…` shows a project, `&orchestra_edit=1` (or
- * `orchestra_project=new`) its form, `?orchestra_project_fields=1` the project fields.
+ * `orchestra_project=new`) its form, `?orchestra_project_fields=1` the project fields,
+ * `?orchestra_bank_details=1` the default bank details of the project fees.
  */
 final class ProjectsShortcode
 {
@@ -23,6 +24,7 @@ final class ProjectsShortcode
     public const TAB_PARAMETER = 'orchestra_tab';
     public const EDIT_PARAMETER = 'orchestra_edit';
     public const FIELDS_PARAMETER = 'orchestra_project_fields';
+    public const BANK_DETAILS_PARAMETER = 'orchestra_bank_details';
 
     public function __construct(
         private readonly ProjectRepository $projects,
@@ -30,6 +32,7 @@ final class ProjectsShortcode
         private readonly ProjectView $projectView,
         private readonly ProjectFormView $formView,
         private readonly ProjectFieldsView $fieldsView,
+        private readonly BankDetailsView $bankDetailsView,
     ) {
     }
 
@@ -51,7 +54,8 @@ final class ProjectsShortcode
             static fn (?int $projectId): string => $projectId === null
                 ? \add_query_arg(self::PROJECT_PARAMETER, 'new', $base)
                 : \add_query_arg([self::PROJECT_PARAMETER => $projectId, self::EDIT_PARAMETER => 1], $base),
-            static fn (): string => \add_query_arg(self::FIELDS_PARAMETER, '1', $base)
+            static fn (): string => \add_query_arg(self::FIELDS_PARAMETER, '1', $base),
+            static fn (): string => \add_query_arg(self::BANK_DETAILS_PARAMETER, '1', $base)
         );
     }
 
@@ -73,6 +77,7 @@ final class ProjectsShortcode
                 self::TAB_PARAMETER,
                 self::EDIT_PARAMETER,
                 self::FIELDS_PARAMETER,
+                self::BANK_DETAILS_PARAMETER,
                 ProjectListView::COMPLETED_PARAMETER,
             ],
             Redirect::currentUrl()
@@ -84,6 +89,11 @@ final class ProjectsShortcode
             return Html::page('<p class="orchestra-back"><a href="' . \esc_url($base) . '">&larr; '
                 . \esc_html__('All projects', 'orchestra-projects') . '</a></p><h2>'
                 . \esc_html__('Project fields', 'orchestra-projects') . '</h2>' . $this->fieldsView->form());
+        }
+        if (($_GET[self::BANK_DETAILS_PARAMETER] ?? '') === '1' && \current_user_can(Capabilities::PROJECT_MANAGE)) {
+            return Html::page('<p class="orchestra-back"><a href="' . \esc_url($base) . '">&larr; '
+                . \esc_html__('All projects', 'orchestra-projects') . '</a></p><h2>'
+                . \esc_html__('Bank details', 'orchestra-projects') . '</h2>' . $this->bankDetailsView->form());
         }
         if ($requested === 'new' && \current_user_can(Capabilities::PROJECT_MANAGE)) {
             return Html::page($this->formView->render(null, $urls));

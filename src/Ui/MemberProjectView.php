@@ -10,9 +10,16 @@ use Orchestra\Library\LibraryService;
 use Orchestra\Projects\Assignment\AssignmentRepository;
 use Orchestra\Projects\Assignment\AssignmentService;
 use Orchestra\Projects\Capabilities;
+use Orchestra\Projects\Fee\FeeRules;
+use Orchestra\Projects\Fee\FeeService;
+use Orchestra\Projects\Fee\FeeVariant;
+use Orchestra\Projects\Fee\Iban;
+use Orchestra\Projects\Fee\Money;
+use Orchestra\Projects\Fee\ProjectFee;
 use Orchestra\Projects\Field\ProjectAnswers;
 use Orchestra\Projects\Field\ProjectField;
 use Orchestra\Projects\Frontend\AnswersController;
+use Orchestra\Projects\Frontend\FeeController;
 use Orchestra\Projects\Frontend\ResponseController;
 use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Participation\ParticipationRepository;
@@ -33,6 +40,7 @@ final class MemberProjectView
         private readonly LibraryService $library,
         private readonly AssignmentService $assignmentService,
         private readonly ProjectAnswers $answers,
+        private readonly FeeService $fees,
     ) {
     }
 
@@ -210,6 +218,127 @@ final class MemberProjectView
         return $collapsed
             ? '<details class="orchestra-projects-parts"><summary>' . $title . '</summary>' . $content . '</details>'
             : '<div class="orchestra-stack"><div class="orchestra-actions">' . $title . '</div>' . $content . '</div>';
+    }
+
+    /**
+     * "Fee": for a member who accepted, what they owe, where to transfer it, and whether they paid.
+     * They mark it as paid and take that back until an organizer verified it. The cards of the
+     * project list show it collapsed, marked "Please pay" until it is marked as paid.
+     */
+    public function fee(Project $project, bool $collapsed = false): string
+    {
+        $fee = $this->fees->fee($project);
+        $participation = $fee === null ? null : $this->participations->findFor($project->id, \get_current_user_id());
+        if (
+            $fee === null
+            || $participation === null
+            || $participation->status !== ParticipationStatus::Accepted
+            || !\current_user_can(Capabilities::PARTICIPATION_READ, $participation->id)
+        ) {
+            return '';
+        }
+
+        $due = $this->fees->due($fee, $participation);
+        $open = FeeRules::paymentsOpen($project->status)
+            && $participation->userId === \get_current_user_id()
+            && \current_user_can(Capabilities::PARTICIPATION_RESPOND, $participation->id);
+        $bank = $this->fees->bankDetails($fee);
+        $items = [[\__('Amount', 'orchestra-projects'), \esc_html(self::dueText($fee, $due))]];
+        if ($bank->recipient !== '') {
+            $items[] = [\__('Recipient', 'orchestra-projects'), \esc_html($bank->recipient)];
+        }
+        if ($bank->iban !== '') {
+            $items[] = [\__('IBAN', 'orchestra-projects'), '<span class="orchestra-projects-iban">'
+                . \esc_html(Iban::format($bank->iban)) . '</span>'];
+        }
+        if ($bank->purpose !== '') {
+            $items[] = [\__('Purpose', 'orchestra-projects'), \esc_html($bank->purpose)];
+        }
+        $content = Html::details($items);
+
+        if ($participation->paidAt === null) {
+            $content .= '<p class="orchestra-muted">' . \esc_html__(
+                'Please transfer the fee and then mark it as paid. The organizers then verify the payment.',
+                'orchestra-projects'
+            ) . '</p>';
+            if ($open) {
+                $content .= self::paidForm($fee, $participation->id, $due);
+            }
+        } else {
+            $content .= '<div class="orchestra-actions"><span>' . \esc_html(\sprintf(
+                /* translators: %s: date */
+                \__('You marked the fee as paid on %s.', 'orchestra-projects'),
+                Dates::fromGmt($participation->paidAt)
+            )) . '</span>' . ($participation->paymentVerifiedAt === null
+                ? Html::badge(\__('Not verified yet', 'orchestra-projects'))
+                : Html::badge(\__('Payment verified', 'orchestra-projects'), 'success'));
+            if ($open && FeeRules::memberMayUnmark($participation)) {
+                $content .= Form::button(
+                    FeeController::ACTION,
+                    FeeController::nonceAction($participation->id),
+                    \__('Not paid yet', 'orchestra-projects'),
+                    ['participation' => $participation->id, FeeController::FIELD_PAID => '0'],
+                    null,
+                    'small'
+                );
+            }
+            $content .= '</div>';
+        }
+
+        Assets::enqueue();
+        $title = '<h4 class="orchestra-projects-section-title">' . \esc_html__('Fee', 'orchestra-projects') . '</h4>'
+            . ($participation->paidAt === null && $open
+                ? ' ' . Html::badge(\__('Please pay', 'orchestra-projects'), 'warning')
+                : '');
+
+        return $collapsed
+            ? '<details class="orchestra-projects-parts"><summary>' . $title . '</summary>' . $content . '</details>'
+            : '<div class="orchestra-stack"><div class="orchestra-actions">' . $title . '</div>' . $content . '</div>';
+    }
+
+    /**
+     * What the member owes: one amount, or both when they choose.
+     */
+    private static function dueText(ProjectFee $fee, ?FeeVariant $due): string
+    {
+        if ($due === null) {
+            return $fee->summary();
+        }
+
+        return $due === FeeVariant::Discounted
+            ? \sprintf(
+                /* translators: %s: amount */
+                \__('%s (discounted)', 'orchestra-projects'),
+                Money::format($fee->amountOf($due))
+            )
+            : Money::format($fee->amountOf($due));
+    }
+
+    /**
+     * "I have paid", with the choice of the amount when no profile field decides it.
+     */
+    private static function paidForm(ProjectFee $fee, int $participationId, ?FeeVariant $due): string
+    {
+        $choice = '';
+        if ($due === null) {
+            $choice = '<fieldset class="orchestra-fieldset"><legend>'
+                . \esc_html__('Which fee did you pay?', 'orchestra-projects') . '</legend>';
+            foreach (FeeVariant::cases() as $variant) {
+                $choice .= '<label class="orchestra-checkbox"><input type="radio" name="' . FeeController::FIELD_VARIANT
+                    . '" value="' . $variant->value . '" required> <span>'
+                    . \esc_html(Money::format($fee->amountOf($variant)) . ' (' . $variant->label() . ')')
+                    . '</span></label>';
+            }
+            $choice .= '</fieldset>';
+        }
+
+        return Form::open(
+            FeeController::ACTION,
+            FeeController::nonceAction($participationId),
+            ['participation' => $participationId, FeeController::FIELD_PAID => '1'],
+            ['class' => 'orchestra-stack']
+        ) . $choice . '<div class="orchestra-actions">'
+            . Form::submit(\__('I have paid', 'orchestra-projects'), 'small primary') . '</div></form>';
     }
 
     /**

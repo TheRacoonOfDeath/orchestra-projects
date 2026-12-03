@@ -8,6 +8,11 @@ use Orchestra\Core\Ui\Form;
 use Orchestra\Core\Ui\Html;
 use Orchestra\Members\MembersService;
 use Orchestra\Projects\Capabilities;
+use Orchestra\Projects\Fee\BankDetails;
+use Orchestra\Projects\Fee\FeeInput;
+use Orchestra\Projects\Fee\FeeService;
+use Orchestra\Projects\Fee\Iban;
+use Orchestra\Projects\Fee\Money;
 use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectDeletion;
@@ -32,6 +37,7 @@ final class ProjectFormView
         private readonly MembersService $members,
         private readonly ProjectFields $fields,
         private readonly ProjectDeletion $deletion,
+        private readonly FeeService $fees,
         private readonly bool $reminders = false,
     ) {
     }
@@ -71,6 +77,7 @@ final class ProjectFormView
             . '</div>'
             . '<div class="orchestra-card orchestra-stack">' . $this->staffFields($projectId) . '</div>'
             . '<div class="orchestra-card orchestra-stack">' . $this->fieldChoice($projectId, $urls) . '</div>'
+            . '<div class="orchestra-card orchestra-stack">' . $this->feeFields($project, $urls) . '</div>'
             . '<div class="orchestra-actions">' . Form::submit(\__('Save', 'orchestra-projects'), 'primary')
             . Form::link($back, \__('Cancel', 'orchestra-projects')) . '</div></form>'
             . ($project === null ? '' : $this->deleteForm($project, $urls));
@@ -212,6 +219,106 @@ final class ProjectFormView
         if ($urls !== null && \current_user_can(Capabilities::FIELDS_MANAGE)) {
             $html .= '<p><a href="' . \esc_url($urls->fields()) . '">'
                 . \esc_html__('Manage the project fields', 'orchestra-projects') . '</a></p>';
+        }
+
+        return $html;
+    }
+
+    /**
+     * The fee of the project: the normal and the discounted amount, who gets the discount, and the
+     * bank details, whose empty fields are taken from the defaults.
+     *
+     * @param ?ProjectUrls $urls For the link to the default bank details; none in the meta box of
+     *     wp-admin, which has a menu entry for them
+     */
+    public function feeFields(?Project $project, ?ProjectUrls $urls = null): string
+    {
+        $fee = $project === null ? null : $this->fees->fee($project);
+        $defaults = $this->fees->defaults();
+        // A profile field deleted in orchestra-members no longer decides the discount; members choose.
+        $missingField = $fee !== null && $fee->discountFieldId !== null && $this->fees->discountField($fee) === null;
+        $options = '<option value="">' . \esc_html__('Nobody: members choose themselves', 'orchestra-projects')
+            . '</option>';
+        foreach ($this->fees->discountFields() as $field) {
+            $options .= '<option value="' . \esc_attr($field->id) . '"'
+                . \selected($field->id, $fee?->discountFieldId, false) . '>' . \esc_html($field->label) . '</option>';
+        }
+
+        $amount = static fn (string $name, string $label, ?int $cents, string $hint): string => Html::field(
+            $name,
+            $label,
+            '<input type="text" inputmode="decimal" id="' . $name . '" name="' . $name . '" value="'
+                . \esc_attr(Money::input($cents)) . '" placeholder="' . \esc_attr__('e.g. 120', 'orchestra-projects')
+                . '" style="width:8em"> €',
+            $hint
+        );
+        $text = static fn (string $name, string $label, string $value, string $default, int $max): string
+            => Html::field(
+                $name,
+                $label,
+                '<input type="text" id="' . $name . '" name="' . $name . '" value="' . \esc_attr($value)
+                    . '" maxlength="' . $max . '" placeholder="' . \esc_attr($default) . '">'
+            );
+
+        $html = '<fieldset class="orchestra-fieldset orchestra-stack"><legend>'
+            . \esc_html__('Fee', 'orchestra-projects') . '</legend>' . Form::hidden(FeeInput::FIELD_SHOWN, '1')
+            . '<div class="orchestra-row">'
+            . $amount(
+                FeeInput::FIELD_AMOUNT,
+                \__('Normal fee', 'orchestra-projects'),
+                $fee?->amount,
+                \__('Empty if the project has no fee.', 'orchestra-projects')
+            )
+            . $amount(
+                FeeInput::FIELD_DISCOUNTED,
+                \__('Discounted fee', 'orchestra-projects'),
+                $fee?->discounted,
+                \__('Optional.', 'orchestra-projects')
+            )
+            . '</div>'
+            . Html::field(
+                FeeInput::FIELD_DISCOUNT_FIELD,
+                \__('Discount for members who ticked', 'orchestra-projects'),
+                '<select id="' . FeeInput::FIELD_DISCOUNT_FIELD . '" name="' . FeeInput::FIELD_DISCOUNT_FIELD
+                    . '" style="width:auto">' . $options . '</select>',
+                \__(
+                    'A checkbox of the member profile, e.g. "Financial support". Without one, members choose the'
+                        . ' fee they pay.',
+                    'orchestra-projects'
+                ) . ($missingField
+                    ? ' ' . \__('The chosen profile field no longer exists, so members choose.', 'orchestra-projects')
+                    : '')
+            )
+            . $text(
+                FeeInput::FIELD_RECIPIENT,
+                \__('Recipient', 'orchestra-projects'),
+                $fee->bankDetails->recipient ?? '',
+                $defaults->recipient,
+                BankDetails::RECIPIENT_MAX_LENGTH
+            )
+            . $text(
+                FeeInput::FIELD_IBAN,
+                \__('IBAN', 'orchestra-projects'),
+                Iban::format($fee->bankDetails->iban ?? ''),
+                Iban::format($defaults->iban),
+                42
+            )
+            . $text(
+                FeeInput::FIELD_PURPOSE,
+                \__('Purpose', 'orchestra-projects'),
+                $fee->bankDetails->purpose ?? '',
+                $defaults->purpose,
+                BankDetails::PURPOSE_MAX_LENGTH
+            )
+            . '</fieldset><p class="orchestra-muted">' . \esc_html__(
+                'Everyone who sees the project sees the fee. Members who accepted also see the bank details and'
+                    . ' mark the fee as paid; organizers verify the payments on the Participation tab. Empty bank'
+                    . ' details are taken from the defaults.',
+                'orchestra-projects'
+            ) . '</p>';
+        if ($urls !== null) {
+            $html .= '<p><a href="' . \esc_url($urls->bankDetails()) . '">'
+                . \esc_html__('Change the default bank details', 'orchestra-projects') . '</a></p>';
         }
 
         return $html;

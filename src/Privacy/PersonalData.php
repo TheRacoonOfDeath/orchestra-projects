@@ -7,8 +7,11 @@ namespace Orchestra\Projects\Privacy;
 use Orchestra\Library\LibraryService;
 use Orchestra\Projects\Assignment\AssignmentRepository;
 use Orchestra\Projects\Assignment\InformedRepository;
+use Orchestra\Projects\Fee\FeeRepository;
+use Orchestra\Projects\Fee\Money;
 use Orchestra\Projects\Field\AnswerRepository;
 use Orchestra\Projects\Field\ProjectFields;
+use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Project\ProjectRepository;
 use Orchestra\Projects\Project\StaffRepository;
@@ -17,7 +20,8 @@ use WP_User;
 /**
  * Connects participation, assignments and the projects people run to the WordPress privacy tools.
  *
- * The decisions and the assigned parts are the orchestra's history, so the eraser keeps them; when
+ * The decisions, the payments of project fees and the assigned parts are the orchestra's history and
+ * its proof of payment, so the eraser keeps them; when
  * the account is deleted they are anonymized ({@see \Orchestra\Projects\Project\ProjectCleanup::anonymizeUser()}).
  * Everything else about the person is erased: comments and notes, answers to the project fields,
  * being named as conductor or organizer of projects, who changed decisions or made assignments, and
@@ -36,6 +40,7 @@ final class PersonalData
         private readonly InformedRepository $informed,
         private readonly AnswerRepository $answers,
         private readonly ProjectFields $fields,
+        private readonly FeeRepository $fees,
     ) {
     }
 
@@ -112,6 +117,7 @@ final class PersonalData
                         'name' => \__('Organizer note', 'orchestra-projects'),
                         'value' => $participation->organizerNote ?? '',
                     ],
+                    ...$this->payment($participation),
                 ],
             ];
         }
@@ -204,7 +210,8 @@ final class PersonalData
             'items_retained' => $retained,
             'messages' => $retained
                 ? [\__(
-                    'Participation and assigned parts are kept as history and anonymized when the account is deleted.',
+                    'Participation, payments of project fees and assigned parts are kept as history and proof of'
+                        . ' payment, and anonymized when the account is deleted.',
                     'orchestra-projects'
                 )]
                 : [],
@@ -243,6 +250,16 @@ final class PersonalData
             ],
             [
                 \__(
+                    'Projects can have a fee. We store whether members who accepted marked it as paid, which of'
+                        . ' the amounts they paid and whether the organizers verified the payment. If the discount'
+                        . ' depends on a field of the member profile (e.g. financial support), the fee shown to the'
+                        . ' member follows that field. Only the member and the organizers see the payments; they'
+                        . ' are kept as proof of payment and no longer show the name once the account is deleted.',
+                    'orchestra-projects'
+                ),
+            ],
+            [
+                \__(
                     'We store which parts members play in each project, to plan future projects. Once the parts are'
                         . ' assigned, all members can see who plays which part; conductors and organizers can download'
                         . ' this as a PDF.',
@@ -271,6 +288,34 @@ final class PersonalData
             $text .= '<p>' . \esc_html(\implode(' ', $sentences)) . '</p>';
         }
         \wp_add_privacy_policy_content(\__('Orchestra Projects', 'orchestra-projects'), \wp_kses_post($text));
+    }
+
+    /**
+     * The fee paid for a participation, if it was marked as paid.
+     *
+     * @return list<array{name: string, value: string}>
+     */
+    private function payment(Participation $participation): array
+    {
+        if ($participation->paidAt === null) {
+            return [];
+        }
+        $fee = $this->fees->find($participation->projectId);
+        $variant = $participation->feeVariant;
+
+        return [
+            [
+                'name' => \__('Fee', 'orchestra-projects'),
+                'value' => $fee === null || $variant === null
+                    ? ($variant?->label() ?? '')
+                    : Money::format($fee->amountOf($variant)) . ' (' . $variant->label() . ')',
+            ],
+            ['name' => \__('Marked as paid', 'orchestra-projects'), 'value' => $participation->paidAt],
+            [
+                'name' => \__('Payment verified', 'orchestra-projects'),
+                'value' => $participation->paymentVerifiedAt ?? '',
+            ],
+        ];
     }
 
     private function projectName(int $projectId): string

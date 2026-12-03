@@ -43,6 +43,7 @@ final class ProjectListView
                 . (\current_user_can(Capabilities::FIELDS_MANAGE)
                     ? Form::link($urls->fields(), \__('Project fields', 'orchestra-projects'))
                     : '')
+                . Form::link($urls->bankDetails(), \__('Bank details', 'orchestra-projects'))
                 . Form::link($urls->edit(null), \__('New project', 'orchestra-projects'), 'primary') . '</div></div>';
         }
         $html .= Html::tabs(
@@ -93,7 +94,7 @@ final class ProjectListView
                 . \esc_url($urls->project($project->id)) . '">'
                 . \esc_html($project->title) . '</a></h3><div class="orchestra-card__meta">' . $meta . '</div>'
                 . $this->memberView->participation($project, false) . $this->memberView->answers($project, true)
-                . $this->memberView->parts($project, true)
+                . $this->memberView->fee($project, true) . $this->memberView->parts($project, true)
                 . '</article>';
         }
 

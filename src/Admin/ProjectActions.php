@@ -12,6 +12,8 @@ use Orchestra\Projects\Assignment\AssignmentService;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Email\ChangedPartsEmail;
 use Orchestra\Projects\Email\StatusEmails;
+use Orchestra\Projects\Fee\FeeService;
+use Orchestra\Projects\Fee\FeeVariant;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationService;
 use Orchestra\Projects\Participation\ParticipationStatus;
@@ -45,6 +47,7 @@ final class ProjectActions
         private readonly ProjectFormHandler $formHandler,
         private readonly AssignmentChangeService $changes,
         private readonly ProjectDeletion $deletion,
+        private readonly FeeService $fees,
         private readonly ?ChangedPartsEmail $changedPartsEmail = null,
         private readonly ?StatusEmails $statusEmails = null,
     ) {
@@ -83,7 +86,8 @@ final class ProjectActions
         $capability = match ($operation) {
             'status', 'complete' => Capabilities::PROJECT_MANAGE,
             'program_add', 'program_remove', 'program_up', 'program_down' => Capabilities::PROGRAM_MANAGE,
-            'participation', 'participation_note', 'participation_bulk' => Capabilities::PARTICIPATION_MANAGE,
+            'participation', 'participation_note', 'participation_bulk', 'participation_fee'
+                => Capabilities::PARTICIPATION_MANAGE,
             'assign', 'assign_last', 'unassign', 'copy_assignments', 'changes_inform', 'changes_forget'
                 => Capabilities::ASSIGNMENT_MANAGE,
             default => null,
@@ -200,6 +204,7 @@ final class ProjectActions
             'participation' => $this->changeParticipation($project, $userId),
             'participation_note' => $this->changeNote($project),
             'participation_bulk' => $this->changeMany($project, $userId),
+            'participation_fee' => $this->changeFee($project),
             'unassign' => $this->assignments->unassign($project, self::int('assignment')),
             default => null,
         };
@@ -376,6 +381,31 @@ final class ProjectActions
         $this->participation->note($participation, $note);
 
         return null;
+    }
+
+    /**
+     * `fee`: `paid` (with `variant` if the member chooses), `unpaid`, `verified` or `unverified`.
+     */
+    private function changeFee(Project $project): ?string
+    {
+        $participation = $this->participations->find(self::int('participation'));
+        if ($participation === null || $participation->projectId !== $project->id) {
+            return \__('The participation does not exist.', 'orchestra-projects');
+        }
+
+        return match (self::string('fee')) {
+            'paid' => $this->fees->setPaid(
+                $project,
+                $participation,
+                true,
+                FeeVariant::tryFrom(self::string('variant')),
+                true
+            ),
+            'unpaid' => $this->fees->setPaid($project, $participation, false, null, true),
+            'verified' => $this->fees->setVerified($project, $participation, true),
+            'unverified' => $this->fees->setVerified($project, $participation, false),
+            default => \__('Unknown change.', 'orchestra-projects'),
+        };
     }
 
     private function changeParticipation(Project $project, int $organizerId): ?string

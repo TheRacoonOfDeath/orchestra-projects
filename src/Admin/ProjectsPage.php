@@ -8,6 +8,7 @@ use Orchestra\Core\Ui\Html;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Project\ProjectPostType;
 use Orchestra\Projects\Project\ProjectRepository;
+use Orchestra\Projects\Ui\BankDetailsView;
 use Orchestra\Projects\Ui\ProjectFieldsView;
 use Orchestra\Projects\Ui\ProjectListView;
 use Orchestra\Projects\Ui\ProjectUrls;
@@ -21,12 +22,14 @@ final class ProjectsPage
 {
     public const SLUG = 'orchestra-projects';
     public const FIELDS_SLUG = 'orchestra-project-fields';
+    public const BANK_DETAILS_SLUG = 'orchestra-project-bank-details';
 
     public function __construct(
         private readonly ProjectRepository $projects,
         private readonly ProjectListView $listView,
         private readonly ProjectView $projectView,
         private readonly ProjectFieldsView $fieldsView,
+        private readonly BankDetailsView $bankDetailsView,
     ) {
     }
 
@@ -54,7 +57,8 @@ final class ProjectsPage
             static fn (?int $projectId): string => $projectId === null
                 ? \admin_url('post-new.php?post_type=' . ProjectPostType::NAME)
                 : (string) \get_edit_post_link($projectId, 'url'),
-            static fn (): string => \add_query_arg('page', self::FIELDS_SLUG, \admin_url('admin.php'))
+            static fn (): string => \add_query_arg('page', self::FIELDS_SLUG, \admin_url('admin.php')),
+            static fn (): string => \add_query_arg('page', self::BANK_DETAILS_SLUG, \admin_url('admin.php'))
         );
     }
 
@@ -98,6 +102,22 @@ final class ProjectsPage
             self::FIELDS_SLUG,
             [$this, 'renderFields']
         );
+        \add_submenu_page(
+            self::SLUG,
+            \__('Bank Details', 'orchestra-projects'),
+            \__('Bank Details', 'orchestra-projects'),
+            Capabilities::PROJECT_MANAGE,
+            self::BANK_DETAILS_SLUG,
+            [$this, 'renderBankDetails']
+        );
+    }
+
+    /**
+     * @internal Submenu page callback.
+     */
+    public function renderBankDetails(): void
+    {
+        echo Html::adminPage(\__('Bank Details', 'orchestra-projects'), $this->bankDetailsView->form()); // escaped
     }
 
     /**

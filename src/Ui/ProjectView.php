@@ -12,6 +12,7 @@ use Orchestra\Projects\Admin\ProjectActions;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Email\ProjectEmailGroups;
 use Orchestra\Projects\Email\StatusEmails;
+use Orchestra\Projects\Fee\FeeService;
 use Orchestra\Projects\Participation\ParticipationStatus;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectStatus;
@@ -38,6 +39,7 @@ final class ProjectView
         private readonly ParticipationView $participationView,
         private readonly AssignmentsView $assignmentsView,
         private readonly EmailLinks $emailLinks,
+        private readonly FeeService $fees,
         private readonly ?PartChangesView $changes = null,
         private readonly ?StatusEmails $statusEmails = null,
     ) {
@@ -206,6 +208,10 @@ final class ProjectView
                 \esc_html($this->names->list($this->staff->userIds($project->id, StaffRepository::ORGANIZER))),
             ],
         ];
+        $fee = $this->fees->fee($project);
+        if ($fee !== null) {
+            $facts[] = [\__('Fee', 'orchestra-projects'), \esc_html($fee->summary())];
+        }
         if (\current_user_can(Capabilities::PARTICIPATION_READ_OTHERS)) {
             $summary = $this->participationView->summary($project);
             $facts[] = [\__('Participation', 'orchestra-projects'), \esc_html($summary)];
@@ -218,7 +224,7 @@ final class ProjectView
         $html .= '</div>';
 
         $own = $this->memberView->participation($project) . $this->memberView->answers($project)
-            . $this->memberView->parts($project);
+            . $this->memberView->fee($project) . $this->memberView->parts($project);
         if ($own !== '') {
             $html .= '<div class="orchestra-card orchestra-stack">' . $own . '</div>';
         }

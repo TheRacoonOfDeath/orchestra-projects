@@ -6,6 +6,7 @@ namespace Orchestra\Projects\Participation;
 
 use Orchestra\Projects\Database\Row;
 use Orchestra\Projects\Database\Schema;
+use Orchestra\Projects\Fee\FeeVariant;
 use wpdb;
 
 final class ParticipationRepository
@@ -141,6 +142,36 @@ final class ParticipationRepository
         );
     }
 
+    public function markPaid(int $participationId, FeeVariant $variant): void
+    {
+        $this->wpdb->update(
+            $this->schema->participationTable(),
+            ['fee_variant' => $variant->value, 'paid_at' => \current_time('mysql', true)],
+            ['id' => $participationId]
+        );
+    }
+
+    /**
+     * Takes back that the fee was paid, and its verification.
+     */
+    public function unmarkPaid(int $participationId): void
+    {
+        $this->wpdb->update(
+            $this->schema->participationTable(),
+            ['fee_variant' => null, 'paid_at' => null, 'payment_verified_at' => null],
+            ['id' => $participationId]
+        );
+    }
+
+    public function setPaymentVerified(int $participationId, bool $verified): void
+    {
+        $this->wpdb->update(
+            $this->schema->participationTable(),
+            ['payment_verified_at' => $verified ? \current_time('mysql', true) : null],
+            ['id' => $participationId]
+        );
+    }
+
     public function deleteForProject(int $projectId): void
     {
         $this->wpdb->delete($this->schema->participationTable(), ['project_id' => $projectId]);
@@ -175,6 +206,9 @@ final class ParticipationRepository
             ($row['changed_at'] ?? null) === null ? null : Row::string($row, 'changed_at'),
             ($row['member_comment'] ?? null) === null ? null : Row::string($row, 'member_comment'),
             ($row['organizer_note'] ?? null) === null ? null : Row::string($row, 'organizer_note'),
+            FeeVariant::tryFrom(\is_string($row['fee_variant'] ?? null) ? $row['fee_variant'] : ''),
+            ($row['paid_at'] ?? null) === null ? null : Row::string($row, 'paid_at'),
+            ($row['payment_verified_at'] ?? null) === null ? null : Row::string($row, 'payment_verified_at'),
         );
     }
 

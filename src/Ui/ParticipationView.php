@@ -12,6 +12,11 @@ use Orchestra\Projects\Admin\Names;
 use Orchestra\Projects\Assignment\AssignmentRepository;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Export\ParticipantsExportController;
+use Orchestra\Projects\Fee\FeeRules;
+use Orchestra\Projects\Fee\FeeService;
+use Orchestra\Projects\Fee\FeeVariant;
+use Orchestra\Projects\Fee\Money;
+use Orchestra\Projects\Fee\ProjectFee;
 use Orchestra\Projects\Field\ProjectAnswers;
 use Orchestra\Projects\Field\ProjectField;
 use Orchestra\Projects\Participation\Participation;
@@ -41,6 +46,7 @@ final class ParticipationView
         private readonly MembersService $members,
         private readonly bool $exportAvailable,
         private readonly ?ProjectAnswers $answers = null,
+        private readonly ?FeeService $fees = null,
     ) {
     }
 
@@ -113,9 +119,12 @@ final class ParticipationView
             $fields = $this->answers->fields($project);
             $answers = $fields === [] ? [] : $this->answers->forProject($project);
         }
+        // The payments of the fee are for organizers too.
+        $fee = $canManage ? $this->fees?->fee($project) : null;
         $requested = \is_string($_GET[self::GROUP_PARAMETER] ?? null) ? $_GET[self::GROUP_PARAMETER] : '';
 
         $html = '<p class="orchestra-muted">' . \esc_html($this->summary($project)) . '</p>'
+            . ($fee === null ? '' : self::paymentSummary($all))
             . $this->exportButton($project, $all)
             . '<div class="orchestra-aligned-tables orchestra-stack">';
         foreach ([ParticipationStatus::Accepted, ParticipationStatus::Open, ParticipationStatus::Declined] as $status) {
@@ -148,6 +157,10 @@ final class ParticipationView
             if ($withAnswers) {
                 $headings[] = \__('Answers', 'orchestra-projects');
             }
+            $withFee = $fee !== null && $status === ParticipationStatus::Accepted;
+            if ($withFee) {
+                $headings[] = \__('Fee', 'orchestra-projects');
+            }
             if ($canManage) {
                 // The members' comments and the notes are for organizers only, not for conductors.
                 $headings[] = \__('Comment and note', 'orchestra-projects');
@@ -176,6 +189,9 @@ final class ParticipationView
                 }
                 if ($withAnswers) {
                     $row[] = self::answers($fields, $answers[$participation->userId ?? 0] ?? []);
+                }
+                if ($withFee) {
+                    $row[] = $this->payment($project, $fee, $participation, $returnTo);
                 }
                 if ($canManage) {
                     // On phones, the comment, the note and the change are behind "Edit" (compact rows).
@@ -229,6 +245,100 @@ final class ParticipationView
             \count($fields)
         )) . ($missing ? ' ' . Html::badge(\__('Required missing', 'orchestra-projects'), 'warning') : '')
             . '</summary>' . Html::details($items) . '</details>';
+    }
+
+    /**
+     * "Fee: 5 of 12 marked as paid, 3 verified"
+     *
+     * @param list<Participation> $all
+     */
+    private static function paymentSummary(array $all): string
+    {
+        $accepted = \array_filter(
+            $all,
+            static fn (Participation $p): bool => $p->status === ParticipationStatus::Accepted
+        );
+        $paid = \count(\array_filter($accepted, static fn (Participation $p): bool => $p->paidAt !== null));
+        $verified = \count(\array_filter(
+            $accepted,
+            static fn (Participation $p): bool => $p->paymentVerifiedAt !== null
+        ));
+
+        return '<p class="orchestra-muted">' . \esc_html(\sprintf(
+            /* translators: 1: number marked as paid, 2: number of accepted participants, 3: number verified */
+            \__('Fee: %1$d of %2$d marked as paid, %3$d verified', 'orchestra-projects'),
+            $paid,
+            \count($accepted),
+            $verified
+        )) . '</p>';
+    }
+
+    /**
+     * What the participant owes and whether they paid, with the buttons to mark the fee as paid and
+     * to verify the payment.
+     *
+     * @param array<string, string> $returnTo
+     */
+    private function payment(Project $project, ProjectFee $fee, Participation $participation, array $returnTo): string
+    {
+        $due = $this->fees?->due($fee, $participation);
+        $amount = $due === null
+            ? \__('member chooses', 'orchestra-projects')
+            : Money::format($fee->amountOf($due)) . ($fee->discounted === null ? '' : ' (' . $due->label() . ')');
+        $html = '<div class="orchestra-compact-line orchestra-cell"><span>' . \esc_html($amount) . '</span><span>';
+        if ($participation->paidAt === null) {
+            $html .= '<span class="orchestra-muted">' . \esc_html__('Not paid', 'orchestra-projects') . '</span>';
+        } else {
+            $html .= \esc_html(\sprintf(
+                /* translators: %s: date */
+                \__('Marked as paid on %s', 'orchestra-projects'),
+                Dates::fromGmt($participation->paidAt)
+            )) . ($participation->paymentVerifiedAt === null
+                ? ''
+                : ' ' . Html::badge(\__('Verified', 'orchestra-projects'), 'success'));
+        }
+        $html .= '</span>';
+        if (!FeeRules::paymentsOpen($project->status)) {
+            return $html . '</div>';
+        }
+
+        $fields = ['participation' => $participation->id] + $returnTo;
+        $html .= '<div class="orchestra-actions">';
+        if ($participation->paidAt === null) {
+            $choice = '';
+            if ($due === null) {
+                $options = '';
+                foreach (FeeVariant::cases() as $variant) {
+                    $options .= '<option value="' . $variant->value . '">' . \esc_html(
+                        Money::format($fee->amountOf($variant)) . ' (' . $variant->label() . ')'
+                    ) . '</option>';
+                }
+                $choice = '<select name="variant" aria-label="' . \esc_attr__('Paid fee', 'orchestra-projects')
+                    . '" style="width:auto">' . $options . '</select>';
+            }
+            $html .= ProjectForms::open($project->id, 'participation_fee', ['fee' => 'paid'] + $fields, [
+                'class' => 'orchestra-inline-form',
+            ]) . $choice . Form::submit(\__('Mark as paid', 'orchestra-projects'), 'small') . '</form>';
+        } elseif ($participation->paymentVerifiedAt === null) {
+            $html .= ProjectForms::button($project->id, 'participation_fee', \__('Verify', 'orchestra-projects'), [
+                'fee' => 'verified',
+            ] + $fields, null, 'small primary')
+                . ProjectForms::button(
+                    $project->id,
+                    'participation_fee',
+                    \__('Not paid', 'orchestra-projects'),
+                    ['fee' => 'unpaid'] + $fields
+                );
+        } else {
+            $html .= ProjectForms::button(
+                $project->id,
+                'participation_fee',
+                \__('Undo verification', 'orchestra-projects'),
+                ['fee' => 'unverified'] + $fields
+            );
+        }
+
+        return $html . '</div></div>';
     }
 
     private static function anchor(ParticipationStatus $status): string
