@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 14:38+0100\n"
+"POT-Creation-Date: 2026-12-04 21:33+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -623,7 +623,8 @@ msgstr "Dieses Projekt hat keinen Teilnahmebeitrag."
 
 #: src/Fee/FeeRules.php:53
 msgid "Payments are recorded once the project is open for participation."
-msgstr "Zahlungen werden erfasst, sobald das Projekt zur Teilnahme geöffnet ist."
+msgstr ""
+"Zahlungen werden erfasst, sobald das Projekt zur Teilnahme geöffnet ist."
 
 #: src/Fee/FeeRules.php:56
 msgid "Only participants who accepted pay the fee."
@@ -631,7 +632,9 @@ msgstr "Nur angemeldete Teilnehmende zahlen den Beitrag."
 
 #: src/Fee/FeeService.php:148
 msgid "The organizers have already verified your payment. Please contact them."
-msgstr "Die Organisatoren haben deine Zahlung bereits bestätigt. Bitte wende dich an sie."
+msgstr ""
+"Die Organisatoren haben deine Zahlung bereits bestätigt. Bitte wende dich an "
+"sie."
 
 #: src/Fee/FeeService.php:161
 msgid "Please choose which fee you paid."
@@ -907,7 +910,10 @@ msgstr "Organisator"
 msgid ""
 "Participation, payments of project fees and assigned parts are kept as "
 "history and proof of payment, and anonymized when the account is deleted."
-msgstr "Teilnahme, Zahlungen von Teilnahmebeiträgen und zugeteilte Stimmen bleiben als Historie und Zahlungsnachweis erhalten und werden anonymisiert, wenn das Konto gelöscht wird."
+msgstr ""
+"Teilnahme, Zahlungen von Teilnahmebeiträgen und zugeteilte Stimmen bleiben "
+"als Historie und Zahlungsnachweis erhalten und werden anonymisiert, wenn das "
+"Konto gelöscht wird."
 
 #: src/Privacy/PersonalData.php:233
 msgid "For each project, we store whether members accepted or declined."
@@ -951,7 +957,15 @@ msgid ""
 "financial support), the fee shown to the member follows that field. Only the "
 "member and the organizers see the payments; they are kept as proof of "
 "payment and no longer show the name once the account is deleted."
-msgstr "Projekte können einen Teilnahmebeitrag haben. Wir speichern, ob angemeldete Mitglieder ihn als bezahlt markiert haben, welchen der Beträge sie bezahlt haben und ob die Organisatoren die Zahlung bestätigt haben. Hängt die Ermäßigung von einem Feld des Mitgliederprofils ab (z. B. finanzielle Unterstützung), richtet sich der angezeigte Beitrag nach diesem Feld. Nur das Mitglied und die Organisatoren sehen die Zahlungen; sie bleiben als Zahlungsnachweis erhalten und zeigen keinen Namen mehr, sobald das Konto gelöscht ist."
+msgstr ""
+"Projekte können einen Teilnahmebeitrag haben. Wir speichern, ob angemeldete "
+"Mitglieder ihn als bezahlt markiert haben, welchen der Beträge sie bezahlt "
+"haben und ob die Organisatoren die Zahlung bestätigt haben. Hängt die "
+"Ermäßigung von einem Feld des Mitgliederprofils ab (z. B. finanzielle "
+"Unterstützung), richtet sich der angezeigte Beitrag nach diesem Feld. Nur "
+"das Mitglied und die Organisatoren sehen die Zahlungen; sie bleiben als "
+"Zahlungsnachweis erhalten und zeigen keinen Namen mehr, sobald das Konto "
+"gelöscht ist."
 
 #: src/Privacy/PersonalData.php:263
 msgid ""
@@ -1013,16 +1027,28 @@ msgstr ""
 "Das Programm eines abgeschlossenen Projekts kann nicht geändert werden."
 
 #. translators: %s: project name
-#: src/Project/ProjectCleanup.php:103
+#: src/Project/ProjectCleanup.php:105
 #, php-format
 msgid "The piece is in the program of the project \"%s\"."
 msgstr "Das Stück ist im Programm des Projekts „%s“."
 
 #. translators: %s: project name
-#: src/Project/ProjectCleanup.php:123
+#: src/Project/ProjectCleanup.php:125
 #, php-format
 msgid "The part is assigned in the project \"%s\"."
 msgstr "Die Stimme ist im Projekt „%s“ eingeteilt."
+
+#. translators: %s: project name
+#: src/Project/ProjectCleanup.php:150
+#, php-format
+msgid "Has responded to the project \"%s\"."
+msgstr "Hat auf das Projekt „%s“ geantwortet."
+
+#. translators: %s: project name
+#: src/Project/ProjectCleanup.php:160
+#, php-format
+msgid "Has parts assigned in the project \"%s\"."
+msgstr "Hat im Projekt „%s“ eingeteilte Stimmen."
 
 #. translators: %s: name of the date field, e.g. "Start date"
 #: src/Project/ProjectDates.php:39
@@ -1224,7 +1250,9 @@ msgstr "Die Bankverbindung wurde gespeichert."
 msgid ""
 "Members who accepted a project with a fee see these bank details, unless the "
 "project has its own."
-msgstr "Mitglieder, die sich zu einem Projekt mit Teilnahmebeitrag angemeldet haben, sehen diese Bankverbindung, sofern das Projekt keine eigene hat."
+msgstr ""
+"Mitglieder, die sich zu einem Projekt mit Teilnahmebeitrag angemeldet haben, "
+"sehen diese Bankverbindung, sofern das Projekt keine eigene hat."
 
 #: src/Ui/BankDetailsView.php:47 src/Ui/MemberProjectView.php:248
 #: src/Ui/ProjectFormView.php:294
@@ -1360,7 +1388,9 @@ msgstr "Betrag"
 msgid ""
 "Please transfer the fee and then mark it as paid. The organizers then verify "
 "the payment."
-msgstr "Bitte überweise den Beitrag und markiere ihn dann als bezahlt. Die Organisatoren bestätigen dann die Zahlung."
+msgstr ""
+"Bitte überweise den Beitrag und markiere ihn dann als bezahlt. Die "
+"Organisatoren bestätigen dann die Zahlung."
 
 #. translators: %s: date
 #: src/Ui/MemberProjectView.php:270
@@ -1954,18 +1984,27 @@ msgstr "Ermäßigung für Mitglieder, die angekreuzt haben"
 msgid ""
 "A checkbox of the member profile, e.g. \"Financial support\". Without one, "
 "members choose the fee they pay."
-msgstr "Ein Kontrollkästchen des Mitgliederprofils, z. B. „Finanzielle Unterstützung“. Ohne eines wählen die Mitglieder selbst, welchen Beitrag sie zahlen."
+msgstr ""
+"Ein Kontrollkästchen des Mitgliederprofils, z. B. „Finanzielle "
+"Unterstützung“. Ohne eines wählen die Mitglieder selbst, welchen Beitrag sie "
+"zahlen."
 
 #: src/Ui/ProjectFormView.php:289
 msgid "The chosen profile field no longer exists, so members choose."
-msgstr "Das gewählte Profilfeld gibt es nicht mehr, daher wählen die Mitglieder selbst."
+msgstr ""
+"Das gewählte Profilfeld gibt es nicht mehr, daher wählen die Mitglieder "
+"selbst."
 
 #: src/Ui/ProjectFormView.php:314
 msgid ""
 "Everyone who sees the project sees the fee. Members who accepted also see "
 "the bank details and mark the fee as paid; organizers verify the payments on "
 "the Participation tab. Empty bank details are taken from the defaults."
-msgstr "Alle, die das Projekt sehen, sehen den Teilnahmebeitrag. Angemeldete Mitglieder sehen auch die Bankverbindung und markieren den Beitrag als bezahlt; die Organisatoren bestätigen die Zahlungen im Tab Teilnahme. Leere Felder der Bankverbindung werden aus den Standardwerten übernommen."
+msgstr ""
+"Alle, die das Projekt sehen, sehen den Teilnahmebeitrag. Angemeldete "
+"Mitglieder sehen auch die Bankverbindung und markieren den Beitrag als "
+"bezahlt; die Organisatoren bestätigen die Zahlungen im Tab Teilnahme. Leere "
+"Felder der Bankverbindung werden aus den Standardwerten übernommen."
 
 #: src/Ui/ProjectFormView.php:321
 msgid "Change the default bank details"

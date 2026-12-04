@@ -28,7 +28,9 @@ active status, only through their public services.
   installations below version 4; the fees of 0.46 use other names (see [Project fees](#project-fees)).
 - Assignments store the piece of their part. Parts never move between pieces; the column makes
   "one part per piece and member" a unique key and the history queries simple.
-- When a user is deleted, the user ID in participation and assignments becomes NULL, and so do
+- When a user is deleted, their pending participation records without payment are deleted (since
+  0.47; they only exist because a project was opened, `Participation::isAnswered()`). In the
+  remaining records and in assignments the user ID becomes NULL, and so do
   who changed a participation (`changed_by`) and who made an assignment (`created_by`, nullable
   since schema version 6). The history stays complete and shows "Former member". Staff entries,
   comments, notes, answers to project fields and changed parts of the user are deleted, and projects
@@ -128,6 +130,10 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
   duration)"); without any duration, there is no total.
 - orchestra-library refuses to delete pieces in a program and parts with assignments
   (`orchestra_library_piece_delete_blockers`, `orchestra_library_part_delete_blockers`).
+- Since 0.47, orchestra-members asks before an organizer deletes a member
+  (`orchestra_members_member_delete_blockers`): an answered participation, a payment or an
+  assignment is history and blocks it, with one message per project. For such members organizers
+  request the deletion, which an administrator confirms.
 
 ## Registration deadline
 

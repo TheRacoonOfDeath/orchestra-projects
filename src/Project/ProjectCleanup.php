@@ -35,6 +35,7 @@ final class ProjectCleanup
         \add_action('deleted_user', [$this, 'anonymizeUser']);
         \add_filter('orchestra_library_piece_delete_blockers', [$this, 'pieceDeleteBlockers'], 10, 2);
         \add_filter('orchestra_library_part_delete_blockers', [$this, 'partDeleteBlockers'], 10, 2);
+        \add_filter('orchestra_members_member_delete_blockers', [$this, 'memberDeleteBlockers'], 10, 2);
     }
 
     /**
@@ -55,14 +56,15 @@ final class ProjectCleanup
     }
 
     /**
-     * Participation and assignments stay in the history without a reference to the person; answers
-     * to the project fields are deleted.
+     * Answered participation, payments and assignments stay in the history without a reference to
+     * the person; pending records without payment and answers to the project fields are deleted.
      *
      * @internal Hooked to `deleted_user`.
      */
     public function anonymizeUser(int $userId): void
     {
         $this->staff->deleteForUser($userId);
+        $this->participations->deleteUnansweredForUser($userId);
         $this->participations->anonymizeUser($userId);
         $this->assignments->anonymizeUser($userId);
         $this->informed?->deleteForUser($userId);
@@ -121,6 +123,41 @@ final class ProjectCleanup
         foreach (\array_keys($projectIds) as $projectId) {
             /* translators: %s: project name */
             $message = \__('The part is assigned in the project "%s".', 'orchestra-projects');
+            $blockers[] = \sprintf($message, $this->projects->find($projectId)->title ?? '#' . $projectId);
+        }
+
+        return $blockers;
+    }
+
+    /**
+     * Organizers may only delete accounts without history (orchestra-members): an answered
+     * participation, a payment or an assignment blocks it.
+     *
+     * @internal Hooked to `orchestra_members_member_delete_blockers`.
+     * @param array<mixed> $blockers
+     * @return array<mixed>
+     */
+    public function memberDeleteBlockers(array $blockers, int $userId): array
+    {
+        $answered = [];
+        foreach ($this->participations->forUser($userId) as $participation) {
+            if ($participation->isAnswered()) {
+                $answered[$participation->projectId] = true;
+            }
+        }
+        foreach (\array_keys($answered) as $projectId) {
+            /* translators: %s: project name */
+            $message = \__('Has responded to the project "%s".', 'orchestra-projects');
+            $blockers[] = \sprintf($message, $this->projects->find($projectId)->title ?? '#' . $projectId);
+        }
+
+        $assigned = [];
+        foreach ($this->assignments->forUser($userId) as $assignment) {
+            $assigned[$assignment->projectId] = true;
+        }
+        foreach (\array_keys($assigned) as $projectId) {
+            /* translators: %s: project name */
+            $message = \__('Has parts assigned in the project "%s".', 'orchestra-projects');
             $blockers[] = \sprintf($message, $this->projects->find($projectId)->title ?? '#' . $projectId);
         }
 

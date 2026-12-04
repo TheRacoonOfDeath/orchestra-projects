@@ -178,6 +178,20 @@ final class ParticipationRepository
     }
 
     /**
+     * Deletes the user's pending records without payment, which are not history (see
+     * {@see Participation::isAnswered()}).
+     */
+    public function deleteUnansweredForUser(int $userId): void
+    {
+        $this->execute($this->wpdb->prepare(
+            'DELETE FROM %i WHERE user_id = %d AND status = %s AND paid_at IS NULL',
+            $this->schema->participationTable(),
+            $userId,
+            ParticipationStatus::Open->value
+        ));
+    }
+
+    /**
      * Keeps the records for the history but removes the reference to the user, and the comment and
      * note about them, which are personal.
      */

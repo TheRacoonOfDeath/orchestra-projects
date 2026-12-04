@@ -32,4 +32,13 @@ final class Participation
         public readonly ?string $paymentVerifiedAt = null,
     ) {
     }
+
+    /**
+     * Whether the record is part of the history: a decision (by the member or an organizer) or a
+     * payment. A pending record without payment only exists because the project was opened.
+     */
+    public function isAnswered(): bool
+    {
+        return $this->status !== ParticipationStatus::Open || $this->paidAt !== null;
+    }
 }

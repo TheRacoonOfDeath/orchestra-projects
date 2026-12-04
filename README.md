@@ -57,9 +57,11 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - "Delete project" at the bottom of the project form: organizers delete projects that were never opened
   for participation, administrators every project (permanently, after a confirmation)
 - Pieces and parts used in projects cannot be deleted in the library
+- Members with history in projects (an answer, a payment or a part) cannot be deleted directly by
+  organizers in orchestra-members; they request the deletion from an administrator
 - Privacy (GDPR): export and erasure with the WordPress privacy tools (erasing deletes comments,
   notes, answers to project fields and staff entries and keeps decisions, payments and parts as history; deleting an account anonymizes
-  it), a suggested privacy policy text, and the inactive status only shown to conductors and
+  it and deletes pending participation records), a suggested privacy policy text, and the inactive status only shown to conductors and
   organizers
 - An API for other plugins
 

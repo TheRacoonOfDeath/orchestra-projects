@@ -1474,6 +1474,22 @@ check(projects_api(f"echo json_encode(count($p->participantIds({spring})));") ==
 _, page = organizer.get(manage_url(spring, "participation"))
 check("Former member" in page, "anonymized participation is shown as former member")
 
+blockers = wp_json(f'echo json_encode(apply_filters("orchestra_members_member_delete_blockers", [], {ids["mia"]}));')
+check('Has responded to the project "Spring Concert 2027".' in blockers
+      and 'Has parts assigned in the project "Spring Concert 2027".' in blockers,
+      "answered participation and assignments block deleting a member")
+newbie = int(wp("user", "create", "newbie", "newbie@example.com", "--role=orchestra_member", "--porcelain"))
+wp_eval('global $wpdb; $wpdb->insert("{$wpdb->prefix}orchestra_projects_participation",'
+        f' ["project_id" => {spring}, "user_id" => {newbie}, "status" => "open"]);')
+check(wp_json(f'echo json_encode(apply_filters("orchestra_members_member_delete_blockers", [], {newbie}));') == [],
+      "a pending participation does not block deleting a member")
+anonymous = wp_eval('global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_projects_participation'
+                    f' WHERE project_id = {spring} AND user_id IS NULL");')
+wp("user", "delete", str(newbie), "--yes")
+check(wp_eval('global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_projects_participation'
+              f' WHERE project_id = {spring} AND user_id IS NULL");') == anonymous,
+      "deleting a user deletes their pending participation instead of anonymizing it")
+
 # --- Deleting projects and uninstalling -----------------------------------------------------
 def delete_form(session, project):
     """The edit form of a project and the delete request its button sends."""
