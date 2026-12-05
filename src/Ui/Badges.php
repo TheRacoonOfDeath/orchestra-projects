@@ -6,6 +6,7 @@ namespace Orchestra\Projects\Ui;
 
 use Orchestra\Core\Ui\Html;
 use Orchestra\Projects\Assignment\AssignmentService;
+use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\ParticipationStatus;
 use Orchestra\Projects\Project\ProjectStatus;
 
@@ -30,6 +31,15 @@ final class Badges
         Assets::enqueue();
 
         return '<span class="orchestra-projects-new">' . \esc_html(AssignmentService::newPartLabel()) . '</span>';
+    }
+
+    /**
+     * The label of a member who plays their first project ({@see NewMembers}), for conductors and
+     * organizers; plain, so that it is not mistaken for a new part.
+     */
+    public static function newMember(): string
+    {
+        return Html::badge(\__('new member', 'orchestra-projects'), 'info');
     }
 
     public static function participation(ParticipationStatus $status): string

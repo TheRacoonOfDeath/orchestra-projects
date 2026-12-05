@@ -42,6 +42,7 @@ use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Frontend\AnswersController;
 use Orchestra\Projects\Frontend\FeeController;
 use Orchestra\Projects\Frontend\ResponseController;
+use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationService;
 use Orchestra\Projects\Privacy\PersonalData;
@@ -119,7 +120,8 @@ final class Plugin
                 $this->projectRepository,
                 LibraryPlugin::instance()->library()
             ),
-            fn (): ?PartChangesView => $this->partChangesView
+            fn (): ?PartChangesView => $this->partChangesView,
+            new NewMembers($this->participations, $this->projectRepository)
         );
     }
 
@@ -296,6 +298,7 @@ final class Plugin
         ))->register();
 
         // The views are shared by the projects page and the wp-admin screens.
+        $newMembers = new NewMembers($this->participations, $this->projectRepository);
         $memberView = new MemberProjectView(
             $this->participations,
             $this->assignments,
@@ -312,7 +315,8 @@ final class Plugin
             $members,
             $exportAvailable,
             $projectAnswers,
-            $fees
+            $fees,
+            $newMembers
         );
         $listView = new ProjectListView($this->projectRepository, $memberView, $participationView);
         $deletion = new ProjectDeletion($this->participations);
@@ -339,7 +343,8 @@ final class Plugin
                 $this->participations,
                 $library,
                 $names,
-                $partChangesView
+                $partChangesView,
+                $newMembers
             ),
             $emailLinks,
             $fees,

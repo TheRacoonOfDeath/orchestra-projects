@@ -9,6 +9,7 @@ use Closure;
 use Orchestra\Projects\Assignment\AssignmentHistory;
 use Orchestra\Projects\Assignment\AssignmentRepository;
 use Orchestra\Projects\Assignment\AssignmentService;
+use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationStatus;
@@ -52,6 +53,7 @@ final class ProjectsService
         private readonly Closure $assignmentService,
         /** @var Closure(): ?PartChangesView Null without orchestra-email 0.10. */
         private readonly Closure $partChangesView,
+        private readonly NewMembers $newMembers,
     ) {
     }
 
@@ -122,6 +124,30 @@ final class ProjectsService
     public function playedParts(int $projectId, int $pieceId): array
     {
         return AssignmentHistory::playedParts($projectId, $this->assignments->forPiece($pieceId));
+    }
+
+    /**
+     * The participants who play their first project: they accepted or have not responded yet, and
+     * accepted no project that started earlier. Conductors and organizers see it, e.g.
+     * orchestra-seating on the seats; the caller checks that (e.g.
+     * `orchestra_projects_participation_read_others`). Since 0.49.
+     *
+     * @return list<int> user IDs
+     */
+    public function newMemberIds(int $projectId): array
+    {
+        $project = $this->projects->find($projectId);
+        if ($project === null) {
+            return [];
+        }
+        $userIds = [];
+        foreach ($this->participations->forProject($projectId) as $participation) {
+            if ($participation->userId !== null && $participation->status !== ParticipationStatus::Declined) {
+                $userIds[] = $participation->userId;
+            }
+        }
+
+        return \array_keys($this->newMembers->ids($project, $userIds));
     }
 
     /**

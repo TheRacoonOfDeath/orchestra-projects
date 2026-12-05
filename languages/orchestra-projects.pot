@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 17:50+0100\n"
+"POT-Creation-Date: 2026-12-05 18:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,7 @@ msgid "%s (inactive)"
 msgstr ""
 
 #: src/Admin/ProjectActions.php:80 src/Admin/ProjectActions.php:314
-#: src/Admin/ProjectsPage.php:144 src/ProjectsService.php:140
+#: src/Admin/ProjectsPage.php:144 src/ProjectsService.php:166
 #: src/Ui/ProjectsShortcode.php:109
 msgid "The project does not exist."
 msgstr ""
@@ -157,7 +157,7 @@ msgstr ""
 
 #: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
 #: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:289
-#: src/Ui/ParticipationView.php:162 src/Ui/ProjectFormView.php:264
+#: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:264
 #: src/Ui/ProjectView.php:213
 msgid "Fee"
 msgstr ""
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:426 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:431 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -228,7 +228,7 @@ msgstr ""
 msgid "new"
 msgstr ""
 
-#: src/Assignment/AssignmentService.php:309 src/Ui/AssignmentsView.php:102
+#: src/Assignment/AssignmentService.php:309 src/Ui/AssignmentsView.php:104
 msgid "Assignments cannot be changed in drafts and completed projects."
 msgstr ""
 
@@ -475,12 +475,12 @@ msgstr ""
 msgid "The program has no pieces yet."
 msgstr ""
 
-#: src/Export/AssignmentsPdf.php:66 src/Ui/AssignmentsView.php:243
+#: src/Export/AssignmentsPdf.php:66 src/Ui/AssignmentsView.php:263
 msgid "The piece has no parts."
 msgstr ""
 
 #: src/Export/AssignmentsPdf.php:78 src/Privacy/PersonalData.php:139
-#: src/Ui/AssignmentsView.php:277
+#: src/Ui/AssignmentsView.php:297
 msgid "Part"
 msgstr ""
 
@@ -498,8 +498,8 @@ msgstr ""
 msgid "Assignments: %s"
 msgstr ""
 
-#: src/Export/AssignmentsPdf.php:132 src/Ui/AssignmentsView.php:195
-#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:147
+#: src/Export/AssignmentsPdf.php:132 src/Ui/AssignmentsView.php:212
+#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:161
 msgid "Member"
 msgstr ""
 
@@ -507,7 +507,7 @@ msgstr ""
 msgid "Parts by member"
 msgstr ""
 
-#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:149
+#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:163
 #: src/Ui/ProgramView.php:124 src/Ui/ProjectView.php:97
 msgid "Assignments"
 msgstr ""
@@ -519,7 +519,7 @@ msgctxt "CSV column separator"
 msgid ","
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:74 src/Ui/ParticipationView.php:286
+#: src/Export/ParticipantsExport.php:74 src/Ui/ParticipationView.php:301
 msgid "member chooses"
 msgstr ""
 
@@ -812,19 +812,19 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:418
+#: src/Plugin.php:423
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:421
+#: src/Plugin.php:426
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:422
+#: src/Plugin.php:427
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:451
+#: src/Plugin.php:456
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."
@@ -1074,27 +1074,27 @@ msgstr ""
 msgid "The project is not over yet. Change its status step by step instead."
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:66
+#: src/Ui/AssignmentsView.php:68
 msgid "The parts have not been assigned yet."
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:78
+#: src/Ui/AssignmentsView.php:80
 msgid "Add pieces to the program first. Their parts can then be assigned here."
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:88
+#: src/Ui/AssignmentsView.php:90
 msgid "Download PDF"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:124 src/Ui/AssignmentsView.php:211
+#: src/Ui/AssignmentsView.php:130 src/Ui/AssignmentsView.php:228
 msgid "Nobody has accepted to participate yet."
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:132
+#: src/Ui/AssignmentsView.php:138
 msgid "Assign the parts played last time"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:139
+#: src/Ui/AssignmentsView.php:145
 #, php-format
 msgid ""
 "Assigns %d part: members who are not assigned in a piece yet get the part "
@@ -1105,73 +1105,77 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ui/AssignmentsView.php:175
+#: src/Ui/AssignmentsView.php:191
 msgid "View"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:176
+#: src/Ui/AssignmentsView.php:192
 msgid "By piece"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:179
+#: src/Ui/AssignmentsView.php:195
 msgid "By member"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:258
+#: src/Ui/AssignmentsView.php:278
 #, php-format
 msgid "%1$d of %2$d member assigned"
 msgid_plural "%1$d of %2$d members assigned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ui/AssignmentsView.php:270
+#: src/Ui/AssignmentsView.php:290
 msgid "At least one member has not been assigned a part yet"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:277
+#: src/Ui/AssignmentsView.php:297
 msgid "Assigned"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:279 src/Ui/AssignmentsView.php:485
+#: src/Ui/AssignmentsView.php:299 src/Ui/AssignmentsView.php:510
 msgid "Assign"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:350
+#: src/Ui/AssignmentsView.php:370
 msgid "Take over the assignment of"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:352
+#: src/Ui/AssignmentsView.php:372
 msgid "Choose a piece"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:355
+#: src/Ui/AssignmentsView.php:375
 msgid ""
 "Replace all assignments of this piece? Every member gets the part with the "
 "same name as their part in the chosen piece; members whose part does not "
 "exist here are left without a part."
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:358
+#: src/Ui/AssignmentsView.php:378
 msgid "Take over"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:416 src/Ui/ProgramView.php:108
+#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:108
 #: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:181
 msgid "Remove"
 msgstr ""
 
 #. translators: %s: member name
-#: src/Ui/AssignmentsView.php:418
+#: src/Ui/AssignmentsView.php:440
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:475
+#: src/Ui/AssignmentsView.php:500
 msgid "Assign members"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:484
+#: src/Ui/AssignmentsView.php:509
 msgid "Members"
+msgstr ""
+
+#: src/Ui/Badges.php:42
+msgid "new member"
 msgstr ""
 
 #: src/Ui/BankDetailsController.php:36
@@ -1441,59 +1445,59 @@ msgid "No email: turned off in the profile"
 msgstr ""
 
 #. translators: 1: number accepted, 2: number declined, 3: number pending
-#: src/Ui/ParticipationView.php:65
+#: src/Ui/ParticipationView.php:67
 #, php-format
 msgid "%1$d accepted, %2$d declined, %3$d pending"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:85
+#: src/Ui/ParticipationView.php:87
 msgid ""
 "Nobody has accepted yet. Everyone who registers for the project is listed "
 "here."
 msgstr ""
 
 #. translators: %d: number of people
-#: src/Ui/ParticipationView.php:93
+#: src/Ui/ParticipationView.php:95
 #, php-format
 msgid "%d person has accepted."
 msgid_plural "%d people have accepted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ui/ParticipationView.php:105
+#: src/Ui/ParticipationView.php:107
 msgid "Members are asked to respond when the project is opened."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:106
+#: src/Ui/ParticipationView.php:108
 msgid "Nobody has been asked to respond."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:141
+#: src/Ui/ParticipationView.php:155
 msgid "Nobody"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:148
+#: src/Ui/ParticipationView.php:162
 msgid "Last change"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:154
+#: src/Ui/ParticipationView.php:168
 msgid "Select"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:158
+#: src/Ui/ParticipationView.php:172
 msgid "Answers"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:166
+#: src/Ui/ParticipationView.php:180
 msgid "Comment and note"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:167 src/Ui/ParticipationView.php:515
+#: src/Ui/ParticipationView.php:181 src/Ui/ParticipationView.php:530
 msgid "Change"
 msgstr ""
 
 #. translators: %d: number of parts the member plays in the project
-#: src/Ui/ParticipationView.php:178
+#: src/Ui/ParticipationView.php:193
 #, php-format
 msgid "%d part"
 msgid_plural "%d parts"
@@ -1501,115 +1505,115 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: member name
-#: src/Ui/ParticipationView.php:186
+#: src/Ui/ParticipationView.php:201
 #, php-format
 msgid "Select %s"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:203 src/Ui/ProjectView.php:125
+#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:125
 msgid "Edit"
 msgstr ""
 
 #. translators: 1: number of answered questions, 2: number of questions
-#: src/Ui/ParticipationView.php:243
+#: src/Ui/ParticipationView.php:258
 #, php-format
 msgid "%1$d of %2$d answered"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:246
+#: src/Ui/ParticipationView.php:261
 msgid "Required missing"
 msgstr ""
 
 #. translators: 1: number marked as paid, 2: number of accepted participants, 3: number verified
-#: src/Ui/ParticipationView.php:269
+#: src/Ui/ParticipationView.php:284
 #, php-format
 msgid "Fee: %1$d of %2$d marked as paid, %3$d verified"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:290 src/Ui/ParticipationView.php:329
+#: src/Ui/ParticipationView.php:305 src/Ui/ParticipationView.php:344
 msgid "Not paid"
 msgstr ""
 
 #. translators: %s: date
-#: src/Ui/ParticipationView.php:294
+#: src/Ui/ParticipationView.php:309
 #, php-format
 msgid "Marked as paid on %s"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:298
+#: src/Ui/ParticipationView.php:313
 msgid "Verified"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:316
+#: src/Ui/ParticipationView.php:331
 msgid "Paid fee"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:321
+#: src/Ui/ParticipationView.php:336
 msgid "Mark as paid"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:323
+#: src/Ui/ParticipationView.php:338
 msgid "Verify"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:336
+#: src/Ui/ParticipationView.php:351
 msgid "Undo verification"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:395
+#: src/Ui/ParticipationView.php:410
 msgid "Export accepted participants (CSV)"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:425
+#: src/Ui/ParticipationView.php:440
 msgid ""
 "Selected members who are no longer accepted lose their parts in this "
 "project. Continue?"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:440
+#: src/Ui/ParticipationView.php:455
 msgid "Selected:"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:441 src/Ui/ParticipationView.php:513
+#: src/Ui/ParticipationView.php:456 src/Ui/ParticipationView.php:528
 msgid "New status"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:443
+#: src/Ui/ParticipationView.php:458
 msgid "Change selected"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:459
+#: src/Ui/ParticipationView.php:474
 msgid "No comment"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:466
+#: src/Ui/ParticipationView.php:481
 msgid "Add a note"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:467
+#: src/Ui/ParticipationView.php:482
 msgid "Note:"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:476
+#: src/Ui/ParticipationView.php:491
 msgid "Note for the organizers"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:478
+#: src/Ui/ParticipationView.php:493
 msgid "Only organizers see the note."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:479
+#: src/Ui/ParticipationView.php:494
 msgid "Save note"
 msgstr ""
 
 #. translators: %d: number of assignments
-#: src/Ui/ParticipationView.php:498
+#: src/Ui/ParticipationView.php:513
 #, php-format
 msgid "The member's %d assignments in this project will be removed. Continue?"
 msgstr ""
 
 #. translators: %s: name of the organizer
-#: src/Ui/ParticipationView.php:534
+#: src/Ui/ParticipationView.php:549
 #, php-format
 msgid "entered by %s"
 msgstr ""

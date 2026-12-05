@@ -52,6 +52,9 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
   are the orchestra's history and are kept; the eraser reports them as retained. Deleting the account then anonymizes them (above).
 - Whether someone is inactive ("Name (inactive)", `Admin\Names`) is shown only to users with
   `orchestra_projects_participation_read_others` (conductors, organizers); members see the name.
+- "new member" (since 0.49, see [Assignment history](#assignment-history)) is shown only to users
+  with `orchestra_projects_participation_read_others`. It reveals nothing they cannot already see
+  (who accepted the earlier projects) and is not stored.
 - The Participation tab and the participation counts list inactive members only if they accepted
   (`ParticipationView`): who took part is history, a pending or declined response of someone who
   left is not. The records are kept, so a reactivated member shows up again.
@@ -360,6 +363,20 @@ name (since 0.31); the marks in words ("played last time", …) are only read ou
 project list, so it is loaded only where they are shown; it also gives the project cards more room): on the member's own parts (project list and
 overview), next to the player on the assignments tab, and with an asterisk after the name in the
 PDF, which then ends with a legend. A member's first project makes every part new.
+
+**New members** (since 0.49, `Participation\NewMembers`): a member is new in a project when they
+accepted no project that started earlier: by the start dates, or without them or on the same day,
+by the order in which the projects were created (the lower ID). Only accepted participations in
+projects that still exist count (trashed projects do not); declined and pending ones never do. A
+newcomer who accepts two running projects is new only in the earlier one. They are labelled
+"new member" (German "neu im Orchester"), a plain blue badge (`Ui\Badges::newMember()`, core's
+`Html::badge(…, 'info')`), so that it is not mistaken for the starburst of a new part: after the
+name on the Participation tab (accepted and pending), next to the player on the assignments tab
+(by piece and by member) and in the form of a part. Only users with
+`orchestra_projects_participation_read_others` (conductors, organizers) see it, like "(inactive)";
+members never, and the PDF does not have it. Nothing is stored: it is derived from the
+participation (`ParticipationRepository::acceptedForUsers()`). orchestra-seating shows it on the
+seats (`ProjectsService::newMemberIds()`).
 
 ## Screens
 

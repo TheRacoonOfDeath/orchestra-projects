@@ -17,6 +17,7 @@ use Orchestra\Projects\Assignment\AssignmentService;
 use Orchestra\Projects\Assignment\HistoryMark;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Export\AssignmentsPdfController;
+use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationStatus;
 use Orchestra\Projects\Program\ProgramRepository;
@@ -45,6 +46,7 @@ final class AssignmentsView
         private readonly LibraryService $library,
         private readonly Names $names,
         private readonly ?PartChangesView $changes = null,
+        private readonly ?NewMembers $newMembers = null,
     ) {
     }
 
@@ -116,8 +118,12 @@ final class AssignmentsView
             }
         }
         \asort($players, SORT_NATURAL | SORT_FLAG_CASE);
+        // Who plays their first project: for conductors and organizers only.
+        $newMembers = $this->newMembers !== null && \current_user_can(Capabilities::PARTICIPATION_READ_OTHERS)
+            ? $this->newMembers->ids($project, \array_keys($players))
+            : [];
         if ($byMember) {
-            return $html . $this->matrix($project, $pieceIds, $players, $new);
+            return $html . $this->matrix($project, $pieceIds, $players, $new, $newMembers);
         }
         if ($editable && $players === []) {
             $html .= '<div class="orchestra-notice orchestra-notice--warning"><p>'
@@ -154,7 +160,17 @@ final class AssignmentsView
         $requested = \is_numeric($_GET[self::PIECE_PARAMETER] ?? null) ? (int) $_GET[self::PIECE_PARAMETER] : 0;
         foreach ($pieceIds as $pieceId) {
             $open = !$manager || $pieceId === $requested;
-            $html .= $this->piece($project, $pieceId, $byPart, $players, $new, $editable, $open, $pieceIds);
+            $html .= $this->piece(
+                $project,
+                $pieceId,
+                $byPart,
+                $players,
+                $new,
+                $newMembers,
+                $editable,
+                $open,
+                $pieceIds
+            );
         }
         $html .= '</div>';
 
@@ -188,8 +204,9 @@ final class AssignmentsView
      * @param list<int> $pieceIds
      * @param array<int, string> $players
      * @param array<int, true> $new
+     * @param array<int, true> $newMembers user IDs of the members who play their first project
      */
-    private function matrix(Project $project, array $pieceIds, array $players, array $new): string
+    private function matrix(Project $project, array $pieceIds, array $players, array $new, array $newMembers): string
     {
         $partNames = [];
         $headings = [\__('Member', 'orchestra-projects')];
@@ -212,7 +229,8 @@ final class AssignmentsView
         }
 
         return Html::table($headings, \array_map(static fn (array $row): array => [
-            '<strong>' . \esc_html($row['name']) . '</strong>',
+            '<strong>' . \esc_html($row['name']) . '</strong>'
+                . (isset($newMembers[$row['userId']]) ? ' ' . Badges::newMember() : ''),
             ...\array_map(static fn (?array $cell): string => $cell === null
                 ? '<span class="orchestra-muted">—</span>'
                 : \esc_html($cell['part']) . ($cell['new'] ? ' ' . Badges::newPart() : ''), $row['cells']),
@@ -223,6 +241,7 @@ final class AssignmentsView
      * @param array<int, list<Assignment>> $byPart
      * @param array<int, string> $players user ID => name of the accepted participants
      * @param array<int, true> $new IDs of the assignments to a part the member plays for the first time
+     * @param array<int, true> $newMembers user IDs of the members who play their first project
      * @param list<int> $pieceIds the pieces of the program, whose assignments can be taken over
      */
     private function piece(
@@ -231,6 +250,7 @@ final class AssignmentsView
         array $byPart,
         array $players,
         array $new,
+        array $newMembers,
         bool $editable,
         bool $open,
         array $pieceIds = [],
@@ -282,9 +302,9 @@ final class AssignmentsView
         foreach ($parts as $part) {
             $assigned = $byPart[$part->id] ?? [];
             $row = ['<strong>' . \esc_html($part->name)
-                . '</strong>', $this->assignedList($project, $part, $assigned, $new, $editable)];
+                . '</strong>', $this->assignedList($project, $part, $assigned, $new, $newMembers, $editable)];
             if ($editable) {
-                $row[] = $this->assignForm($project, $part, $unassigned);
+                $row[] = $this->assignForm($project, $part, $unassigned, $newMembers);
             }
             $rows[] = $row;
         }
@@ -386,12 +406,14 @@ final class AssignmentsView
     /**
      * @param list<Assignment> $assigned
      * @param array<int, true> $new IDs of the assignments to a part the member plays for the first time
+     * @param array<int, true> $newMembers user IDs of the members who play their first project
      */
     private function assignedList(
         Project $project,
         Part $part,
         array $assigned,
         array $new,
+        array $newMembers,
         bool $editable,
     ): string {
         if ($assigned === []) {
@@ -420,6 +442,7 @@ final class AssignmentsView
                 )) . '">×</button></form>'
                 : '';
             $items .= '<li class="orchestra-actions"><span>' . \esc_html($name)
+                . (isset($newMembers[$assignment->userId ?? 0]) ? ' ' . Badges::newMember() : '')
                 . (isset($new[$assignment->id]) ? ' ' . Badges::newPart() : '')
                 . '</span>' . $remove . '</li>';
         }
@@ -430,8 +453,9 @@ final class AssignmentsView
     /**
      * @param array<int, string> $candidates user ID => name of the accepted participants without a part in
      *     this piece; members who play another part are moved by removing them there first
+     * @param array<int, true> $newMembers user IDs of the members who play their first project
      */
-    private function assignForm(Project $project, Part $part, array $candidates): string
+    private function assignForm(Project $project, Part $part, array $candidates, array $newMembers): string
     {
         if ($candidates === []) {
             return '<span class="orchestra-muted">—</span>';
@@ -469,6 +493,7 @@ final class AssignmentsView
                 . ($notes === []
                     ? ''
                     : '<span class="screen-reader-text"> — ' . \esc_html(\implode(', ', $notes)) . '</span>')
+                . (isset($newMembers[$userId]) ? ' ' . Badges::newMember() : '')
                 . '</span></label>';
         }
 

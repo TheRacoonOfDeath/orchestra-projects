@@ -17,7 +17,7 @@ final class AssignmentMatrix
      * @param array<int, string> $partNames part ID => name
      * @param array<int, true> $new IDs of the assignments to a part the member plays for the first time
      * @param \Closure(int): string $name the name of a user who is assigned but no longer accepted
-     * @return list<array{name: string, cells: list<array{part: string, new: bool}|null>}> rows, the
+     * @return list<array{userId: int, name: string, cells: list<array{part: string, new: bool}|null>}> rows, the
      *     accepted participants first, then others with assignments; a cell is null without a part
      */
     public static function rows(
@@ -45,6 +45,7 @@ final class AssignmentMatrix
         $rows = [];
         foreach ($names as $userId => $userName) {
             $rows[] = [
+                'userId' => $userId,
                 'name' => $userName,
                 'cells' => \array_map(static fn (int $pieceId): ?array => $parts[$userId][$pieceId] ?? null, $pieceIds),
             ];

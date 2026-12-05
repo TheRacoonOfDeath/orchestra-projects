@@ -85,6 +85,33 @@ final class ParticipationRepository
     }
 
     /**
+     * The accepted participations of the users, in any project.
+     *
+     * @param list<int> $userIds
+     * @return list<Participation>
+     */
+    public function acceptedForUsers(array $userIds): array
+    {
+        $userIds = \array_values(\array_unique(\array_filter($userIds, static fn (int $id): bool => $id > 0)));
+        if ($userIds === []) {
+            return [];
+        }
+
+        $rows = Row::all($this->wpdb->get_results(
+            $this->wpdb->prepare(
+                'SELECT * FROM %i WHERE status = %s AND user_id IN ('
+                    . \implode(', ', \array_fill(0, \count($userIds), '%d')) . ') ORDER BY id',
+                $this->schema->participationTable(),
+                ParticipationStatus::Accepted->value,
+                ...$userIds
+            ),
+            ARRAY_A
+        ));
+
+        return \array_map(self::hydrate(...), $rows);
+    }
+
+    /**
      * Creates Open records for the users who have none for the project yet.
      *
      * @param list<int> $userIds

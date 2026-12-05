@@ -186,6 +186,7 @@ def assignments_pdf_html(project):
 
 
 NEW_BADGE = 'class="orchestra-projects-new">new</span>'
+NEW_MEMBER = '<span class="orchestra-badge orchestra-badge--info">new member</span>'
 
 
 def participation_of(project, login):
@@ -573,6 +574,7 @@ dance = page.split("<h3>Lord of the Dance", 1)[1].split("</h3>", 1)[0]
 check("At least one member has not been assigned a part yet" in dance,
       "pieces in which an accepted member has no part yet show a warning")
 check(NEW_BADGE in pirates, "the assignments mark members who play a part for the first time")
+check(f"Mia {NEW_MEMBER}" in pirates, "the assignments mark members who play their first project")
 pirates_tag = f'<details class="orchestra-projects-piece" id="orchestra-piece-{PIRATES}"'
 check(pirates_tag + ">" in page and f"{pirates_tag} open>" not in page,
       "conductors see the pieces closed")
@@ -600,6 +602,7 @@ mia_pirates = page.split("<h3>Pirates of the Caribbean", 1)[1].split("</div></de
 check("Horn 1" in mia_pirates and "Mia" in mia_pirates and "Olga" in mia_pirates and 'name="users[]"' not in page
       and "unassign" not in page and "Download PDF" not in page and "played last time" not in page
       and "At least one member" not in page, "members see who plays which part, without changing it")
+check("new member" not in page, "members do not see who plays their first project")
 check(f'<details class="orchestra-projects-piece" id="orchestra-piece-{PIRATES}" open>' in page,
       "members see the pieces open")
 pdf_html = assignments_pdf_html(spring)
@@ -869,6 +872,20 @@ check("Mia — played last time" in horn1_row and "Olga — never played" in hor
       "conductors see who played the part last time")
 horn2_row = text(page.split("orchestra-projects-part-" + str(HORN2), 1)[1].split("</details>", 1)[0])
 check("Olga — played last time" in horn2_row, "history is per part")
+horn1_labels = re.findall(r"<label[^>]*>.*?</label>",
+                          page.split("orchestra-projects-part-" + str(HORN1), 1)[1].split("</details>", 1)[0], re.S)
+check(any("<span>Mo<" in label and NEW_MEMBER in label for label in horn1_labels)
+      and not any("<span>Mia<" in label and NEW_MEMBER in label for label in horn1_labels),
+      "the members to assign are marked when they play their first project")
+for session in (conductor, organizer):
+    _, page = session.get(manage_url(summer, "participation"))
+    check(f">Mo {NEW_MEMBER}" in page and f">Mia {NEW_MEMBER}" not in page and f">Olga {NEW_MEMBER}" not in page,
+          "the participation tab marks who accepted no earlier project")
+new_members = projects_api(f"echo json_encode($p->newMemberIds({summer}));")
+check(ids["mo"] in new_members and ids["mia"] not in new_members and ids["organizer"] not in new_members,
+      f"other plugins get the members who play their first project: {new_members}")
+_, page = mo.get(f"{DASHBOARD}&orchestra_project={summer}")
+check("new member" not in page, "members are not told that they are new")
 
 
 def played_class(page, part, name):
@@ -893,7 +910,7 @@ check(played_class(page, HORN1, "Mia") == "last" and played_class(page, HORN1, "
 def candidates(page, part):
     """The names in the form of a part, in their order."""
     form = page.split("orchestra-projects-part-" + str(part), 1)[1].split("</details>", 1)[0]
-    return re.findall(r'name="users\[\]"[^>]*> <span>([^<]+)', form)
+    return [name.strip() for name in re.findall(r'name="users\[\]"[^>]*> <span>([^<]+)', form)]
 
 
 check(candidates(page, HORN2) == ["Olga", "Mo", "Mia"] and candidates(page, HORN1) == ["Mia", "Mo", "Olga"],

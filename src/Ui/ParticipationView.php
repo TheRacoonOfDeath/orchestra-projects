@@ -19,6 +19,7 @@ use Orchestra\Projects\Fee\Money;
 use Orchestra\Projects\Fee\ProjectFee;
 use Orchestra\Projects\Field\ProjectAnswers;
 use Orchestra\Projects\Field\ProjectField;
+use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationRules;
@@ -47,6 +48,7 @@ final class ParticipationView
         private readonly bool $exportAvailable,
         private readonly ?ProjectAnswers $answers = null,
         private readonly ?FeeService $fees = null,
+        private readonly ?NewMembers $newMembers = null,
     ) {
     }
 
@@ -121,6 +123,18 @@ final class ParticipationView
         }
         // The payments of the fee are for organizers too.
         $fee = $canManage ? $this->fees?->fee($project) : null;
+        // Who plays their first project, among those who accepted or may still accept; the view is
+        // for conductors and organizers, but check it like the inactive status of the names.
+        $newMembers = [];
+        if ($this->newMembers !== null && \current_user_can(Capabilities::PARTICIPATION_READ_OTHERS)) {
+            $players = [];
+            foreach ($all as $participation) {
+                if ($participation->userId !== null && $participation->status !== ParticipationStatus::Declined) {
+                    $players[] = $participation->userId;
+                }
+            }
+            $newMembers = $this->newMembers->ids($project, $players);
+        }
         $requested = \is_string($_GET[self::GROUP_PARAMETER] ?? null) ? $_GET[self::GROUP_PARAMETER] : '';
 
         $html = '<p class="orchestra-muted">' . \esc_html($this->summary($project)) . '</p>'
@@ -171,6 +185,7 @@ final class ParticipationView
                 $count = $participation->userId === null ? 0 : ($assignmentCounts[$participation->userId] ?? 0);
                 $row = [
                     '<span class="orchestra-compact-title">' . \esc_html($this->names->of($participation->userId))
+                        . (isset($newMembers[$participation->userId ?? 0]) ? ' ' . Badges::newMember() : '')
                         . '</span>',
                     $this->lastChange($participation),
                     '<span class="orchestra-compact-meta">' . \esc_html(\sprintf(

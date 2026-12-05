@@ -30,12 +30,13 @@ final class AssignmentMatrixTest extends TestCase
         );
 
         $this->assertSame([
-            ['name' => 'Anna', 'cells' => [null, ['part' => 'Violin 1', 'new' => false]]],
+            ['userId' => 11, 'name' => 'Anna', 'cells' => [null, ['part' => 'Violin 1', 'new' => false]]],
             [
+                'userId' => 10,
                 'name' => 'Mia',
                 'cells' => [['part' => 'Horn 1', 'new' => false], ['part' => 'Violin 2', 'new' => true]],
             ],
-            ['name' => 'User 12', 'cells' => [['part' => 'Horn 2', 'new' => false], null]],
+            ['userId' => 12, 'name' => 'User 12', 'cells' => [['part' => 'Horn 2', 'new' => false], null]],
         ], $rows);
     }
 }
