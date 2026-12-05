@@ -26,6 +26,7 @@ use Orchestra\Projects\Assignment\AssignmentService;
 use Orchestra\Projects\Assignment\InformedRepository;
 use Orchestra\Projects\Database\Schema;
 use Orchestra\Projects\Email\ChangedPartsEmail;
+use Orchestra\Projects\Email\CompletionReminder;
 use Orchestra\Projects\Email\DeadlineReminder;
 use Orchestra\Projects\Email\ProjectEmailGroups;
 use Orchestra\Projects\Email\StatusEmails;
@@ -159,13 +160,14 @@ final class Plugin
     }
 
     /**
-     * Stops the WP-Cron event of the deadline reminders; it is scheduled again on activation.
+     * Stops the WP-Cron events of the reminders; they are scheduled again on activation.
      *
      * @internal Deactivation hook.
      */
     public static function deactivate(): void
     {
         \wp_clear_scheduled_hook(DeadlineReminder::CRON_HOOK);
+        \wp_clear_scheduled_hook(CompletionReminder::CRON_HOOK);
     }
 
     /**
@@ -253,6 +255,10 @@ final class Plugin
             ? null
             : new DeadlineReminder($email, $this->projectRepository, $this->participations);
         $deadlineReminder?->register();
+        // And the monthly reminder to the organizers to complete ended projects.
+        if ($email !== null && $statusEmails !== null) {
+            (new CompletionReminder($email, $this->projectRepository))->register();
+        }
         $partChangesView = $changedPartsEmail === null
             ? null
             : new PartChangesView($changes, $changedPartsEmail, $names, $members);

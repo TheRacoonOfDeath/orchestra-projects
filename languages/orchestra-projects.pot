@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:33+0100\n"
+"POT-Creation-Date: 2026-12-05 17:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:420 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:426 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -313,6 +313,35 @@ msgstr ""
 
 #: src/Email/ChangedPartsEmail.php:173
 msgid "a removed part"
+msgstr ""
+
+#: src/Email/CompletionReminder.php:53
+msgid "Reminder to complete ended projects"
+msgstr ""
+
+#: src/Email/CompletionReminder.php:55
+msgid ""
+"Sent automatically at the start of every month to all organizers if projects "
+"have ended but are not completed yet."
+msgstr ""
+
+#: src/Email/CompletionReminder.php:60 src/Email/CompletionReminder.php:156
+msgid "Ended projects to complete"
+msgstr ""
+
+#: src/Email/CompletionReminder.php:62
+msgid ""
+"<p>Hello {name},</p><p>these projects have ended but are not completed yet. "
+"Please complete them, so that they move to the completed projects:</"
+"p>{projects}"
+msgstr ""
+
+#: src/Email/CompletionReminder.php:67
+msgid "The name of the organizer"
+msgstr ""
+
+#: src/Email/CompletionReminder.php:68
+msgid "The list of ended projects, each with its dates and a link"
 msgstr ""
 
 #: src/Email/DeadlineReminder.php:61
@@ -783,19 +812,19 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:412
+#: src/Plugin.php:418
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:415
+#: src/Plugin.php:421
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:416
+#: src/Plugin.php:422
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:445
+#: src/Plugin.php:451
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."

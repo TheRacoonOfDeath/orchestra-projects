@@ -21,6 +21,7 @@ active status, only through their public services.
 | Assignments | table `orchestra_projects_assignments` (project, piece, part, user, who made it; `created_by` nullable since schema version 6) |
 | What members were last informed about (Parts assigned only) | table `orchestra_projects_informed` (project, piece, part, user; schema version 5) and post meta `orchestra_projects_informed` |
 | Statuses whose automatic email was sent (since 0.37) | post meta `orchestra_projects_status_emails` (list of status values) |
+| Month the completion reminder was last sent for (since 0.48) | option `orchestra_projects_completion_reminder_sent` (Y-m) |
 
 - The project status replaces the WordPress post status: saved projects are always published.
 - Schema version 4 drops the column `fee_paid` and the post meta `orchestra_projects_fee` of the
@@ -305,6 +306,30 @@ Since 0.37, with orchestra-email 0.10 (`Email\StatusEmails`):
   (`orchestra_projects_notification_edit`) change the texts on the Email page under "Automatic
   emails". Replies go to the organizer who changed the status.
 - Without orchestra-email 0.10, the status buttons have no checkbox and nothing is sent.
+
+## Reminding organizers to complete ended projects
+
+Since 0.48, with orchestra-email 0.10 (`Email\CompletionReminder`). A project that is over but still
+running (`Project::waitsForCompletion()`: its last day is before today and it is Open for
+Participation, in Preparation or Parts assigned; drafts are left alone) shows "Ended, please
+complete" on its card and a notice with "Complete the project" on its page. Since organizers only see
+these when they look, they are also reminded by email:
+
+- At the start of every month, the automatic email `orchestra_projects_completion_reminder` goes to
+  all users with the role Organizer (chosen like the group "All organizers" of orchestra-members;
+  administrators get none). It lists every such project, the longest ended first, with its dates and
+  a link to it (`StatusEmails::link()`). Without such projects, nothing is sent.
+- The WP-Cron event `orchestra_projects_completion_reminders` checks once a day; it is removed when
+  the plugin is deactivated or deleted. The first check of a month sends it and remembers the month
+  (option `orchestra_projects_completion_reminder_sent`, stored before sending, so it never goes out
+  twice in a month). A late WP-Cron still sends it later in the month.
+- The first check after installing or updating only remembers the month, unless it is the first of
+  the month, so an update in the middle of a month does not email at once.
+- Inactive organizers, organizers without an address and those who turned automatic emails off are
+  left out by orchestra-email. It has no sender, so no reply address.
+- Placeholders `{name}` and `{projects}` (the list, as HTML); organizers
+  (`orchestra_projects_notification_edit`) change the text on the Email page under "Automatic
+  emails".
 
 ## Assignment history
 

@@ -1129,12 +1129,37 @@ _, page = organizer.get(DASHBOARD)
 check("Ended, please complete" in text(page), "the project list marks projects that are over for organizers")
 _, page = conductor.get(f"{DASHBOARD}&orchestra_project={past}")
 check("The project ended on" not in text(page), "only organizers are told to complete projects")
+before = len(mails())
+wp("option", "delete", "orchestra_projects_completion_reminder_sent")
+wp("cron", "event", "run", "orchestra_projects_completion_reminders")
+this_month = wp_eval('echo current_time("Y-m");')
+if not wp_eval('echo current_time("d");') == "01":
+    check(len(mails()) == before
+          and wp("option", "get", "orchestra_projects_completion_reminder_sent") == this_month,
+          "the first check after an update only remembers the month")
+wp("option", "update", "orchestra_projects_completion_reminder_sent", "2000-01")
+before = len(mails())
+wp("cron", "event", "run", "orchestra_projects_completion_reminders")
+sent = mails()[before:]
+check([m["to"] for m in sent] == ["organizer@example.com"],
+      f"at the start of a month, the organizers are reminded of ended projects: {[m['to'] for m in sent]}")
+check(sent and sent[0]["subject"] == "Ended projects to complete" and "Autumn 2020" in sent[0]["message"]
+      and f"orchestra_project={past}" in sent[0]["message"].replace("&#038;", "&").replace("&amp;", "&"),
+      "the reminder lists the ended projects with a link to each")
+check(wp("option", "get", "orchestra_projects_completion_reminder_sent") == this_month,
+      "the reminder remembers the month")
+wp("cron", "event", "run", "orchestra_projects_completion_reminders")
+check(len(mails()) == before + len(sent), "the reminder is sent once a month")
 act(organizer, past, "participation", participation=participation_of(past, "mia")["id"], status="accepted")
 before = len(mails())
 _, page = act(organizer, past, "complete")
 check(len(mails()) == before, "completing a project in one step sends no emails")
 check(projects_api(f"echo json_encode($p->project({past})->status->value);") == "completed"
       and "The project ended on" not in text(page), "organizers complete a project that is over in one step")
+wp("option", "update", "orchestra_projects_completion_reminder_sent", "2000-01")
+before = len(mails())
+wp("cron", "event", "run", "orchestra_projects_completion_reminders")
+check(len(mails()) == before, "without ended projects, no reminder is sent")
 summer_status = projects_api(f"echo json_encode($p->project({summer})->status->value);")
 _, page = act(organizer, summer, "complete")
 check("not over yet" in text(page)
@@ -1528,8 +1553,10 @@ check(tables == "[]" and wp_eval(f'echo (int) (get_post({spring}) !== null);') =
       "uninstall removes the tables and projects")
 check(wp_eval('echo json_encode(get_option("orchestra_projects_fields"));') == "false"
       and wp_eval('echo json_encode(get_option("orchestra_projects_bank_details"));') == "false"
-      and wp("cron", "event", "list", "--hook=orchestra_projects_deadline_reminders", "--format=count") == "0",
-      "uninstall removes the project fields and the reminder event")
+      and wp("cron", "event", "list", "--hook=orchestra_projects_deadline_reminders", "--format=count") == "0"
+      and wp("cron", "event", "list", "--hook=orchestra_projects_completion_reminders", "--format=count") == "0"
+      and wp_eval('echo json_encode(get_option("orchestra_projects_completion_reminder_sent"));') == "false",
+      "uninstall removes the project fields and the reminder events")
 
 wp("plugin", "deactivate", "orchestra-members", "orchestra-library", "orchestra-email", "orchestra-core")
 wp("plugin", "uninstall", "orchestra-core")
