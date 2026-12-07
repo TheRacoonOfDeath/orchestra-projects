@@ -43,6 +43,7 @@ use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Frontend\AnswersController;
 use Orchestra\Projects\Frontend\FeeController;
 use Orchestra\Projects\Frontend\ResponseController;
+use Orchestra\Projects\Participation\InactivityHints;
 use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationService;
@@ -291,6 +292,7 @@ final class Plugin
             $this->answers
         ))->register();
         $this->registerParticipationTriggers($participation);
+        (new InactivityHints($this->participations, $this->projectRepository, $members))->register();
         (new PersonalData(
             $this->projectRepository,
             $this->participations,

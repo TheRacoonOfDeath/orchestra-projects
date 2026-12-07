@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab79db3c789d86c7cd7f1ea74eb94ede",
+    "content-hash": "9613bfedb7a6cb207c2341036f6c55c4",
     "packages": [
         {
             "name": "yahnis-elsts/plugin-update-checker",
@@ -599,16 +599,16 @@
         },
         {
             "name": "orchestra/members",
-            "version": "v0.22.0",
+            "version": "v0.25.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TheRacoonOfDeath/orchestra-members.git",
-                "reference": "7f4b591ccc5c08c73ceb5970f606f6c09f89fe98"
+                "reference": "6d3b1b40c54992ad08530c8c2069b3e3494154f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-members/zipball/7f4b591ccc5c08c73ceb5970f606f6c09f89fe98",
-                "reference": "7f4b591ccc5c08c73ceb5970f606f6c09f89fe98",
+                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-members/zipball/6d3b1b40c54992ad08530c8c2069b3e3494154f7",
+                "reference": "6d3b1b40c54992ad08530c8c2069b3e3494154f7",
                 "shasum": ""
             },
             "require": {
@@ -616,7 +616,7 @@
                 "yahnis-elsts/plugin-update-checker": "^5.7"
             },
             "require-dev": {
-                "orchestra/core": "^0.19",
+                "orchestra/core": "^0.23",
                 "orchestra/email": "^0.10",
                 "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^12.0",
@@ -662,10 +662,10 @@
             ],
             "description": "Member profiles and active status for the Orchestra plugin suite.",
             "support": {
-                "source": "https://github.com/TheRacoonOfDeath/orchestra-members/tree/v0.22.0",
+                "source": "https://github.com/TheRacoonOfDeath/orchestra-members/tree/v0.25.0",
                 "issues": "https://github.com/TheRacoonOfDeath/orchestra-members/issues"
             },
-            "time": "2026-11-20T11:15:00+00:00"
+            "time": "2026-12-07T15:14:35+00:00"
         },
         {
             "name": "phar-io/manifest",

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:47+0100\n"
+"POT-Creation-Date: 2026-12-07 16:08+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -172,7 +172,7 @@ msgstr "Projekt verwalten"
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:437 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:439 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr "Projekte"
 
@@ -437,7 +437,9 @@ msgstr "Anmeldeschluss: %s"
 msgid ""
 "If you have already marked it as paid, please contact an organizer so they "
 "can check that your payment has arrived."
-msgstr "Falls du den Beitrag schon als bezahlt markiert hast, wende dich bitte an einen Organisator, damit er prüfen kann, ob deine Zahlung angekommen ist."
+msgstr ""
+"Falls du den Beitrag schon als bezahlt markiert hast, wende dich bitte an "
+"einen Organisator, damit er prüfen kann, ob deine Zahlung angekommen ist."
 
 #: src/Email/PaymentReminder.php:75
 msgid "Payment deadline reminder"
@@ -448,18 +450,24 @@ msgstr "Erinnerung an die Zahlungsfrist"
 msgid ""
 "Sent automatically %d days before the payment deadline of a project fee to "
 "all participants whose payment has not been verified yet."
-msgstr "Wird automatisch %d Tage vor der Zahlungsfrist eines Teilnahmebeitrags an alle Teilnehmenden gesendet, deren Zahlung noch nicht bestätigt ist."
+msgstr ""
+"Wird automatisch %d Tage vor der Zahlungsfrist eines Teilnahmebeitrags an "
+"alle Teilnehmenden gesendet, deren Zahlung noch nicht bestätigt ist."
 
 #: src/Email/PaymentReminder.php:86
 msgid "Reminder: please pay the fee for {project} by {deadline}"
-msgstr "Erinnerung: Bitte zahle den Teilnahmebeitrag für {project} bis {deadline}"
+msgstr ""
+"Erinnerung: Bitte zahle den Teilnahmebeitrag für {project} bis {deadline}"
 
 #: src/Email/PaymentReminder.php:88
 msgid ""
 "<p>Hello {name},</p><p>please transfer the fee of {amount} for the project "
 "{project} ({dates}) by {deadline} and then mark it as paid on the project "
 "page: {link}</p>"
-msgstr "<p>Hallo {name},</p><p>bitte überweise den Teilnahmebeitrag von {amount} für das Projekt {project} ({dates}) bis {deadline} und markiere ihn danach auf der Projektseite als bezahlt: {link}</p>"
+msgstr ""
+"<p>Hallo {name},</p><p>bitte überweise den Teilnahmebeitrag von {amount} für "
+"das Projekt {project} ({dates}) bis {deadline} und markiere ihn danach auf "
+"der Projektseite als bezahlt: {link}</p>"
 
 #: src/Email/PaymentReminder.php:96
 msgid "Payment deadline passed"
@@ -470,7 +478,9 @@ msgstr "Zahlungsfrist abgelaufen"
 msgid ""
 "Sent automatically %d days after the payment deadline of a project fee to "
 "all participants whose payment has not been verified yet."
-msgstr "Wird automatisch %d Tage nach der Zahlungsfrist eines Teilnahmebeitrags an alle Teilnehmenden gesendet, deren Zahlung noch nicht bestätigt ist."
+msgstr ""
+"Wird automatisch %d Tage nach der Zahlungsfrist eines Teilnahmebeitrags an "
+"alle Teilnehmenden gesendet, deren Zahlung noch nicht bestätigt ist."
 
 #: src/Email/PaymentReminder.php:107
 msgid "Your fee for {project} is overdue"
@@ -482,7 +492,11 @@ msgid ""
 "({dates}) was {deadline}, and we have not been able to confirm your payment "
 "of {amount} yet. Please transfer the fee and mark it as paid on the project "
 "page: {link}</p>"
-msgstr "<p>Hallo {name},</p><p>die Zahlungsfrist für das Projekt {project} ({dates}) war am {deadline}, und wir konnten deine Zahlung von {amount} noch nicht bestätigen. Bitte überweise den Teilnahmebeitrag und markiere ihn auf der Projektseite als bezahlt: {link}</p>"
+msgstr ""
+"<p>Hallo {name},</p><p>die Zahlungsfrist für das Projekt {project} ({dates}) "
+"war am {deadline}, und wir konnten deine Zahlung von {amount} noch nicht "
+"bestätigen. Bitte überweise den Teilnahmebeitrag und markiere ihn auf der "
+"Projektseite als bezahlt: {link}</p>"
 
 #: src/Email/PaymentReminder.php:127
 msgid "The payment deadline"
@@ -645,12 +659,12 @@ msgid "Email address"
 msgstr "E-Mail-Adresse"
 
 #: src/Export/ParticipantsExport.php:176
-msgid "Age at project start"
-msgstr "Alter bei Projektbeginn"
-
-#: src/Export/ParticipantsExport.php:176
 msgid "Birth date"
 msgstr "Geburtsdatum"
+
+#: src/Export/ParticipantsExport.php:176
+msgid "Age at project start"
+msgstr "Alter bei Projektbeginn"
 
 #: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:313
 msgid "Marked as paid"
@@ -799,12 +813,12 @@ msgid "%1$s must not be longer than %2$d characters."
 msgstr "„%1$s“ darf höchstens %2$d Zeichen lang sein."
 
 #: src/Field/ProjectField.php:134
-msgid "No"
-msgstr "Nein"
-
-#: src/Field/ProjectField.php:134
 msgid "Yes"
 msgstr "Ja"
+
+#: src/Field/ProjectField.php:134
+msgid "No"
+msgstr "Nein"
 
 #: src/Field/ProjectField.php:146
 msgid "Text"
@@ -886,6 +900,24 @@ msgstr "Danke! Du hast dich angemeldet."
 msgid "Thank you! You have declined to participate."
 msgstr "Danke! Du hast deine Teilnahme abgesagt."
 
+#: src/Participation/InactivityHints.php:75
+#, php-format
+msgid ""
+"Has not taken part in any project since the account was created on %s. "
+"Consider setting this member inactive."
+msgstr ""
+"Hat seit der Erstellung des Kontos am %s an keinem Projekt teilgenommen. "
+"Erwäge, dieses Mitglied auf inaktiv zu setzen."
+
+#: src/Participation/InactivityHints.php:84
+#, php-format
+msgid ""
+"Last took part in a project on %1$s (%2$s). Consider setting this member "
+"inactive."
+msgstr ""
+"Hat zuletzt am %1$s an einem Projekt teilgenommen (%2$s). Erwäge, dieses "
+"Mitglied auf inaktiv zu setzen."
+
 #: src/Participation/ParticipationRules.php:47
 msgid "Please accept or decline."
 msgstr "Bitte sage zu oder ab."
@@ -935,20 +967,20 @@ msgstr "Angemeldet"
 msgid "Declined"
 msgstr "Abgesagt"
 
-#: src/Plugin.php:429
+#: src/Plugin.php:431
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr "Projekte planen, dich anmelden und deine Noten herunterladen."
 
-#: src/Plugin.php:432
+#: src/Plugin.php:434
 msgid "Plan projects: program, participation, parts and seating."
 msgstr "Projekte planen: Programm, Teilnahme, Stimmverteilung und Sitzplan."
 
-#: src/Plugin.php:433
+#: src/Plugin.php:435
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 "Auf Projekte antworten, deine Stimmen sehen und deine Noten herunterladen."
 
-#: src/Plugin.php:462
+#: src/Plugin.php:464
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."
@@ -2094,7 +2126,9 @@ msgstr "Optional."
 msgid ""
 "Optional. Participants whose payment is not verified yet get a reminder %1$d "
 "days before and %1$d days after it."
-msgstr "Optional. Teilnehmende, deren Zahlung noch nicht bestätigt ist, werden %1$d Tage vorher und %1$d Tage danach per E-Mail erinnert."
+msgstr ""
+"Optional. Teilnehmende, deren Zahlung noch nicht bestätigt ist, werden %1$d "
+"Tage vorher und %1$d Tage danach per E-Mail erinnert."
 
 #: src/Ui/ProjectFormView.php:299
 msgid "Discount for members who ticked"

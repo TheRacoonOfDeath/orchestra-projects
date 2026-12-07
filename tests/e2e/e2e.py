@@ -1577,6 +1577,46 @@ check(wp_eval('global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->p
               f' WHERE project_id = {spring} AND user_id IS NULL");') == anonymous,
       "deleting a user deletes their pending participation instead of anonymizing it")
 
+# --- Inactivity hints in the member list (orchestra-members 0.25) ---------------------------
+if wp_eval('echo (int) class_exists("Orchestra\\Members\\Status\\StatusHints");') == "1":
+    two_years_ago = day(-730)
+    old_project, _ = create_project(organizer, "Old Project", day(-740), two_years_ago)
+    wp("post", "meta", "update", str(old_project), "orchestra_projects_status", "completed")
+    hint_users = {}
+    for login, name, registered in [("olly", "Olly", two_years_ago), ("nova", "Nova", two_years_ago),
+                                    ("fresh", "Fresh", None)]:
+        hint_users[login] = int(wp("user", "create", login, f"{login}@example.com", "--role=orchestra_member",
+                                   f"--display_name={name}", "--porcelain"))
+        if registered:
+            wp("user", "update", str(hint_users[login]), f"--user_registered={registered} 12:00:00")
+    wp_eval('global $wpdb; $wpdb->insert("{$wpdb->prefix}orchestra_projects_participation",'
+            f' ["project_id" => {old_project}, "user_id" => {hint_users["olly"]}, "status" => "accepted"]);')
+
+    def member_row(page, name):
+        return next((row for row in re.findall(r"<tr>.*?</tr>", page, flags=re.S) if f">{name}</a>" in row), "")
+
+    _, page = organizer.get(PAGES["orchestra_members"])
+    olly, nova, fresh = (member_row(page, name) for name in ("Olly", "Nova", "Fresh"))
+    check("data-orchestra-hint" in olly and "Last took part in a project on" in olly and "(Old Project)" in olly
+          and "Consider setting this member inactive." in olly,
+          "organizers see when a player last took part, over a year ago")
+    check("data-orchestra-hint" in nova and "since the account was created on" in nova,
+          "organizers see players who never took part since their account was created over a year ago")
+    check(fresh != "" and "data-orchestra-hint" not in fresh, "new accounts get no hint")
+    check("data-orchestra-hint" not in member_row(page, "Carl") and "data-orchestra-hint" not in member_row(page, "Olga"),
+          "conductors and the organizer themselves get no hint")
+    _, page = organizer.get(f"{PAGES['orchestra_members']}&orchestra_member={hint_users['olly']}")
+    check("data-orchestra-hint" in page and "(Old Project)" in page, "the member's page shows the hint next to the status")
+    _, page = conductor.get(PAGES["orchestra_members"])
+    check(">Olly</" in page and "data-orchestra-hint" not in page, "conductors do not see the hints")
+    wp_eval(f'update_user_meta({hint_users["olly"]}, "orchestra_members_inactive", "1");')
+    _, page = organizer.get(PAGES["orchestra_members"])
+    check("data-orchestra-hint" not in member_row(page, "Olly"), "inactive members get no hint")
+
+    for user in hint_users.values():
+        wp("user", "delete", str(user), "--yes")
+    wp("post", "delete", str(old_project), "--force")
+
 # --- Deleting projects and uninstalling -----------------------------------------------------
 def delete_form(session, project):
     """The edit form of a project and the delete request its button sends."""

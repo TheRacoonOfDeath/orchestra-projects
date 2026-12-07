@@ -56,6 +56,9 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
 - "new member" (since 0.49, see [Assignment history](#assignment-history)) is shown only to users
   with `orchestra_projects_participation_read_others`. It reveals nothing they cannot already see
   (who accepted the earlier projects) and is not stored.
+- The inactivity hint in the member list (since 0.52, see [Inactivity hints](#inactivity-hints)) is
+  given only to users with `orchestra_projects_participation_read_others`, and orchestra-members asks
+  only for those who may change the status (organizers, administrators). It is not stored.
 - The Participation tab and the participation counts list inactive members only if they accepted
   (`ParticipationView`): who took part is history, a pending or declined response of someone who
   left is not. The records are kept, so a reactivated member shows up again.
@@ -406,6 +409,26 @@ name on the Participation tab (accepted and pending), next to the player on the 
 members never, and the PDF does not have it. Nothing is stored: it is derived from the
 participation (`ParticipationRepository::acceptedForUsers()`). orchestra-seating shows it on the
 seats (`ProjectsService::newMemberIds()`).
+
+## Inactivity hints
+
+Since 0.52, with orchestra-members 0.25 (`Participation\InactivityHints`, on
+`orchestra_members_status_hints`): in the member list and on a member's page, organizers see a "?"
+next to the status of an active player (`ParticipationService::PLAYER_ROLES`) who has not taken
+part in a project for over a year. Its text says when they last took part and in which project, or,
+if they never did, when the account was created, and recommends setting them inactive.
+
+- Only accepted participations in projects that still exist count (trashed projects do not), like
+  for "new member". A project counts with its last day (`Project::lastDay()`: start, end or last
+  concert). Accepting an upcoming project therefore counts as taking part. A project without dates
+  counts as today while it is running (`ProjectStatus::current()`) and is left out otherwise.
+- "Over a year": the last day is before the same day one year ago (site time zone). Players who
+  never took part count from the day their account was created (`user_registered`), so new accounts
+  get a year.
+- orchestra-members asks only for users with `orchestra_members_status_edit` and only for the active
+  members whose status they may change; orchestra-projects also requires
+  `orchestra_projects_participation_read_others`. Conductors are not players and get no hint.
+- One query for the participations of the whole list (`ParticipationRepository::acceptedForUsers()`).
 
 ## Screens
 

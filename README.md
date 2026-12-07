@@ -48,6 +48,9 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
   assignments; the PDF marks them with an asterisk and a legend
 - Members who play their first project (no earlier project accepted) are labelled "new member" for
   conductors and organizers, on the Participation tab and on the assignments
+- In the member list of orchestra-members (0.25 or later), organizers see a "?" next to the status
+  of players who have not taken part in a project for over a year, with the date of their last
+  project and the recommendation to set them inactive
 - The assignments by piece or by member (a table of members and pieces), on the tab and in the PDF; on the tab, conductors and organizers see the pieces closed and open the one they work on
 - Parts changed after the parts were assigned are remembered: conductors and organizers inform the
   affected members by email, each with only their own changes, or dismiss the changes (with
