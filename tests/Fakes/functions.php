@@ -20,3 +20,8 @@ function remove_accents(string $text): string
 {
     return strtr($text, ['ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss', 'é' => 'e']);
 }
+
+function sanitize_key(string $key): string
+{
+    return (string) preg_replace('/[^a-z0-9_\-]/', '', strtolower($key));
+}

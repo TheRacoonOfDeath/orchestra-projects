@@ -832,12 +832,15 @@ wp_eval(f'delete_user_meta({ids["mia"]}, "orchestra_members_inactive");')
 extra_tab = os.path.join(os.environ["E2E_WP_PATH"], "wp-content", "mu-plugins", "e2e-extra-tab.php")
 with open(extra_tab, "w") as handle:
     handle.write("""<?php
-add_filter('orchestra_projects_tabs', static fn (array $tabs, $project) => $tabs + ['extra' => 'Extra tab'], 10, 2);
+add_filter('orchestra_projects_tabs', static fn (array $tabs, $project) => ['extra' => 'Extra tab'] + $tabs, 10, 2);
 add_filter('orchestra_projects_tab_content', static fn (string $html, string $tab, $project, string $url)
     => $tab === 'extra' ? '<p>Extra content of ' . esc_html($project->title) . ' at ' . esc_url($url) . '</p>' : $html, 10, 4);
 """)
 _, page = mia.get(DASHBOARD + f"&orchestra_project={spring}")
 check("Extra tab" in page, "other plugins add tabs, also for members")
+nav = re.search(r'<nav class="orchestra-tabs".*?</nav>', page, re.S)
+tabs = re.findall(r">([^<]+)</a>", nav.group(0)) if nav else []
+check(tabs[:2] == ["Extra tab", "Overview"], "other plugins choose the position of their tabs")
 _, page = mia.get(DASHBOARD + f"&orchestra_project={spring}&orchestra_tab=extra")
 check("Extra content of Spring Concert 2027" in page and "orchestra_tab=extra" in page,
       "other plugins render their tabs with the tab's URL")

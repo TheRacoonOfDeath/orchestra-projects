@@ -97,16 +97,35 @@ final class ProjectView
             $tabs[self::ASSIGNMENTS] = \__('Assignments', 'orchestra-projects');
         }
 
-        $filtered = \apply_filters(ProjectsService::TABS_FILTER, $tabs, $project);
-        if (\is_array($filtered)) {
-            foreach ($filtered as $key => $label) {
-                if (\is_string($key) && \is_string($label) && !isset($tabs[$key])) {
-                    $tabs[\sanitize_key($key)] = $label;
-                }
+        return self::mergeTabs($tabs, \apply_filters(ProjectsService::TABS_FILTER, $tabs, $project));
+    }
+
+    /**
+     * The tabs in the order of the filtered list. Built-in tabs keep their labels, and those a
+     * filter dropped come last, so other plugins can neither replace nor remove them.
+     *
+     * @internal Public for the tests.
+     * @param array<string, string> $tabs the built-in tabs
+     * @return array<string, string>
+     */
+    public static function mergeTabs(array $tabs, mixed $filtered): array
+    {
+        if (!\is_array($filtered)) {
+            return $tabs;
+        }
+
+        $merged = [];
+        foreach ($filtered as $key => $label) {
+            if (!\is_string($key) || !\is_string($label)) {
+                continue;
+            }
+            $key = \sanitize_key($key);
+            if (!isset($merged[$key])) {
+                $merged[$key] = $tabs[$key] ?? $label;
             }
         }
 
-        return $tabs;
+        return $merged + $tabs;
     }
 
     public function render(Project $project, string $tab, ProjectUrls $urls, bool $withHeading = true): string

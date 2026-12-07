@@ -48,19 +48,25 @@ two filters (`ProjectsService::TABS_FILTER` and `ProjectsService::TAB_CONTENT_FI
 
 | Filter | Arguments | Returns |
 |--------|-----------|---------|
-| `orchestra_projects_tabs` | `array<string, string> $tabs, Project $project` | the tabs, key => label; add yours if the current user may see it |
+| `orchestra_projects_tabs` | `array<string, string> $tabs, Project $project` | the tabs, key => label, in the order shown; add yours if the current user may see it |
 | `orchestra_projects_tab_content` | `string $html, string $tab, Project $project, string $tabUrl` | the escaped HTML of your tab, `$html` for other tabs |
 
-Built-in tabs cannot be replaced. A tab that is not in the filtered list cannot be opened, so check
+Since 0.50 the order of the returned list is the order of the tabs, so a plugin can insert its tab
+before a built-in one (before, plugin tabs always came last). Built-in tabs can neither be replaced
+nor removed: they keep their labels, and those missing from the list are added at the end. A tab that is not in the filtered list cannot be opened, so check
 the capabilities in `orchestra_projects_tabs`. Forms post to `admin-post.php` and return to
-`$tabUrl`. orchestra-seating uses this for its "Seating" tab.
+`$tabUrl`. orchestra-seating uses this for its "Seating" tab, which it puts before "Assignments".
 
 ```php
 add_filter(ProjectsService::TABS_FILTER, function (array $tabs, Project $project): array {
-    if (current_user_can('orchestra_seating_plan_read')) {
-        $tabs['seating'] = __('Seating', 'orchestra-seating');
+    if (!current_user_can('orchestra_seating_plan_read')) {
+        return $tabs;
     }
-    return $tabs;
+    $position = array_search(ProjectView::ASSIGNMENTS, array_keys($tabs), true);
+    $position = $position === false ? count($tabs) : $position;
+    return array_slice($tabs, 0, $position, true)
+        + ['seating' => __('Seating', 'orchestra-seating')]
+        + array_slice($tabs, $position, null, true);
 }, 10, 2);
 ```
 

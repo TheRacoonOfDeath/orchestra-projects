@@ -32,8 +32,8 @@ final class ProjectsService
 {
     /**
      * Filters the tabs of a project: `(array<string, string> $tabs, Project $project)`, tab key =>
-     * label. Other plugins add their own tabs, e.g. orchestra-seating; check the current user's
-     * capabilities there.
+     * label, in the order shown (since 0.50). Other plugins add their own tabs, e.g. orchestra-seating;
+     * check the current user's capabilities there.
      */
     public const TABS_FILTER = 'orchestra_projects_tabs';
 
