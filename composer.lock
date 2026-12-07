@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9613bfedb7a6cb207c2341036f6c55c4",
+    "content-hash": "1a27fa954c541d93a49a1b5e3ba23ae3",
     "packages": [
         {
             "name": "yahnis-elsts/plugin-update-checker",
@@ -529,16 +529,16 @@
         },
         {
             "name": "orchestra/library",
-            "version": "v0.13.0",
+            "version": "v0.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TheRacoonOfDeath/orchestra-library.git",
-                "reference": "a6939d1ce15cb9fab2fb4f01a87668882d10952c"
+                "reference": "5be4baeaeffa8d90f0cd258f83994bf6a7fc2831"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-library/zipball/a6939d1ce15cb9fab2fb4f01a87668882d10952c",
-                "reference": "a6939d1ce15cb9fab2fb4f01a87668882d10952c",
+                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-library/zipball/5be4baeaeffa8d90f0cd258f83994bf6a7fc2831",
+                "reference": "5be4baeaeffa8d90f0cd258f83994bf6a7fc2831",
                 "shasum": ""
             },
             "require": {
@@ -547,7 +547,7 @@
                 "yahnis-elsts/plugin-update-checker": "^5.7"
             },
             "require-dev": {
-                "orchestra/core": "^0.19",
+                "orchestra/core": "^0.23",
                 "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^12.0",
                 "squizlabs/php_codesniffer": "^3.13",
@@ -592,10 +592,10 @@
             ],
             "description": "Pieces, parts and sheet music for the Orchestra plugin suite.",
             "support": {
-                "source": "https://github.com/TheRacoonOfDeath/orchestra-library/tree/v0.13.0",
+                "source": "https://github.com/TheRacoonOfDeath/orchestra-library/tree/v0.15.0",
                 "issues": "https://github.com/TheRacoonOfDeath/orchestra-library/issues"
             },
-            "time": "2026-11-22T21:34:22+00:00"
+            "time": "2026-12-07T20:19:05+00:00"
         },
         {
             "name": "orchestra/members",

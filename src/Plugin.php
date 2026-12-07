@@ -48,6 +48,7 @@ use Orchestra\Projects\Participation\NewMembers;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationService;
 use Orchestra\Projects\Privacy\PersonalData;
+use Orchestra\Projects\Program\ArchiveHints;
 use Orchestra\Projects\Program\ProgramRepository;
 use Orchestra\Projects\Program\ProgramService;
 use Orchestra\Projects\Project\ProjectCleanup;
@@ -293,6 +294,7 @@ final class Plugin
         ))->register();
         $this->registerParticipationTriggers($participation);
         (new InactivityHints($this->participations, $this->projectRepository, $members))->register();
+        (new ArchiveHints($this->program, $this->projectRepository, $library))->register();
         (new PersonalData(
             $this->projectRepository,
             $this->participations,

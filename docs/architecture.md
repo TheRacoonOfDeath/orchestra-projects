@@ -430,6 +430,27 @@ if they never did, when the account was created, and recommends setting them ina
   `orchestra_projects_participation_read_others`. Conductors are not players and get no hint.
 - One query for the participations of the whole list (`ParticipationRepository::acceptedForUsers()`).
 
+## Archive hints
+
+Since 0.53, with orchestra-library 0.15 (`Program\ArchiveHints`, on
+`orchestra_library_archive_hints`): in the library list and the piece editor, those who maintain
+the library (conductors, organizers, librarians) see a "?" next to a published, not archived piece
+that has not been in a project's program for over a year. Its text says when it was last played and
+in which project, or, if it never was, when the piece was added, and suggests archiving it.
+
+- Every project whose program contains the piece counts, if it still exists (trashed projects do
+  not), with its last day (`Project::lastDay()`). Programs of upcoming projects therefore count. A
+  project without dates counts as today until it is completed (`ProjectStatus::active()`, drafts
+  included, unlike the inactivity hint: a piece planned in a draft is in use) and is left out
+  afterwards.
+- "Over a year": the last day is before the same day one year ago (site time zone). Pieces never in
+  a program count from the day they were added (`Piece::$created` of orchestra-library 0.15), so new
+  pieces get a year.
+- orchestra-library asks only for users with `orchestra_library_piece_edit`; orchestra-projects also
+  requires `orchestra_projects_project_read`. The project is named only if the viewer may see it
+  (`ProjectView::canSee()`), so librarians get only the date for a draft.
+- One query for the programs of the whole list (`ProgramRepository::projectIdsByPiece()`).
+
 ## Screens
 
 Everything happens on the projects page `[orchestra_projects]`; administrators can use the same

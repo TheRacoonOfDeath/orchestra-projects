@@ -1617,6 +1617,59 @@ if wp_eval('echo (int) class_exists("Orchestra\\Members\\Status\\StatusHints");'
         wp("user", "delete", str(user), "--yes")
     wp("post", "delete", str(old_project), "--force")
 
+# --- Archive hints in the library (orchestra-library 0.15) ----------------------------------
+if wp_eval('echo (int) class_exists("Orchestra\\Library\\Piece\\ArchiveHints");') == "1":
+    library_page = int(wp_eval('echo wp_insert_post(["post_type" => "page", "post_status" => "publish",'
+                               ' "post_title" => "Library", "post_content" => "[orchestra_library]"]);'))
+    LIBRARY = f"/?page_id={library_page}"
+    added_long_ago = f"{day(-800)} 12:00:00"
+    hint_pieces = {}
+    for title in ["Dusty Piece", "Forgotten Piece", "Fresh Piece", "Planned Piece", "Secret Piece"]:
+        date = "" if title == "Fresh Piece" else f', "post_date" => "{added_long_ago}"'
+        hint_pieces[title] = int(wp_eval(f'echo wp_insert_post(["post_type" => "orchestra_piece",'
+                                         f' "post_status" => "publish", "post_title" => "{title}"{date}]);'))
+    long_ago, _ = create_project(organizer, "Long Ago Concert", day(-740), day(-730))
+    wp("post", "meta", "update", str(long_ago), "orchestra_projects_status", "completed")
+    undated_draft, _ = create_project(organizer, "Undated Draft", "", "")
+    old_draft, _ = create_project(organizer, "Old Draft", day(-500), day(-500))
+    for project, piece in [(long_ago, "Dusty Piece"), (undated_draft, "Planned Piece"), (old_draft, "Secret Piece")]:
+        wp_eval('global $wpdb; $wpdb->insert("{$wpdb->prefix}orchestra_projects_program",'
+                f' ["project_id" => {project}, "piece_id" => {hint_pieces[piece]}, "position" => 0]);')
+    lea = Session("lea")
+
+    def piece_card(page, title):
+        return next((card for card in re.findall(r"<article.*?</article>", page, flags=re.S) if title in card), "")
+
+    _, page = conductor.get(LIBRARY)
+    dusty, forgotten = piece_card(page, "Dusty Piece"), piece_card(page, "Forgotten Piece")
+    check("data-orchestra-hint" in dusty and "Last played in a project on" in dusty and "(Long Ago Concert)" in dusty
+          and "Consider archiving this piece." in dusty, "conductors see when a piece was last played, over a year ago")
+    check("data-orchestra-hint" in forgotten and "since it was added on" in forgotten,
+          "pieces never in a program count from the day they were added")
+    check("data-orchestra-hint" not in piece_card(page, "Fresh Piece"), "new pieces get no hint")
+    check("data-orchestra-hint" not in piece_card(page, "Planned Piece"), "a piece in an undated draft is in use")
+    check("data-orchestra-hint" not in piece_card(page, "Pirates"), "pieces in current programs get no hint")
+    check("(Old Draft)" in piece_card(page, "Secret Piece"), "conductors see the name of a draft project")
+    _, page = lea.get(LIBRARY)
+    check("(Long Ago Concert)" in piece_card(page, "Dusty Piece"), "librarians see the archive hint")
+    secret = piece_card(page, "Secret Piece")
+    check("Last played in a project on" in secret and "Old Draft" not in secret,
+          "librarians do not see the names of drafts in the hint")
+    _, page = mia.get(LIBRARY)
+    check("Dusty Piece" in page and "data-orchestra-hint" not in page, "members do not see archive hints")
+    wp_eval(f'update_post_meta({hint_pieces["Dusty Piece"]}, "orchestra_library_archived", "1");')
+    _, page = conductor.get(f"{LIBRARY}&orchestra_archived=1")
+    dusty = piece_card(page, "Dusty Piece")
+    check(dusty != "" and "data-orchestra-hint" not in dusty, "archived pieces get no hint")
+
+    for project in [long_ago, undated_draft, old_draft]:
+        wp_eval('global $wpdb; $wpdb->delete("{$wpdb->prefix}orchestra_projects_program",'
+                f' ["project_id" => {project}]);')
+        wp("post", "delete", str(project), "--force")
+    for piece in hint_pieces.values():
+        wp("post", "delete", str(piece), "--force")
+    wp("post", "delete", str(library_page), "--force")
+
 # --- Deleting projects and uninstalling -----------------------------------------------------
 def delete_form(session, project):
     """The edit form of a project and the delete request its button sends."""

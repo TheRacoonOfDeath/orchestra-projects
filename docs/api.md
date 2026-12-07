@@ -90,5 +90,6 @@ since 0.41 `Email\DeadlineReminder::ID` (`orchestra_projects_deadline_reminder`)
 orchestra-projects uses the filters `orchestra_library_piece_delete_blockers`,
 `orchestra_library_part_delete_blockers`, `orchestra_members_member_delete_blockers` (since 0.47) and
 `orchestra_members_status_hints` (since 0.52, see
-[Inactivity hints](architecture.md#inactivity-hints)), and the action
+[Inactivity hints](architecture.md#inactivity-hints)), `orchestra_library_archive_hints` (since 0.53,
+see [Archive hints](architecture.md#archive-hints)), and the action
 `orchestra_members_member_activated`.

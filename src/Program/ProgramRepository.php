@@ -56,6 +56,36 @@ final class ProgramRepository
         return \array_map(static fn (array $row): int => Row::int($row, 'project_id'), $rows);
     }
 
+    /**
+     * @param list<int> $pieceIds
+     * @return array<int, list<int>> piece ID => IDs of the projects whose program contains it, for the
+     *     pieces in at least one program
+     */
+    public function projectIdsByPiece(array $pieceIds): array
+    {
+        $pieceIds = \array_values(\array_unique(\array_filter($pieceIds, static fn (int $id): bool => $id > 0)));
+        if ($pieceIds === []) {
+            return [];
+        }
+
+        $rows = Row::all($this->wpdb->get_results(
+            $this->wpdb->prepare(
+                'SELECT piece_id, project_id FROM %i WHERE piece_id IN ('
+                    . \implode(', ', \array_fill(0, \count($pieceIds), '%d')) . ') ORDER BY id',
+                $this->schema->programTable(),
+                ...$pieceIds
+            ),
+            ARRAY_A
+        ));
+
+        $projectIds = [];
+        foreach ($rows as $row) {
+            $projectIds[Row::int($row, 'piece_id')][] = Row::int($row, 'project_id');
+        }
+
+        return $projectIds;
+    }
+
     public function add(int $projectId, int $pieceId): void
     {
         $this->wpdb->insert(

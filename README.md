@@ -51,6 +51,9 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - In the member list of orchestra-members (0.25 or later), organizers see a "?" next to the status
   of players who have not taken part in a project for over a year, with the date of their last
   project and the recommendation to set them inactive
+- In the library of orchestra-library (0.15 or later), conductors, organizers and librarians see a
+  "?" next to pieces that have not been in a project's program for over a year, with the date of the
+  last project and the suggestion to archive the piece
 - The assignments by piece or by member (a table of members and pieces), on the tab and in the PDF; on the tab, conductors and organizers see the pieces closed and open the one they work on
 - Parts changed after the parts were assigned are remembered: conductors and organizers inform the
   affected members by email, each with only their own changes, or dismiss the changes (with

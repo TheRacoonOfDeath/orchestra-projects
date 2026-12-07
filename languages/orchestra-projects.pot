@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:08+0100\n"
+"POT-Creation-Date: 2026-12-07 21:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:439 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:441 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -606,11 +606,11 @@ msgid "Email address"
 msgstr ""
 
 #: src/Export/ParticipantsExport.php:176
-msgid "Birth date"
+msgid "Age at project start"
 msgstr ""
 
 #: src/Export/ParticipantsExport.php:176
-msgid "Age at project start"
+msgid "Birth date"
 msgstr ""
 
 #: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:313
@@ -756,11 +756,11 @@ msgid "%1$s must not be longer than %2$d characters."
 msgstr ""
 
 #: src/Field/ProjectField.php:134
-msgid "Yes"
+msgid "No"
 msgstr ""
 
 #: src/Field/ProjectField.php:134
-msgid "No"
+msgid "Yes"
 msgstr ""
 
 #: src/Field/ProjectField.php:146
@@ -901,19 +901,19 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:431
+#: src/Plugin.php:433
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:434
+#: src/Plugin.php:436
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:435
+#: src/Plugin.php:437
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:464
+#: src/Plugin.php:466
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."
@@ -1042,6 +1042,24 @@ msgstr ""
 
 #: src/Privacy/PersonalData.php:290
 msgid "Orchestra Projects"
+msgstr ""
+
+#: src/Program/ArchiveHints.php:69
+#, php-format
+msgid ""
+"Has not been in any project since it was added on %s. Consider archiving "
+"this piece."
+msgstr ""
+
+#: src/Program/ArchiveHints.php:78
+#, php-format
+msgid "Last played in a project on %1$s (%2$s). Consider archiving this piece."
+msgstr ""
+
+#. translators: %s: date
+#: src/Program/ArchiveHints.php:87
+#, php-format
+msgid "Last played in a project on %s. Consider archiving this piece."
 msgstr ""
 
 #: src/Program/ProgramService.php:30
