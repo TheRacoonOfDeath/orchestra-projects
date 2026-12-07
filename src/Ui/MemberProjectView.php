@@ -244,6 +244,9 @@ final class MemberProjectView
             && \current_user_can(Capabilities::PARTICIPATION_RESPOND, $participation->id);
         $bank = $this->fees->bankDetails($fee);
         $items = [[\__('Amount', 'orchestra-projects'), \esc_html(self::dueText($fee, $due))]];
+        if ($fee->deadline !== null) {
+            $items[] = [\__('Payment deadline', 'orchestra-projects'), \esc_html(Dates::format($fee->deadline))];
+        }
         if ($bank->recipient !== '') {
             $items[] = [\__('Recipient', 'orchestra-projects'), \esc_html($bank->recipient)];
         }

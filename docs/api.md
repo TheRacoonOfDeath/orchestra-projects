@@ -80,7 +80,10 @@ and since 0.37 `Email\StatusEmails::OPEN_ID` (`orchestra_projects_open`) and
 [Informing members about status changes](architecture.md#informing-members-about-status-changes),
 since 0.41 `Email\DeadlineReminder::ID` (`orchestra_projects_deadline_reminder`) and since 0.45
 `Email\DeadlineReminder::LAST_CHANCE_ID` (`orchestra_projects_deadline_last_chance`), see
-[Registration deadline](architecture.md#registration-deadline).
+[Registration deadline](architecture.md#registration-deadline), and since 0.51
+`Email\PaymentReminder::ID` (`orchestra_projects_payment_reminder`) and
+`Email\PaymentReminder::OVERDUE_ID` (`orchestra_projects_payment_overdue`), see
+[Payment deadline](architecture.md#payment-deadline).
 
 ## Hooks used
 

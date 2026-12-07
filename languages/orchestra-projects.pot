@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:07+0100\n"
+"POT-Creation-Date: 2026-12-07 15:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -151,14 +151,14 @@ msgid "Conductors and organizers"
 msgstr ""
 
 #: src/Admin/ProjectEditor.php:47 src/Ui/MemberProjectView.php:214
-#: src/Ui/ProjectFormView.php:197
+#: src/Ui/ProjectFormView.php:198
 msgid "Questions"
 msgstr ""
 
 #: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
-#: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:289
-#: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:264
-#: src/Ui/ProjectView.php:213
+#: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:292
+#: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:265
+#: src/Ui/ProjectView.php:232
 msgid "Fee"
 msgstr ""
 
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:431 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:437 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -266,12 +266,12 @@ msgid ""
 msgstr ""
 
 #: src/Email/ChangedPartsEmail.php:73 src/Email/DeadlineReminder.php:107
-#: src/Email/StatusEmails.php:67
+#: src/Email/PaymentReminder.php:124 src/Email/StatusEmails.php:67
 msgid "The name of the member"
 msgstr ""
 
 #: src/Email/ChangedPartsEmail.php:74 src/Email/DeadlineReminder.php:108
-#: src/Email/StatusEmails.php:68
+#: src/Email/PaymentReminder.php:125 src/Email/StatusEmails.php:68
 msgid "The name of the project"
 msgstr ""
 
@@ -387,7 +387,8 @@ msgid ""
 "registration deadline. Please respond now: {link}</p>"
 msgstr ""
 
-#: src/Email/DeadlineReminder.php:109 src/Email/StatusEmails.php:69
+#: src/Email/DeadlineReminder.php:109 src/Email/PaymentReminder.php:126
+#: src/Email/StatusEmails.php:69
 msgid "The dates of the project"
 msgstr ""
 
@@ -403,6 +404,75 @@ msgstr ""
 #: src/Email/DeadlineReminder.php:255
 #, php-format
 msgid "Registration deadline: %s"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:69
+msgid ""
+"If you have already marked it as paid, please contact an organizer so they "
+"can check that your payment has arrived."
+msgstr ""
+
+#: src/Email/PaymentReminder.php:75
+msgid "Payment deadline reminder"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:79
+#, php-format
+msgid ""
+"Sent automatically %d days before the payment deadline of a project fee to "
+"all participants whose payment has not been verified yet."
+msgstr ""
+
+#: src/Email/PaymentReminder.php:86
+msgid "Reminder: please pay the fee for {project} by {deadline}"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:88
+msgid ""
+"<p>Hello {name},</p><p>please transfer the fee of {amount} for the project "
+"{project} ({dates}) by {deadline} and then mark it as paid on the project "
+"page: {link}</p>"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:96
+msgid "Payment deadline passed"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:100
+#, php-format
+msgid ""
+"Sent automatically %d days after the payment deadline of a project fee to "
+"all participants whose payment has not been verified yet."
+msgstr ""
+
+#: src/Email/PaymentReminder.php:107
+msgid "Your fee for {project} is overdue"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:109
+msgid ""
+"<p>Hello {name},</p><p>the payment deadline of the project {project} "
+"({dates}) was {deadline}, and we have not been able to confirm your payment "
+"of {amount} yet. Please transfer the fee and mark it as paid on the project "
+"page: {link}</p>"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:127
+msgid "The payment deadline"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:128
+msgid "The fee the member owes"
+msgstr ""
+
+#: src/Email/PaymentReminder.php:129
+msgid "The link to the project, where members mark the fee as paid"
+msgstr ""
+
+#. translators: %s: project name
+#: src/Email/PaymentReminder.php:242
+#, php-format
+msgid "Payment deadline: %s"
 msgstr ""
 
 #: src/Email/ProjectEmailGroups.php:74
@@ -548,7 +618,7 @@ msgid "Marked as paid"
 msgstr ""
 
 #: src/Export/ParticipantsExport.php:183 src/Privacy/PersonalData.php:315
-#: src/Ui/MemberProjectView.php:274
+#: src/Ui/MemberProjectView.php:277
 msgid "Payment verified"
 msgstr ""
 
@@ -596,19 +666,24 @@ msgstr ""
 msgid "The purpose can have at most %d characters."
 msgstr ""
 
-#: src/Fee/FeeInput.php:37
-msgid "Please enter the normal fee too."
-msgstr ""
-
-#: src/Fee/FeeInput.php:43
-msgid "Please enter the fee as an amount in euros, e.g. 120 or 120.50."
+#: src/Fee/FeeInput.php:39 src/Ui/MemberProjectView.php:248
+#: src/Ui/ProjectFormView.php:282 src/Ui/ProjectView.php:234
+msgid "Payment deadline"
 msgstr ""
 
 #: src/Fee/FeeInput.php:47
+msgid "Please enter the normal fee too."
+msgstr ""
+
+#: src/Fee/FeeInput.php:53
+msgid "Please enter the fee as an amount in euros, e.g. 120 or 120.50."
+msgstr ""
+
+#: src/Fee/FeeInput.php:57
 msgid "Please enter the discounted fee as an amount in euros, e.g. 80."
 msgstr ""
 
-#: src/Fee/FeeInput.php:49
+#: src/Fee/FeeInput.php:59
 msgid "The discounted fee must be less than the normal fee."
 msgstr ""
 
@@ -651,7 +726,7 @@ msgid "%s €"
 msgstr ""
 
 #. translators: 1: normal amount, 2: discounted amount
-#: src/Fee/ProjectFee.php:42
+#: src/Fee/ProjectFee.php:44
 #, php-format
 msgid "%1$s (discounted %2$s)"
 msgstr ""
@@ -812,19 +887,19 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:423
+#: src/Plugin.php:429
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:426
+#: src/Plugin.php:432
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:427
+#: src/Plugin.php:433
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:456
+#: src/Plugin.php:462
 msgid ""
 "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
 "Orchestra Members to be active."
@@ -845,7 +920,7 @@ msgid "Project"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:105 src/Ui/ProjectView.php:90
-#: src/Ui/ProjectView.php:217
+#: src/Ui/ProjectView.php:239
 msgid "Participation"
 msgstr ""
 
@@ -999,31 +1074,31 @@ msgstr ""
 msgid "Has parts assigned in the project \"%s\"."
 msgstr ""
 
-#. translators: %s: name of the date field, e.g. "Start date"
-#: src/Project/ProjectDates.php:39
-#, php-format
-msgid "%s is not a valid date."
-msgstr ""
-
-#: src/Project/ProjectDates.php:46 src/Ui/ProjectFormView.php:121
+#: src/Project/ProjectDates.php:35 src/Ui/ProjectFormView.php:122
 msgid "Start date"
 msgstr ""
 
-#: src/Project/ProjectDates.php:47 src/Ui/ProjectFormView.php:122
+#: src/Project/ProjectDates.php:36 src/Ui/ProjectFormView.php:123
 msgid "End date"
 msgstr ""
 
-#: src/Project/ProjectDates.php:48 src/Ui/ProjectFormView.php:140
-#: src/Ui/ProjectView.php:199
+#: src/Project/ProjectDates.php:37 src/Ui/ProjectFormView.php:141
+#: src/Ui/ProjectView.php:218
 msgid "Registration deadline"
 msgstr ""
 
-#: src/Project/ProjectDates.php:51 src/Ui/ProjectFormView.php:186
+#: src/Project/ProjectDates.php:40 src/Ui/ProjectFormView.php:187
 msgid "Concert date"
 msgstr ""
 
-#: src/Project/ProjectDates.php:57
+#: src/Project/ProjectDates.php:46
 msgid "The end date must not be before the start date."
+msgstr ""
+
+#. translators: %s: name of the date field, e.g. "Start date"
+#: src/Project/ProjectDates.php:68
+#, php-format
+msgid "%s is not a valid date."
 msgstr ""
 
 #: src/Project/ProjectPostType.php:56
@@ -1156,7 +1231,7 @@ msgid "Take over"
 msgstr ""
 
 #: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:108
-#: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:181
+#: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:182
 msgid "Remove"
 msgstr ""
 
@@ -1192,8 +1267,8 @@ msgid ""
 "project has its own."
 msgstr ""
 
-#: src/Ui/BankDetailsView.php:47 src/Ui/MemberProjectView.php:248
-#: src/Ui/ProjectFormView.php:294
+#: src/Ui/BankDetailsView.php:47 src/Ui/MemberProjectView.php:251
+#: src/Ui/ProjectFormView.php:312
 msgid "Recipient"
 msgstr ""
 
@@ -1201,13 +1276,13 @@ msgstr ""
 msgid "The account holder, e.g. the name of the orchestra."
 msgstr ""
 
-#: src/Ui/BankDetailsView.php:52 src/Ui/MemberProjectView.php:251
-#: src/Ui/ProjectFormView.php:301
+#: src/Ui/BankDetailsView.php:52 src/Ui/MemberProjectView.php:254
+#: src/Ui/ProjectFormView.php:319
 msgid "IBAN"
 msgstr ""
 
-#: src/Ui/BankDetailsView.php:55 src/Ui/MemberProjectView.php:255
-#: src/Ui/ProjectFormView.php:308
+#: src/Ui/BankDetailsView.php:55 src/Ui/MemberProjectView.php:258
+#: src/Ui/ProjectFormView.php:326
 msgid "Purpose"
 msgstr ""
 
@@ -1216,7 +1291,7 @@ msgid "Usually set per project, e.g. \"Spring Concert 2027\"."
 msgstr ""
 
 #: src/Ui/BankDetailsView.php:60 src/Ui/ProjectFieldsView.php:42
-#: src/Ui/ProjectFieldsView.php:91 src/Ui/ProjectFormView.php:81
+#: src/Ui/ProjectFieldsView.php:91 src/Ui/ProjectFormView.php:82
 msgid "Save"
 msgstr ""
 
@@ -1286,19 +1361,19 @@ msgid ""
 "it."
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:151 src/Ui/MemberProjectView.php:473
+#: src/Ui/MemberProjectView.php:151 src/Ui/MemberProjectView.php:476
 msgid "Accept to participate? Your decision is final."
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:152 src/Ui/MemberProjectView.php:474
+#: src/Ui/MemberProjectView.php:152 src/Ui/MemberProjectView.php:477
 msgid "Decline to participate? Your decision is final."
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:470
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:473
 msgid "Accept"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:470
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:473
 msgid "Decline"
 msgstr ""
 
@@ -1318,65 +1393,65 @@ msgstr ""
 msgid "Amount"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:261
+#: src/Ui/MemberProjectView.php:264
 msgid ""
 "Please transfer the fee and then mark it as paid. The organizers then verify "
 "the payment."
 msgstr ""
 
 #. translators: %s: date
-#: src/Ui/MemberProjectView.php:270
+#: src/Ui/MemberProjectView.php:273
 #, php-format
 msgid "You marked the fee as paid on %s."
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:273
+#: src/Ui/MemberProjectView.php:276
 msgid "Not verified yet"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:279
+#: src/Ui/MemberProjectView.php:282
 msgid "Not paid yet"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:291
+#: src/Ui/MemberProjectView.php:294
 msgid "Please pay"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Ui/MemberProjectView.php:311
+#: src/Ui/MemberProjectView.php:314
 #, php-format
 msgid "%s (discounted)"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:325
+#: src/Ui/MemberProjectView.php:328
 msgid "Which fee did you pay?"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:341
+#: src/Ui/MemberProjectView.php:344
 msgid "I have paid"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:388
+#: src/Ui/MemberProjectView.php:391
 msgid "No part assigned yet"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:389
+#: src/Ui/MemberProjectView.php:392
 msgid "No part"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:415
+#: src/Ui/MemberProjectView.php:418
 msgid "No sheet music yet"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:418
+#: src/Ui/MemberProjectView.php:421
 msgid "Download"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:431
+#: src/Ui/MemberProjectView.php:434
 msgid "Download all as a zip file"
 msgstr ""
 
-#: src/Ui/MemberProjectView.php:445
+#: src/Ui/MemberProjectView.php:448
 msgid "Your parts"
 msgstr ""
 
@@ -1403,7 +1478,7 @@ msgid ""
 msgstr ""
 
 #: src/Ui/PartChangesView.php:115 src/Ui/PartChangesView.php:133
-#: src/Ui/ProjectView.php:242
+#: src/Ui/ProjectView.php:264
 msgid "Email"
 msgstr ""
 
@@ -1510,7 +1585,7 @@ msgstr[1] ""
 msgid "Select %s"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:125
+#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:144
 msgid "Edit"
 msgstr ""
 
@@ -1766,150 +1841,157 @@ msgstr ""
 msgid "Choices, one per line"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:50 src/Ui/ProjectListView.php:47
+#: src/Ui/ProjectFormView.php:51 src/Ui/ProjectListView.php:47
 msgid "New project"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:51
+#: src/Ui/ProjectFormView.php:52
 msgid "Edit project"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:56 src/Ui/ProjectView.php:121
+#: src/Ui/ProjectFormView.php:57 src/Ui/ProjectView.php:140
 #: src/Ui/ProjectsShortcode.php:90 src/Ui/ProjectsShortcode.php:95
 #: src/Ui/ProjectsShortcode.php:108
 msgid "All projects"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:63
+#: src/Ui/ProjectFormView.php:64
 msgid "Name"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:66
+#: src/Ui/ProjectFormView.php:67
 msgid "e.g. Spring Concert 2027"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:71
+#: src/Ui/ProjectFormView.php:72
 msgid "Description"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:74
+#: src/Ui/ProjectFormView.php:75
 msgid "Shown to all members, e.g. rehearsal times and places."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:82
+#: src/Ui/ProjectFormView.php:83
 msgid "Cancel"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:99
+#: src/Ui/ProjectFormView.php:100
 msgid "Delete project"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:104
+#: src/Ui/ProjectFormView.php:105
 #, php-format
 msgid ""
 "Delete the project %s permanently, with its program, participation and "
 "assignments? This cannot be undone."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:144
+#: src/Ui/ProjectFormView.php:145
 msgid ""
 "Until when members should respond. Shown while the project is open for "
 "participation."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:148
+#: src/Ui/ProjectFormView.php:149
 msgid "Members who have not responded are reminded by email seven days before."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:163
+#: src/Ui/ProjectFormView.php:164
 msgid "Concerts"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:171
+#: src/Ui/ProjectFormView.php:172
 msgid "+ Add concert"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:173
+#: src/Ui/ProjectFormView.php:174
 msgid "A project can have any number of concerts, or none."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:204
+#: src/Ui/ProjectFormView.php:205
 msgid "There are no project fields yet."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:215
+#: src/Ui/ProjectFormView.php:216
 msgid ""
 "Members who accepted answer the chosen questions while the project is open "
 "for participation; * marks required ones. Unticking a question hides its "
 "answers in this project."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:221
+#: src/Ui/ProjectFormView.php:222
 msgid "Manage the project fields"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:240
+#: src/Ui/ProjectFormView.php:241
 msgid "Nobody: members choose themselves"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:251
+#: src/Ui/ProjectFormView.php:252
 msgid "e.g. 120"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:268
+#: src/Ui/ProjectFormView.php:269
 msgid "Normal fee"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:270
+#: src/Ui/ProjectFormView.php:271
 msgid "Empty if the project has no fee."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:274
+#: src/Ui/ProjectFormView.php:275
 msgid "Discounted fee"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:276
+#: src/Ui/ProjectFormView.php:277 src/Ui/ProjectFormView.php:295
 msgid "Optional."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:281
+#: src/Ui/ProjectFormView.php:289
+#, php-format
+msgid ""
+"Optional. Participants whose payment is not verified yet get a reminder %1$d "
+"days before and %1$d days after it."
+msgstr ""
+
+#: src/Ui/ProjectFormView.php:299
 msgid "Discount for members who ticked"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:285
+#: src/Ui/ProjectFormView.php:303
 msgid ""
 "A checkbox of the member profile, e.g. \"Financial support\". Without one, "
 "members choose the fee they pay."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:289
+#: src/Ui/ProjectFormView.php:307
 msgid "The chosen profile field no longer exists, so members choose."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:314
+#: src/Ui/ProjectFormView.php:332
 msgid ""
 "Everyone who sees the project sees the fee. Members who accepted also see "
 "the bank details and mark the fee as paid; organizers verify the payments on "
 "the Participation tab. Empty bank details are taken from the defaults."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:321
+#: src/Ui/ProjectFormView.php:339
 msgid "Change the default bank details"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:330 src/Ui/ProjectView.php:203
+#: src/Ui/ProjectFormView.php:348 src/Ui/ProjectView.php:222
 msgid "Conductors"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:331 src/Ui/ProjectView.php:207
+#: src/Ui/ProjectFormView.php:349 src/Ui/ProjectView.php:226
 msgid "Organizers"
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:341
+#: src/Ui/ProjectFormView.php:359
 msgid "Nobody has this role yet."
 msgstr ""
 
-#: src/Ui/ProjectFormView.php:354
+#: src/Ui/ProjectFormView.php:372
 msgid ""
 "Shown on the project page. Every conductor and organizer has their rights in "
 "all projects."
@@ -1966,72 +2048,72 @@ msgstr ""
 msgid "Who accepted"
 msgstr ""
 
-#: src/Ui/ProjectView.php:120
+#: src/Ui/ProjectView.php:139
 msgid "Completed projects"
 msgstr ""
 
 #. translators: %s: date
-#: src/Ui/ProjectView.php:159
+#: src/Ui/ProjectView.php:178
 #, php-format
 msgid ""
 "The project ended on %s. Complete it to move it to the completed projects."
 msgstr ""
 
-#: src/Ui/ProjectView.php:164
+#: src/Ui/ProjectView.php:183
 msgid "Complete the project"
 msgstr ""
 
-#: src/Ui/ProjectView.php:167
+#: src/Ui/ProjectView.php:186
 msgid ""
 "Complete the project? Its program, participation and parts can no longer be "
 "changed."
 msgstr ""
 
-#: src/Ui/ProjectView.php:191 src/Ui/ProjectView.php:291
+#: src/Ui/ProjectView.php:210 src/Ui/ProjectView.php:313
 msgid "Status"
 msgstr ""
 
-#: src/Ui/ProjectView.php:194
+#: src/Ui/ProjectView.php:213
 msgid "Dates"
 msgstr ""
 
-#: src/Ui/ProjectView.php:235
+#: src/Ui/ProjectView.php:257
 msgid "Email accepted participants"
 msgstr ""
 
-#: src/Ui/ProjectView.php:237
+#: src/Ui/ProjectView.php:259
 msgid "Email pending participants"
 msgstr ""
 
-#: src/Ui/ProjectView.php:239
+#: src/Ui/ProjectView.php:261
 msgid "Email accepted and pending"
 msgstr ""
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:262
+#: src/Ui/ProjectView.php:284
 #, php-format
 msgid "Change the status to \"%s\"?"
 msgstr ""
 
-#: src/Ui/ProjectView.php:268
+#: src/Ui/ProjectView.php:290
 msgid ""
 "All active members and organizers who have not been asked yet will be asked "
 "to respond."
 msgstr ""
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:274
+#: src/Ui/ProjectView.php:296
 #, php-format
 msgid "Move to \"%s\""
 msgstr ""
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:276
+#: src/Ui/ProjectView.php:298
 #, php-format
 msgid "Back to \"%s\""
 msgstr ""
 
-#: src/Ui/ProjectView.php:317
+#: src/Ui/ProjectView.php:339
 msgid "Inform the members by email"
 msgstr ""
 

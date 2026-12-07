@@ -16,7 +16,8 @@ active status, only through their public services.
 | Conductors and organizers of a project | table `orchestra_projects_staff` |
 | Program | table `orchestra_projects_program` (project, piece, position) |
 | Participation | table `orchestra_projects_participation` (project, user, status, responded at, changed by and at, member's comment, organizers' note; schema version 4; since 0.46 the payment of the fee: `fee_variant`, `paid_at`, `payment_verified_at`, schema version 8) |
-| Project fee (since 0.46) | post meta `orchestra_projects_fee_amount` and `_fee_discounted` (cents), `_fee_discount_field` (profile field ID), `_fee_recipient`, `_fee_iban`, `_fee_purpose`; none without a fee |
+| Project fee (since 0.46) | post meta `orchestra_projects_fee_amount` and `_fee_discounted` (cents), `_fee_discount_field` (profile field ID), `_fee_recipient`, `_fee_iban`, `_fee_purpose`, since 0.51 `_fee_deadline` (Y-m-d, the payment deadline) and `_fee_deadline_set_on` (the day it was set); none without a fee |
+| Payment reminders sent (since 0.51) | post meta `orchestra_projects_payment_reminder_sent` and `_payment_overdue_sent` (the payment deadline each was sent for) |
 | Default bank details (since 0.46) | option `orchestra_projects_bank_details` (`recipient`, `iban`, `purpose`) |
 | Assignments | table `orchestra_projects_assignments` (project, piece, part, user, who made it; `created_by` nullable since schema version 6) |
 | What members were last informed about (Parts assigned only) | table `orchestra_projects_informed` (project, piece, part, user; schema version 5) and post meta `orchestra_projects_informed` |
@@ -247,6 +248,34 @@ euros (stored in cents; entered as "120", "120,50" or "120.50", shown with `numb
 - The participants export has the columns "Fee", "Marked as paid" and "Payment verified" (dates in
   the CSV date format) when the project has a fee.
 
+### Payment deadline
+
+Since 0.51. The fee has an optional **Payment deadline** (`ProjectFee::$deadline`, the field
+`orchestra_projects_fee_deadline` of the card "Fee"). It needs a normal fee and is removed with it.
+Members who accepted see it in their section "Fee", everyone who sees the project in the overview.
+It is information only: payments are recorded before and after it as before.
+
+- **Reminder** (`Email\PaymentReminder`, with orchestra-email 0.10): seven days before the deadline,
+  the automatic email `orchestra_projects_payment_reminder` goes to every accepted participant whose
+  payment is not **verified** yet, also those who marked it as paid themselves (orchestra-email
+  leaves out inactive members and those who turned automatic emails off). Its default text asks
+  those who already marked the fee as paid to contact an organizer, who can check that the payment
+  arrived. A late WP-Cron still sends it up to the day of the deadline.
+- **Overdue** (same class): seven days after the deadline, the automatic email
+  `orchestra_projects_payment_overdue` goes to the same participants, with the same note. A late
+  WP-Cron still sends it during the following six days, never later.
+- Both are sent from Open for Participation on, also after the project is completed
+  (`FeeRules::paymentsOpen()`), once per deadline (`_payment_reminder_sent`, `_payment_overdue_sent`,
+  stored before sending); a new deadline gets its own emails. Each is skipped if the deadline was set
+  (`_fee_deadline_set_on`) after its first day: a deadline set with less than seven days left gets no
+  reminder, one set more than seven days in the past no overdue email.
+- The WP-Cron event `orchestra_projects_payment_reminders` checks the projects every hour; it is
+  removed when the plugin is deactivated or deleted.
+- Sender: the user who created the project (`post_author`), like the registration deadline
+  reminders. Placeholders `{name}`, `{project}`, `{dates}`, `{deadline}`, `{amount}` (the amount
+  the member owes; both amounts when they choose) and `{link}` (the project page); organizers change
+  the texts on the Email page under "Automatic emails".
+
 ## Informing members about changed parts
 
 Since 0.33, with orchestra-email 0.10. Members see their parts from Parts assigned on, so changes
@@ -391,7 +420,7 @@ views in **Projects** in wp-admin (views in `src/Ui`, shared by both).
 | Project → Program | everyone who may see the project | members: the ordered list of pieces; conductors and organizers: add, order and remove pieces |
 | Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
 | Project → Assignments | everyone who may see the project | "By piece": parts with assigned members; conductors and organizers assign there, members only see it (no forms, history marks, warnings or PDF); "By member" (`&orchestra_assignments_view=members`): a read-only table with a row per member and a column per piece (`AssignmentMatrix`); in Parts assigned, the changed parts to inform the members about (see above) |
-| Project form | organizers | name, description, dates and registration deadline, staff, questions, fee and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
+| Project form | organizers | name, description, dates and registration deadline, staff, questions, fee, payment deadline and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
 
 URLs on the projects page: `?orchestra_project=ID&orchestra_tab=program`, `&orchestra_edit=1`,
 `?orchestra_project=new`. All forms post to `admin-post.php` with a nonce per project (or per

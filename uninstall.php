@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Orchestra\Projects\Database\Schema;
 use Orchestra\Projects\Email\CompletionReminder;
 use Orchestra\Projects\Email\DeadlineReminder;
+use Orchestra\Projects\Email\PaymentReminder;
 use Orchestra\Projects\Fee\FeeRepository;
 use Orchestra\Projects\Field\ProjectFields;
 use Orchestra\Projects\Project\ProjectPostType;
@@ -41,5 +42,6 @@ foreach ($orchestraProjectsIds as $orchestraProjectsId) {
 delete_option(ProjectFields::OPTION);
 delete_option(FeeRepository::OPTION);
 wp_clear_scheduled_hook(DeadlineReminder::CRON_HOOK);
+wp_clear_scheduled_hook(PaymentReminder::CRON_HOOK);
 wp_clear_scheduled_hook(CompletionReminder::CRON_HOOK);
 delete_option(CompletionReminder::OPTION_SENT);

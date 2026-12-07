@@ -6,7 +6,7 @@ namespace Orchestra\Projects\Fee;
 
 /**
  * The fee of a project: a normal and optionally a discounted amount, the profile field that decides
- * who gets the discount, and the project's own bank details.
+ * who gets the discount, the project's own bank details and optionally a payment deadline.
  */
 final class ProjectFee
 {
@@ -22,6 +22,8 @@ final class ProjectFee
         public readonly ?string $discountFieldId = null,
         /** The project's own bank details; empty parts are taken from the defaults */
         public readonly BankDetails $bankDetails = new BankDetails(),
+        /** Until when participants should pay (Y-m-d), see {@see \Orchestra\Projects\Email\PaymentReminder} */
+        public readonly ?string $deadline = null,
     ) {
     }
 

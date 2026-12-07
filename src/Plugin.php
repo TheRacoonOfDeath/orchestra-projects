@@ -28,6 +28,7 @@ use Orchestra\Projects\Database\Schema;
 use Orchestra\Projects\Email\ChangedPartsEmail;
 use Orchestra\Projects\Email\CompletionReminder;
 use Orchestra\Projects\Email\DeadlineReminder;
+use Orchestra\Projects\Email\PaymentReminder;
 use Orchestra\Projects\Email\ProjectEmailGroups;
 use Orchestra\Projects\Email\StatusEmails;
 use Orchestra\Projects\Export\AssignmentsPdf;
@@ -169,6 +170,7 @@ final class Plugin
     public static function deactivate(): void
     {
         \wp_clear_scheduled_hook(DeadlineReminder::CRON_HOOK);
+        \wp_clear_scheduled_hook(PaymentReminder::CRON_HOOK);
         \wp_clear_scheduled_hook(CompletionReminder::CRON_HOOK);
     }
 
@@ -257,6 +259,10 @@ final class Plugin
             ? null
             : new DeadlineReminder($email, $this->projectRepository, $this->participations);
         $deadlineReminder?->register();
+        // The reminders before and after the payment deadline of a fee as well.
+        if ($email !== null && $statusEmails !== null) {
+            (new PaymentReminder($email, $this->projectRepository, $this->participations, $fees))->register();
+        }
         // And the monthly reminder to the organizers to complete ended projects.
         if ($email !== null && $statusEmails !== null) {
             (new CompletionReminder($email, $this->projectRepository))->register();

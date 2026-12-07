@@ -29,18 +29,7 @@ final class ProjectDates
     {
         $errors = [];
         $parse = static function (mixed $value, string $label) use (&$errors): ?string {
-            $value = \is_string($value) ? \trim($value) : '';
-            if ($value === '') {
-                return null;
-            }
-            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-            if ($date === false || $date->format('Y-m-d') !== $value) {
-                /* translators: %s: name of the date field, e.g. "Start date" */
-                $errors[] = \sprintf(\__('%s is not a valid date.', 'orchestra-projects'), $label);
-                return null;
-            }
-
-            return $value;
+            return self::parseDate($value, $label, $errors);
         };
 
         $startDate = $parse($start, \__('Start date', 'orchestra-projects'));
@@ -58,5 +47,28 @@ final class ProjectDates
         }
 
         return new self($startDate, $endDate, $concertDates, $errors, $registrationDeadline);
+    }
+
+    /**
+     * Reads one date field (Y-m-d).
+     *
+     * @param string $label The name of the field, for the error message
+     * @param list<string> $errors The error message is added here
+     * @return string|null the date, or null if the field is empty or no valid date
+     */
+    public static function parseDate(mixed $value, string $label, array &$errors): ?string
+    {
+        $value = \is_string($value) ? \trim($value) : '';
+        if ($value === '') {
+            return null;
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            /* translators: %s: name of the date field, e.g. "Start date" */
+            $errors[] = \sprintf(\__('%s is not a valid date.', 'orchestra-projects'), $label);
+            return null;
+        }
+
+        return $value;
     }
 }

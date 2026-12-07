@@ -1471,6 +1471,48 @@ check("Marked as paid" in [item["name"] for group in export["data"] for item in 
       "the personal data export has the payments")
 wp("option", "delete", "orchestra_members_profile_fields")
 
+# Payment deadline and reminders: Mia's payment is verified, Max only marked his as paid.
+_, page = organizer.get(f"{DASHBOARD}&orchestra_project={autumn}&orchestra_edit=1")
+check('name="orchestra_projects_fee_deadline"' in page, "the fee has a payment deadline")
+_, page = save_autumn(amount="120", discounted="80", purpose="Autumn Workshop 2026", deadline="2027-02-30")
+check("Payment deadline is not a valid date." in text(page), "an invalid payment deadline is not saved")
+save_autumn(amount="120", discounted="80", purpose="Autumn Workshop 2026", deadline=day(7))
+check(wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_deadline", true);') == day(7)
+      and wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_deadline_set_on", true);') == day(0),
+      "organizers set the payment deadline; the day it was set is remembered")
+_, page = max_.get(f"{DASHBOARD}&orchestra_project={autumn}")
+check("Payment deadline" in text(page), "members see the payment deadline")
+unverified = sorted(wp_json(
+    f'global $wpdb; $m = Orchestra\\Members\\Plugin::instance()->members();'
+    f' $ids = $wpdb->get_col($wpdb->prepare("SELECT user_id FROM {{$wpdb->prefix}}orchestra_projects_participation'
+    f' WHERE project_id = %d AND status = \'accepted\' AND payment_verified_at IS NULL", {autumn}));'
+    f' echo json_encode(array_values(array_map(fn ($u) => get_userdata((int) $u)->user_email,'
+    f' array_filter($ids, fn ($u) => $m->isActive((int) $u)))));'
+) or [])
+before = len(mails())
+wp_eval(f'update_post_meta({autumn}, "orchestra_projects_fee_deadline_set_on", "{day(-1)}");')
+wp("cron", "event", "run", "orchestra_projects_payment_reminders")
+sent = mails()[before:]
+check(sorted(m["to"] for m in sent) == unverified and "max@example.com" in unverified
+      and "mia@example.com" not in unverified,
+      f"seven days before the payment deadline, participants without a verified payment are reminded: {[m['to'] for m in sent]}")
+max_mail = next((m for m in sent if m["to"] == "max@example.com"), {"subject": "", "message": ""})
+check(max_mail["subject"].startswith("Reminder: please pay the fee for Autumn Workshop")
+      and "120.00 €" in max_mail["message"] and "contact an organizer" in max_mail["message"],
+      "the reminder names the fee owed and asks those who marked it as paid to contact an organizer")
+wp("cron", "event", "run", "orchestra_projects_payment_reminders")
+check(len(mails()) == before + len(sent), "the payment reminder is sent once")
+before = len(mails())
+wp_eval(f'update_post_meta({autumn}, "orchestra_projects_fee_deadline", "{day(-7)}");'
+        f' update_post_meta({autumn}, "orchestra_projects_fee_deadline_set_on", "{day(-8)}");')
+wp("cron", "event", "run", "orchestra_projects_payment_reminders")
+sent = mails()[before:]
+check(sorted(m["to"] for m in sent) == unverified and sent
+      and sent[0]["subject"].startswith("Your fee for Autumn Workshop is overdue"),
+      f"seven days after the payment deadline, they get the overdue email: {[m['to'] for m in sent]}")
+wp("cron", "event", "run", "orchestra_projects_payment_reminders")
+check(len(mails()) == before + len(sent), "the overdue email is sent once")
+
 # --- Upgrading from the fees of 0.23 and 0.24 ------------------------------------------------
 wp_eval('global $wpdb; $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_projects_participation'
         ' ADD COLUMN fee_paid tinyint(1) NOT NULL DEFAULT 0");'

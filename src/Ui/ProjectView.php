@@ -230,6 +230,9 @@ final class ProjectView
         $fee = $this->fees->fee($project);
         if ($fee !== null) {
             $facts[] = [\__('Fee', 'orchestra-projects'), \esc_html($fee->summary())];
+            if ($fee->deadline !== null) {
+                $facts[] = [\__('Payment deadline', 'orchestra-projects'), \esc_html(Dates::format($fee->deadline))];
+            }
         }
         if (\current_user_can(Capabilities::PARTICIPATION_READ_OTHERS)) {
             $summary = $this->participationView->summary($project);

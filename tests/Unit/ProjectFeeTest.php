@@ -146,6 +146,29 @@ final class ProjectFeeTest extends TestCase
         $this->assertSame(['The IBAN is not valid. Please check it.'], $errors);
     }
 
+    public function testReadsThePaymentDeadline(): void
+    {
+        [$fee, $errors] = FeeInput::fromForm(
+            [FeeInput::FIELD_AMOUNT => '120', FeeInput::FIELD_DEADLINE => ' 2027-05-08 '],
+            []
+        );
+        $this->assertSame([], $errors);
+        $this->assertSame('2027-05-08', $fee?->deadline);
+
+        [$fee] = FeeInput::fromForm([FeeInput::FIELD_AMOUNT => '120', FeeInput::FIELD_DEADLINE => ''], []);
+        $this->assertNull($fee?->deadline, 'the deadline is optional');
+
+        [$fee, $errors] = FeeInput::fromForm(
+            [FeeInput::FIELD_AMOUNT => '120', FeeInput::FIELD_DEADLINE => '2027-02-30'],
+            []
+        );
+        $this->assertNull($fee);
+        $this->assertSame(['Payment deadline is not a valid date.'], $errors);
+
+        [, $errors] = FeeInput::fromForm([FeeInput::FIELD_DEADLINE => '2027-05-08'], []);
+        $this->assertSame(['Please enter the normal fee too.'], $errors);
+    }
+
     public function testTheProfileFieldDecidesTheDiscount(): void
     {
         $fee = new ProjectFee(12000, 8000, 'financial_support');

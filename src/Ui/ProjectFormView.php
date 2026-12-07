@@ -8,6 +8,7 @@ use Orchestra\Core\Ui\Form;
 use Orchestra\Core\Ui\Html;
 use Orchestra\Members\MembersService;
 use Orchestra\Projects\Capabilities;
+use Orchestra\Projects\Email\PaymentReminder;
 use Orchestra\Projects\Fee\BankDetails;
 use Orchestra\Projects\Fee\FeeInput;
 use Orchestra\Projects\Fee\FeeService;
@@ -276,6 +277,23 @@ final class ProjectFormView
                 \__('Optional.', 'orchestra-projects')
             )
             . '</div>'
+            . Html::field(
+                FeeInput::FIELD_DEADLINE,
+                \__('Payment deadline', 'orchestra-projects'),
+                '<input type="date" id="' . FeeInput::FIELD_DEADLINE . '" name="' . FeeInput::FIELD_DEADLINE
+                    . '" value="' . \esc_attr($fee->deadline ?? '') . '" style="width:auto">',
+                $this->reminders
+                    ? \sprintf(
+                        /* translators: %d: number of days */
+                        \__(
+                            'Optional. Participants whose payment is not verified yet get a reminder %1$d days'
+                                . ' before and %1$d days after it.',
+                            'orchestra-projects'
+                        ),
+                        PaymentReminder::DAYS
+                    )
+                    : \__('Optional.', 'orchestra-projects')
+            )
             . Html::field(
                 FeeInput::FIELD_DISCOUNT_FIELD,
                 \__('Discount for members who ticked', 'orchestra-projects'),

@@ -28,6 +28,9 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
   (recipient, IBAN, purpose) with defaults for all projects. Members who accepted see what they owe
   and where to transfer it and mark the fee as paid; organizers verify the payments on the
   Participation tab, and the CSV export lists them
+- An optional payment deadline per fee; seven days before it and seven days after it, the
+  participants whose payment the organizers have not verified yet get a reminder email (with
+  orchestra-email 0.10 or later; organizers change both texts on the Email page)
 - An ordered program of pieces from the library, with the duration of each piece and the total
 - Participation: opening a project asks every active member and organizer to accept or decline;
   the decision is final, organizers can change it. On the Participation tab, the accepted, pending

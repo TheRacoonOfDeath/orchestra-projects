@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Orchestra\Projects\Fee;
 
+use Orchestra\Projects\Project\ProjectDates;
+
 /**
  * Reads the fee fields of the project form.
  */
@@ -16,6 +18,7 @@ final class FeeInput
     public const FIELD_RECIPIENT = 'orchestra_projects_fee_recipient';
     public const FIELD_IBAN = 'orchestra_projects_fee_iban';
     public const FIELD_PURPOSE = 'orchestra_projects_fee_purpose';
+    public const FIELD_DEADLINE = 'orchestra_projects_fee_deadline';
 
     /**
      * @param array<mixed> $input Unslashed form data
@@ -31,10 +34,17 @@ final class FeeInput
             $input[self::FIELD_IBAN] ?? '',
             $input[self::FIELD_PURPOSE] ?? ''
         );
+        $deadline = ProjectDates::parseDate(
+            $input[self::FIELD_DEADLINE] ?? '',
+            \__('Payment deadline', 'orchestra-projects'),
+            $errors
+        );
         if ($amountText === '') {
             return [
                 null,
-                $discountedText === '' ? [] : [\__('Please enter the normal fee too.', 'orchestra-projects')],
+                $discountedText === '' && self::text($input, self::FIELD_DEADLINE) === ''
+                    ? []
+                    : [\__('Please enter the normal fee too.', 'orchestra-projects')],
             ];
         }
 
@@ -59,7 +69,8 @@ final class FeeInput
                 $amount,
                 $discounted,
                 $discounted !== null && \in_array($fieldId, $checkboxFieldIds, true) ? $fieldId : null,
-                $bankDetails
+                $bankDetails,
+                $deadline
             ),
             [],
         ];

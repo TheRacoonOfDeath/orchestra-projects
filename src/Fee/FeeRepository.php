@@ -20,6 +20,10 @@ final class FeeRepository
     public const META_RECIPIENT = 'orchestra_projects_fee_recipient';
     public const META_IBAN = 'orchestra_projects_fee_iban';
     public const META_PURPOSE = 'orchestra_projects_fee_purpose';
+    /** Until when participants should pay (Y-m-d), since 0.51 */
+    public const META_DEADLINE = 'orchestra_projects_fee_deadline';
+    /** The day (Y-m-d) the current payment deadline was set, see {@see \Orchestra\Projects\Email\PaymentReminder} */
+    public const META_DEADLINE_SET_ON = 'orchestra_projects_fee_deadline_set_on';
 
     private const META_KEYS = [
         self::META_AMOUNT,
@@ -28,6 +32,7 @@ final class FeeRepository
         self::META_RECIPIENT,
         self::META_IBAN,
         self::META_PURPOSE,
+        self::META_DEADLINE,
     ];
 
     public function find(int $projectId): ?ProjectFee
@@ -46,7 +51,8 @@ final class FeeRepository
                 ProjectRepository::meta($projectId, self::META_RECIPIENT) ?? '',
                 ProjectRepository::meta($projectId, self::META_IBAN) ?? '',
                 ProjectRepository::meta($projectId, self::META_PURPOSE) ?? ''
-            )
+            ),
+            ProjectRepository::meta($projectId, self::META_DEADLINE)
         );
     }
 
@@ -55,6 +61,13 @@ final class FeeRepository
      */
     public function save(int $projectId, ?ProjectFee $fee): void
     {
+        $deadline = $fee?->deadline;
+        if ($deadline === null) {
+            \delete_post_meta($projectId, self::META_DEADLINE_SET_ON);
+        } elseif ($deadline !== ProjectRepository::meta($projectId, self::META_DEADLINE)) {
+            // The reminders only go out if the deadline was known on their day.
+            \update_post_meta($projectId, self::META_DEADLINE_SET_ON, \current_time('Y-m-d'));
+        }
         $values = $fee === null ? [] : [
             self::META_AMOUNT => (string) $fee->amount,
             self::META_DISCOUNTED => $fee->discounted === null ? '' : (string) $fee->discounted,
@@ -62,6 +75,7 @@ final class FeeRepository
             self::META_RECIPIENT => $fee->bankDetails->recipient,
             self::META_IBAN => $fee->bankDetails->iban,
             self::META_PURPOSE => $fee->bankDetails->purpose,
+            self::META_DEADLINE => $fee->deadline ?? '',
         ];
         foreach (self::META_KEYS as $key) {
             $value = $values[$key] ?? '';
