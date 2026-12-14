@@ -340,6 +340,23 @@ check(projects_api(f"echo json_encode($p->programPieceIds({spring}));") == [PIRA
       and '<option value="' + str(MARCH) not in page, "the add list offers no archived pieces")
 status, _ = act(mia, spring, "program_add", piece=MARCH)
 check(status == 403, "members cannot change programs")
+
+
+def piece_editor_links(page):
+    """The links of the program to piece editors in the library (with orchestra-library 0.16)."""
+    return [html.unescape(url) for url in re.findall(r'<a href="([^"]*orchestra_piece=\d+[^"]*)"><strong>', page)]
+
+
+links = piece_editor_links(page)
+check(len(links) == 2 and f"orchestra_piece={PIRATES}&" in links[0] and "orchestra_back=" in links[0]
+      and "orchestra_back_label=Spring" in links[0],
+      "conductors open a piece of the program in the library editor, which leads back to the program")
+_, page = organizer.get(manage_url(spring, "program"))
+check(len(piece_editor_links(page)) == 2, "organizers open the pieces of the program in the library editor")
+_, page = Session("conductor").get(links[0].replace(BASE, ""))
+back = re.search(r'<p class="orchestra-back"><a href="([^"]*)">&larr; ([^<]*)</a>', page)
+check(back is not None and html.unescape(back.group(1)) == manage_url(spring, "program")
+      and html.unescape(back.group(2)) == "Spring Concert 2027", "the piece editor's back link leads to the program")
 blockers = wp_json(f'echo json_encode(apply_filters("orchestra_library_piece_delete_blockers", [], {PIRATES}));')
 check(len(blockers) == 1 and "Spring Concert 2027" in blockers[0], "pieces in a program cannot be deleted in the library")
 
@@ -673,6 +690,10 @@ wp("user", "create", "cleo", "cleo@example.com", "--role=orchestra_conductor", "
 check(participation_of(spring, "cleo") is None, "new conductors are not asked")
 wp("user", "create", "lea", "lea@example.com", "--role=orchestra_librarian", "--user_pass=pass", "--display_name=Lea")
 check(participation_of(spring, "lea") is not None, "new librarians are asked to respond like members")
+_, page = Session("lea").get(manage_url(spring, "program"))
+_, mia_page = mia.get(manage_url(spring, "program"))
+check(len(piece_editor_links(page)) == 2 and "Pirates" in mia_page and piece_editor_links(mia_page) == [],
+      "librarians open the pieces of the program in the library editor, members only see the titles")
 
 # --- Email to project and assignment groups ------------------------------------------------
 COMPOSE = EMAIL

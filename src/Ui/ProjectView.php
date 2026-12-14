@@ -154,8 +154,8 @@ final class ProjectView
 
         return $html . match ($tab) {
             self::PROGRAM => \current_user_can(Capabilities::PROGRAM_MANAGE)
-                ? $this->programView->manage($project)
-                : $this->programView->list($project),
+                ? $this->programView->manage($project, $urls)
+                : $this->programView->list($project, $urls),
             self::PARTICIPATION => $this->participationView->render($project),
             self::ACCEPTED => $this->participationView->accepted($project),
             self::ASSIGNMENTS => $this->assignmentsView->render($project),

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Orchestra\Projects\Ui;
 
+use Closure;
 use Orchestra\Core\Ui\Form;
 use Orchestra\Core\Ui\Html;
+use Orchestra\Library\Capabilities as LibraryCapabilities;
 use Orchestra\Library\LibraryService;
 use Orchestra\Library\Piece\Duration;
 use Orchestra\Library\Piece\Piece;
@@ -16,7 +18,8 @@ use Orchestra\Projects\Program\ProgramService;
 use Orchestra\Projects\Project\Project;
 
 /**
- * The program of a project: read-only for members, editable for conductors and organizers.
+ * The program of a project: read-only for members, editable for conductors and organizers. Those
+ * who maintain the library open a piece's editor by its title, which leads back to the program.
  */
 final class ProgramView
 {
@@ -30,15 +33,16 @@ final class ProgramView
     /**
      * The ordered program for everyone.
      */
-    public function list(Project $project): string
+    public function list(Project $project, ProjectUrls $urls): string
     {
+        $title = $this->titles($project, $urls);
         $items = '';
         $pieces = [];
         foreach ($this->program->pieceIds($project->id) as $pieceId) {
             $piece = $this->library->piece($pieceId);
             if ($piece !== null) {
                 $pieces[] = $piece;
-                $items .= '<li><strong>' . \esc_html($piece->title) . '</strong>'
+                $items .= '<li>' . $title($piece)
                     . ($piece->composer === '' ? '' : '<span class="orchestra-muted">' . \esc_html($piece->composer)
                     . '</span>')
                     . ($piece->duration === null ? '' : '<span class="orchestra-muted" style="margin-left:auto">'
@@ -57,8 +61,9 @@ final class ProgramView
             : '<ol class="orchestra-program">' . $items . '</ol>' . self::total(ProgramDuration::of($pieces));
     }
 
-    public function manage(Project $project): string
+    public function manage(Project $project, ProjectUrls $urls): string
     {
+        $title = $this->titles($project, $urls);
         $pieceIds = $this->program->pieceIds($project->id);
         $editable = $project->status->programEditable() && \current_user_can(Capabilities::PROGRAM_MANAGE);
         $html = '';
@@ -79,7 +84,7 @@ final class ProgramView
             $assignments = $this->programService->assignmentCount($project->id, $pieceId);
             $row = [
                 (string) ($index + 1),
-                '<strong>' . \esc_html($piece->title ?? '#' . $pieceId) . '</strong>'
+                ($piece === null ? '<strong>#' . $pieceId . '</strong>' : $title($piece))
                     . ($piece?->archived === true ? ' '
                     . Html::badge(\__('archived', 'orchestra-projects'), 'warning') : ''),
                 \esc_html($piece->composer ?? ''),
@@ -130,6 +135,24 @@ final class ProgramView
             . self::total(ProgramDuration::of($pieces));
 
         return $editable ? $html . $this->addForm($project, $pieceIds) : $html;
+    }
+
+    /**
+     * The title of a piece, linked to its editor in the library for those who maintain the library.
+     *
+     * @return Closure(Piece): string
+     */
+    private function titles(Project $project, ProjectUrls $urls): Closure
+    {
+        $editable = \current_user_can(LibraryCapabilities::PIECE_EDIT);
+        $back = $urls->project($project->id, ProjectView::PROGRAM);
+
+        return function (Piece $piece) use ($editable, $back, $project): string {
+            $title = '<strong>' . \esc_html($piece->title) . '</strong>';
+            $url = $editable ? $this->library->pieceEditUrl($piece->id, $back, $project->title) : null;
+
+            return $url === null ? $title : '<a href="' . \esc_url($url) . '">' . $title . '</a>';
+        };
     }
 
     /**

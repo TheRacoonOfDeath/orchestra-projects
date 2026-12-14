@@ -31,7 +31,9 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - An optional payment deadline per fee; seven days before it and seven days after it, the
   participants whose payment the organizers have not verified yet get a reminder email (with
   orchestra-email 0.10 or later; organizers change both texts on the Email page)
-- An ordered program of pieces from the library, with the duration of each piece and the total
+- An ordered program of pieces from the library, with the duration of each piece and the total;
+  conductors, organizers and librarians click a piece's title to edit it in the library and come back
+  to the program (orchestra-library 0.16)
 - Participation: opening a project asks every active member and organizer to accept or decline;
   the decision is final, organizers can change it. On the Participation tab, the accepted, pending
   and declined members are groups that open with a click
@@ -81,7 +83,7 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 
 ## Installation
 
-1. Install and activate orchestra-core 0.4, orchestra-library 0.13 (for the durations in the program) and orchestra-members 0.3 or later.
+1. Install and activate orchestra-core 0.4, orchestra-library 0.16 (for the links from the program to the piece editor) and orchestra-members 0.3 or later.
 2. Upload `orchestra-projects-{VERSION}.zip` under **Plugins → Add New → Upload Plugin** and activate it.
 3. Create the Orchestra pages (**Create Orchestra pages** in wp-admin), or put `[orchestra_projects]` on a page.
 
