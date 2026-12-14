@@ -6,8 +6,8 @@ namespace Orchestra\Projects;
 
 use LogicException;
 use Orchestra\Core\Authorization\CapabilityRegistry;
-use Orchestra\Core\Authorization\Roles;
-use Orchestra\Core\Ui\Html;
+use Orchestra\Core\Dependencies;
+use Orchestra\Core\Plugin as CorePlugin;
 use Orchestra\Core\Ui\Menu;
 use Orchestra\Core\Ui\MenuItem;
 use Orchestra\Email\Plugin as EmailPlugin;
@@ -76,6 +76,19 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 final class Plugin
 {
+    /** The version in the plugin header, checked by orchestra-core's {@see Dependencies}. */
+    public const VERSION = '0.54.0';
+
+    /** Plugins and minimum versions without which this plugin stays switched off. */
+    public const REQUIRES = [
+        CorePlugin::class => '0.24.0',
+        LibraryPlugin::class => '0.17.0',
+        MembersPlugin::class => '0.28.0',
+    ];
+
+    /** Optional plugins and the minimum versions their integration needs. */
+    public const SUPPORTS = [EmailPlugin::class => '0.14.0'];
+
     /**
      * Update metadata, attached to every GitHub release by build-plugin.sh. This download link
      * always points to the latest release and, unlike the GitHub API, has no rate limit for
@@ -192,15 +205,11 @@ final class Plugin
      */
     public function registerFeatures(): void
     {
-        // The shared UI exists since orchestra-core 0.4, the librarian role since 0.17.
-        if (
-            !\class_exists(CapabilityRegistry::class)
-            || !\class_exists(Html::class)
-            || !\defined(Roles::class . '::LIBRARIAN')
-            || !\class_exists(LibraryPlugin::class)
-            || !\class_exists(MembersPlugin::class)
-        ) {
+        if (!\class_exists(Dependencies::class)) { // orchestra-core older than 0.24
             \add_action('admin_notices', [$this, 'renderMissingDependencyNotice']);
+            return;
+        }
+        if (!Dependencies::check(self::class, [ProjectsShortcode::TAG])) {
             return;
         }
 
@@ -236,7 +245,7 @@ final class Plugin
         $birthDates = \property_exists(Profile::class, 'birthDate');
 
         // orchestra-email is optional.
-        $email = \class_exists(EmailPlugin::class) && EmailPlugin::running()
+        $email = Dependencies::supports(self::class, EmailPlugin::class)
             ? EmailPlugin::instance()->email()
             : null;
         if ($email !== null) {
@@ -463,8 +472,7 @@ final class Plugin
     {
         echo '<div class="notice notice-error"><p>'
             . \esc_html__(
-                'Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and Orchestra Members'
-                    . ' to be active.',
+                'Orchestra Projects requires Orchestra Core 0.24 or later to be active.',
                 'orchestra-projects'
             )
             . '</p></div>';

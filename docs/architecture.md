@@ -530,7 +530,8 @@ use it for catering, e.g. "vegetarian 5, vegan 3".
 
 ## Email groups
 
-When orchestra-email is active, orchestra-projects registers groups for every project that is
+When orchestra-email 0.14 or later is active and running (`Dependencies::supports()` of orchestra-core
+0.24), orchestra-projects registers groups for every project that is
 open or in preparation, listed under the project's name, the next project (by start date) first.
 Projects that are over but not completed yet keep their groups. Emailing them requires
 `orchestra_projects_email_send`, checked with the project ID.

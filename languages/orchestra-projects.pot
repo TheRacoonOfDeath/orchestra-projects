@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:15+0100\n"
+"POT-Creation-Date: 2026-12-14 22:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:441 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:450 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -578,7 +578,7 @@ msgid "Parts by member"
 msgstr ""
 
 #: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:163
-#: src/Ui/ProgramView.php:124 src/Ui/ProjectView.php:97
+#: src/Ui/ProgramView.php:129 src/Ui/ProjectView.php:97
 msgid "Assignments"
 msgstr ""
 
@@ -901,22 +901,20 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:433
+#: src/Plugin.php:442
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:436
+#: src/Plugin.php:445
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:437
+#: src/Plugin.php:446
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:466
-msgid ""
-"Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
-"Orchestra Members to be active."
+#: src/Plugin.php:475
+msgid "Orchestra Projects requires Orchestra Core 0.24 or later to be active."
 msgstr ""
 
 #: src/Privacy/PersonalData.php:62 src/Privacy/PersonalData.php:77
@@ -954,7 +952,7 @@ msgstr ""
 msgid "Assigned parts"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:135 src/Ui/ProgramView.php:120
+#: src/Privacy/PersonalData.php:135 src/Ui/ProgramView.php:125
 msgid "Piece"
 msgstr ""
 
@@ -1078,7 +1076,7 @@ msgstr ""
 msgid "The piece has assignments. Confirm that they are removed."
 msgstr ""
 
-#: src/Program/ProgramService.php:98 src/Ui/ProgramView.php:67
+#: src/Program/ProgramService.php:98 src/Ui/ProgramView.php:72
 msgid "The program of a completed project cannot be changed."
 msgstr ""
 
@@ -1262,7 +1260,7 @@ msgstr ""
 msgid "Take over"
 msgstr ""
 
-#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:108
+#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:113
 #: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:182
 msgid "Remove"
 msgstr ""
@@ -1725,65 +1723,65 @@ msgstr ""
 msgid "entered by %s"
 msgstr ""
 
-#: src/Ui/ProgramView.php:53
+#: src/Ui/ProgramView.php:57
 msgid ""
 "The program has not been published yet. The pieces appear here once the "
 "conductors have chosen them."
 msgstr ""
 
-#: src/Ui/ProgramView.php:84
+#: src/Ui/ProgramView.php:89
 msgid "archived"
 msgstr ""
 
-#: src/Ui/ProgramView.php:99
+#: src/Ui/ProgramView.php:104
 msgid "Remove the piece from the program?"
 msgstr ""
 
 #. translators: %d: number of assignments
-#: src/Ui/ProgramView.php:102
+#: src/Ui/ProgramView.php:107
 #, php-format
 msgid "Remove the piece? Its %d assignments will be removed."
 msgstr ""
 
-#: src/Ui/ProgramView.php:121
+#: src/Ui/ProgramView.php:126
 msgid "Composer"
 msgstr ""
 
-#: src/Ui/ProgramView.php:122
+#: src/Ui/ProgramView.php:127
 msgid "Duration"
 msgstr ""
 
-#: src/Ui/ProgramView.php:123
+#: src/Ui/ProgramView.php:128
 msgid "Parts"
 msgstr ""
 
-#: src/Ui/ProgramView.php:129
+#: src/Ui/ProgramView.php:134
 msgid "The program is empty."
 msgstr ""
 
 #. translators: %s: total duration, e.g. 42:30
-#: src/Ui/ProgramView.php:146
+#: src/Ui/ProgramView.php:169
 #, php-format
 msgid "Total: %s"
 msgstr ""
 
 #. translators: %d: number of pieces in the program without a duration
-#: src/Ui/ProgramView.php:150
+#: src/Ui/ProgramView.php:173
 #, php-format
 msgid "(%d piece without duration)"
 msgid_plural "(%d pieces without duration)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ui/ProgramView.php:166
+#: src/Ui/ProgramView.php:189
 msgid "All pieces of the library are in the program."
 msgstr ""
 
-#: src/Ui/ProgramView.php:179
+#: src/Ui/ProgramView.php:202
 msgid "Add a piece"
 msgstr ""
 
-#: src/Ui/ProgramView.php:182
+#: src/Ui/ProgramView.php:205
 msgid "Add to program"
 msgstr ""
 

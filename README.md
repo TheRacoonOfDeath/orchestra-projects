@@ -83,7 +83,7 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 
 ## Installation
 
-1. Install and activate orchestra-core 0.4, orchestra-library 0.16 (for the links from the program to the piece editor) and orchestra-members 0.3 or later.
+1. Install and activate orchestra-core 0.24, orchestra-library 0.17 and orchestra-members 0.28 or later (and, for the email features, orchestra-email 0.14 or later).
 2. Upload `orchestra-projects-{VERSION}.zip` under **Plugins → Add New → Upload Plugin** and activate it.
 3. Create the Orchestra pages (**Create Orchestra pages** in wp-admin), or put `[orchestra_projects]` on a page.
 

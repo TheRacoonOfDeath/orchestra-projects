@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:15+0100\n"
+"POT-Creation-Date: 2026-12-14 22:55+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -172,7 +172,7 @@ msgstr "Projekt verwalten"
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:441 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:450 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr "Projekte"
 
@@ -631,7 +631,7 @@ msgid "Parts by member"
 msgstr "Stimmen nach Mitgliedern"
 
 #: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:163
-#: src/Ui/ProgramView.php:124 src/Ui/ProjectView.php:97
+#: src/Ui/ProgramView.php:129 src/Ui/ProjectView.php:97
 msgid "Assignments"
 msgstr "Stimmverteilung"
 
@@ -967,26 +967,22 @@ msgstr "Angemeldet"
 msgid "Declined"
 msgstr "Abgesagt"
 
-#: src/Plugin.php:433
+#: src/Plugin.php:442
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr "Projekte planen, dich anmelden und deine Noten herunterladen."
 
-#: src/Plugin.php:436
+#: src/Plugin.php:445
 msgid "Plan projects: program, participation, parts and seating."
 msgstr "Projekte planen: Programm, Teilnahme, Stimmverteilung und Sitzplan."
 
-#: src/Plugin.php:437
+#: src/Plugin.php:446
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 "Auf Projekte antworten, deine Stimmen sehen und deine Noten herunterladen."
 
-#: src/Plugin.php:466
-msgid ""
-"Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
-"Orchestra Members to be active."
-msgstr ""
-"Orchestra Projects benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
-"Library und Orchestra Members."
+#: src/Plugin.php:475
+msgid "Orchestra Projects requires Orchestra Core 0.24 or later to be active."
+msgstr "Orchestra Projects braucht Orchestra Core 0.24 oder neuer, und es muss aktiviert sein."
 
 #: src/Privacy/PersonalData.php:62 src/Privacy/PersonalData.php:77
 msgid "Orchestra projects"
@@ -1023,7 +1019,7 @@ msgstr "Dein Kommentar"
 msgid "Assigned parts"
 msgstr "Eingeteilte Stimmen"
 
-#: src/Privacy/PersonalData.php:135 src/Ui/ProgramView.php:120
+#: src/Privacy/PersonalData.php:135 src/Ui/ProgramView.php:125
 msgid "Piece"
 msgstr "Stück"
 
@@ -1185,7 +1181,7 @@ msgstr "Das Stück ist bereits im Programm."
 msgid "The piece has assignments. Confirm that they are removed."
 msgstr "Das Stück hat Einteilungen. Bestätige, dass sie entfernt werden."
 
-#: src/Program/ProgramService.php:98 src/Ui/ProgramView.php:67
+#: src/Program/ProgramService.php:98 src/Ui/ProgramView.php:72
 msgid "The program of a completed project cannot be changed."
 msgstr ""
 "Das Programm eines abgeschlossenen Projekts kann nicht geändert werden."
@@ -1383,7 +1379,7 @@ msgstr ""
 msgid "Take over"
 msgstr "Übernehmen"
 
-#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:108
+#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:113
 #: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:182
 msgid "Remove"
 msgstr "Entfernen"
@@ -1871,7 +1867,7 @@ msgstr ""
 msgid "entered by %s"
 msgstr "eingetragen von %s"
 
-#: src/Ui/ProgramView.php:53
+#: src/Ui/ProgramView.php:57
 msgid ""
 "The program has not been published yet. The pieces appear here once the "
 "conductors have chosen them."
@@ -1879,59 +1875,59 @@ msgstr ""
 "Das Programm steht noch nicht fest. Die Stücke erscheinen hier, sobald die "
 "Dirigenten sie ausgewählt haben."
 
-#: src/Ui/ProgramView.php:84
+#: src/Ui/ProgramView.php:89
 msgid "archived"
 msgstr "archiviert"
 
-#: src/Ui/ProgramView.php:99
+#: src/Ui/ProgramView.php:104
 msgid "Remove the piece from the program?"
 msgstr "Das Stück aus dem Programm entfernen?"
 
 #. translators: %d: number of assignments
-#: src/Ui/ProgramView.php:102
+#: src/Ui/ProgramView.php:107
 #, php-format
 msgid "Remove the piece? Its %d assignments will be removed."
 msgstr "Das Stück entfernen? Seine %d Einteilungen werden entfernt."
 
-#: src/Ui/ProgramView.php:121
+#: src/Ui/ProgramView.php:126
 msgid "Composer"
 msgstr "Komponist"
 
-#: src/Ui/ProgramView.php:122
+#: src/Ui/ProgramView.php:127
 msgid "Duration"
 msgstr "Dauer"
 
-#: src/Ui/ProgramView.php:123
+#: src/Ui/ProgramView.php:128
 msgid "Parts"
 msgstr "Stimmen"
 
-#: src/Ui/ProgramView.php:129
+#: src/Ui/ProgramView.php:134
 msgid "The program is empty."
 msgstr "Das Programm ist leer."
 
 #. translators: %s: total duration, e.g. 42:30
-#: src/Ui/ProgramView.php:146
+#: src/Ui/ProgramView.php:169
 #, php-format
 msgid "Total: %s"
 msgstr "Gesamt: %s"
 
 #. translators: %d: number of pieces in the program without a duration
-#: src/Ui/ProgramView.php:150
+#: src/Ui/ProgramView.php:173
 #, php-format
 msgid "(%d piece without duration)"
 msgid_plural "(%d pieces without duration)"
 msgstr[0] "(%d Stück ohne Dauer)"
 msgstr[1] "(%d Stücke ohne Dauer)"
 
-#: src/Ui/ProgramView.php:166
+#: src/Ui/ProgramView.php:189
 msgid "All pieces of the library are in the program."
 msgstr "Alle Stücke der Notenbibliothek sind im Programm."
 
-#: src/Ui/ProgramView.php:179
+#: src/Ui/ProgramView.php:202
 msgid "Add a piece"
 msgstr "Ein Stück hinzufügen"
 
-#: src/Ui/ProgramView.php:182
+#: src/Ui/ProgramView.php:205
 msgid "Add to program"
 msgstr "Zum Programm hinzufügen"
 
@@ -2433,6 +2429,13 @@ msgstr "Du darfst die Projekte nicht sehen."
 #~ msgstr ""
 #~ "Optional, z. B. „120 €, ermäßigt 80 €, per Überweisung bis 1. Oktober“. "
 #~ "Wird allen Mitgliedern angezeigt."
+
+#~ msgid ""
+#~ "Orchestra Projects requires Orchestra Core 0.17, Orchestra Library and "
+#~ "Orchestra Members to be active."
+#~ msgstr ""
+#~ "Orchestra Projects benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
+#~ "Library und Orchestra Members."
 
 #~ msgid ""
 #~ "Orchestra Projects requires Orchestra Core 0.4, Orchestra Library and "
