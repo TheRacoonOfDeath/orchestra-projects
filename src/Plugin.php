@@ -77,7 +77,7 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 final class Plugin
 {
     /** The version in the plugin header, checked by orchestra-core's {@see Dependencies}. */
-    public const VERSION = '0.54.0';
+    public const VERSION = '0.55.0';
 
     /** Plugins and minimum versions without which this plugin stays switched off. */
     public const REQUIRES = [
