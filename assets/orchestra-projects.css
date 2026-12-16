@@ -104,7 +104,7 @@
 
 /*
  * Where members are assigned to a part: green for the part a member played last time, yellow for a
- * part they played before that.
+ * part they played before that, matching the heading of their group.
  */
 .orchestra .orchestra-projects-played {
     border-radius: var(--orchestra-radius-small, 6px);
@@ -118,6 +118,17 @@
 
 .orchestra .orchestra-projects-played--earlier {
     background: color-mix(in srgb, var(--orchestra-warning) 22%, transparent);
+}
+
+/* The members of a part grouped by what they played before, each under its heading. */
+.orchestra .orchestra-projects-history-group + .orchestra-projects-history-group {
+    margin-top: 0.5rem;
+}
+
+.orchestra .orchestra-projects-history-heading {
+    color: var(--orchestra-muted);
+    font-size: 0.85em;
+    font-weight: 600;
 }
 
 /* The history in words, for screen readers only; not every theme hides .screen-reader-text. */

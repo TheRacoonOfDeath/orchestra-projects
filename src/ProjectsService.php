@@ -117,7 +117,7 @@ final class ProjectsService
     /**
      * The parts of the piece the members played in other projects: `true` for the part of their
      * latest assignment of the piece, `false` for parts they played before. orchestra-seating
-     * colors the voices with it. Since 0.30.
+     * groups and colors the voices with it. Since 0.30.
      *
      * @return array<int, array<int, bool>> user ID => part ID => whether it is the latest
      */

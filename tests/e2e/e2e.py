@@ -624,6 +624,7 @@ _, page = mia.get(f"{DASHBOARD}&orchestra_project={spring}&orchestra_tab=assignm
 mia_pirates = page.split("<h3>Pirates of the Caribbean", 1)[1].split("</div></details>", 1)[0] if "<h3>Pirates" in page else ""
 check("Horn 1" in mia_pirates and "Mia" in mia_pirates and "Olga" in mia_pirates and 'name="users[]"' not in page
       and "unassign" not in page and "Download PDF" not in page and "played last time" not in page
+      and "orchestra-projects-history-heading" not in page
       and "At least one member" not in page, "members see who plays which part, without changing it")
 check("new member" not in page, "members do not see who plays their first project")
 check(f'<details class="orchestra-projects-piece" id="orchestra-piece-{PIRATES}" open>' in page,
@@ -899,15 +900,23 @@ for session, login in [(mia, "mia"), (organizer, "organizer"), (mo, "mo")]:
     _, page = session.get(DASHBOARD)
     respond(session, participation_of(summer, login)["id"], "accepted", page)
 _, page = conductor.get(manage_url(summer, "assignments"))
-horn1_row = text(page.split("orchestra-projects-part-" + str(HORN1), 1)[1].split("</details>", 1)[0])
-check("Mia — played last time" in horn1_row and "Olga — never played" in horn1_row and "Mo — never played" in horn1_row,
-      "conductors see who played the part last time")
-horn2_row = text(page.split("orchestra-projects-part-" + str(HORN2), 1)[1].split("</details>", 1)[0])
-check("Olga — played last time" in horn2_row, "history is per part")
+
+
+def history_groups(page, part):
+    """[(heading, [names])] of the form of a part"""
+    form = page.split(f'id="orchestra-projects-part-{part}"', 1)[1].split("</details>", 1)[0]
+    return [(heading, [name.strip() for name in re.findall(r'name="users\[\]"[^>]*> <span>([^<]+)', group)])
+            for heading, group
+            in re.findall(r'class="orchestra-projects-history-heading">([^<]+)</span>(.*?)</div>', form, flags=re.S)]
+
+
+check(history_groups(page, HORN1) == [("Played last time", ["Mia"]), ("Never played", ["Mo", "Olga"])],
+      f"conductors see who played the part last time, under headings: {history_groups(page, HORN1)}")
+check(history_groups(page, HORN2)[0] == ("Played last time", ["Olga"]), "history is per part")
 horn1_labels = re.findall(r"<label[^>]*>.*?</label>",
                           page.split("orchestra-projects-part-" + str(HORN1), 1)[1].split("</details>", 1)[0], re.S)
-check(any("<span>Mo<" in label and NEW_MEMBER in label for label in horn1_labels)
-      and not any("<span>Mia<" in label and NEW_MEMBER in label for label in horn1_labels),
+check(any(re.search(r"<span>Mo\b", label) and NEW_MEMBER in label for label in horn1_labels)
+      and not any(re.search(r"<span>Mia\b", label) and NEW_MEMBER in label for label in horn1_labels),
       "the members to assign are marked when they play their first project")
 for session in (conductor, organizer):
     _, page = session.get(manage_url(summer, "participation"))
@@ -941,15 +950,17 @@ check(played_class(page, HORN1, "Mia") == "last" and played_class(page, HORN1, "
 
 def candidates(page, part):
     """The names in the form of a part, in their order."""
-    form = page.split("orchestra-projects-part-" + str(part), 1)[1].split("</details>", 1)[0]
+    form = page.split(f'id="orchestra-projects-part-{part}"', 1)[1].split("</details>", 1)[0]
     return [name.strip() for name in re.findall(r'name="users\[\]"[^>]*> <span>([^<]+)', form)]
 
 
 check(candidates(page, HORN2) == ["Olga", "Mo", "Mia"] and candidates(page, HORN1) == ["Mia", "Mo", "Olga"],
       f"green members come first, then yellow ones, then the others, each by name: {candidates(page, HORN2)}")
+check(history_groups(page, HORN2) == [("Played last time", ["Olga"]), ("Played before", ["Mo"]), ("Never played", ["Mia"])],
+      f"the members are grouped by what they played before, each group by name: {history_groups(page, HORN2)}")
 check('orchestra-muted">— played' not in page and 'orchestra-muted">— never' not in page
-      and 'class="screen-reader-text"> — played last time' in page,
-      "the history is shown by the colors; its words are left for screen readers")
+      and '> — played last time' not in page and '> — never played' not in page,
+      "the headings say what the members played; it is not repeated for screen readers")
 check(projects_api(f"echo json_encode($p->playedParts({summer}, {PIRATES})[{ids['mo']}]);")
       == {str(HORN2): False, str(HORN1): True}, "other plugins get the parts played before")
 wp_eval('global $wpdb; $wpdb->query("DELETE FROM {$wpdb->prefix}orchestra_projects_assignments'
@@ -965,14 +976,14 @@ _, page = conductor.get(manage_url(summer, "participation"))
 check("Niemand" in text(page) and "orchestra-aligned-tables" in page, "empty participation groups say so")
 wp("option", "delete", "orchestra_core_language")
 _, page = admin.get(admin_url(summer, "assignments"))
-check("played last time" in page and "orchestra--admin" in page, "administrators see the history in wp-admin")
+check("Played last time" in page and "orchestra--admin" in page, "administrators see the history in wp-admin")
 
 _, page = conductor.get(manage_url(summer, "assignments"))
 check("Assign the parts played last time" in page, "the assignments tab offers to assign the parts played last time")
 spring_parts = assignments_of(spring)
 accepted = [login for login in spring_parts if login and participation_of(summer, login)["status"] == "accepted"]
 _, page = organizer.get(manage_url(summer, "assignments"))
-check("played last time" in page and "Assign the parts played last time" in page,
+check("Played last time" in page and "Assign the parts played last time" in page,
       "organizers see the assignment history and can assign the parts played last time")
 _, page = act(conductor, summer, "assign_last")
 summer_parts = assignments_of(summer)
@@ -1150,7 +1161,8 @@ check("cannot be changed" in text(page), "programs are locked in completed proje
 act(conductor, summer, "program_add", piece=PIRATES)
 _, page = conductor.get(manage_url(summer, "assignments"))
 horn1_row = text(page.split("orchestra-projects-part-" + str(HORN1), 1)[1].split("</details>", 1)[0])
-check("Mia — played last time, played in a completed project" in horn1_row,
+check(("Played last time", ["Mia"]) in history_groups(page, HORN1)
+      and "Mia — played in a completed project" in horn1_row,
       "conductors see who played the part in a completed project")
 act(conductor, summer, "program_remove", piece=PIRATES)
 _, page = mia.get(DASHBOARD)

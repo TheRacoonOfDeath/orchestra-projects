@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:31+0100\n"
+"POT-Creation-Date: 2026-12-17 00:31+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -1377,7 +1377,7 @@ msgstr "Mindestens ein Mitglied hat noch keine Stimme"
 msgid "Assigned"
 msgstr "Eingeteilt"
 
-#: src/Ui/AssignmentsView.php:299 src/Ui/AssignmentsView.php:510
+#: src/Ui/AssignmentsView.php:299 src/Ui/AssignmentsView.php:514
 msgid "Assign"
 msgstr "Einteilen"
 
@@ -1403,22 +1403,34 @@ msgstr ""
 msgid "Take over"
 msgstr "Übernehmen"
 
-#: src/Ui/AssignmentsView.php:438 src/Ui/ProgramView.php:113
+#: src/Ui/AssignmentsView.php:429 src/Ui/ProgramView.php:113
 #: src/Ui/ProjectFieldsView.php:112 src/Ui/ProjectFormView.php:182
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: %s: member name
-#: src/Ui/AssignmentsView.php:440
+#: src/Ui/AssignmentsView.php:431
 #, php-format
 msgid "Remove %s"
 msgstr "%s entfernen"
 
-#: src/Ui/AssignmentsView.php:500
+#: src/Ui/AssignmentsView.php:489
+msgid "Played last time"
+msgstr "Zuletzt gespielt"
+
+#: src/Ui/AssignmentsView.php:490
+msgid "Played before"
+msgstr "Früher gespielt"
+
+#: src/Ui/AssignmentsView.php:491
+msgid "Never played"
+msgstr "Noch nie gespielt"
+
+#: src/Ui/AssignmentsView.php:504
 msgid "Assign members"
 msgstr "Mitglieder einteilen"
 
-#: src/Ui/AssignmentsView.php:509
+#: src/Ui/AssignmentsView.php:513
 msgid "Members"
 msgstr "Mitglieder"
 
@@ -2228,9 +2240,9 @@ msgid ""
 msgstr ""
 "Wird auf der Projektseite angezeigt. Alle Dirigenten und Organisatoren haben "
 "ihre Rechte in allen Projekten. Wer hier mitspielt, ist angemeldet, sobald "
-"das Projekt zur Anmeldung offen ist, und bekommt einen Sitzplatz und Stimmen; "
-"wer nicht mitspielt, wird nicht gefragt. Dirigenten und Organisatoren, die "
-"hier nicht ausgewählt sind, werden wie Mitglieder gefragt."
+"das Projekt zur Anmeldung offen ist, und bekommt einen Sitzplatz und "
+"Stimmen; wer nicht mitspielt, wird nicht gefragt. Dirigenten und "
+"Organisatoren, die hier nicht ausgewählt sind, werden wie Mitglieder gefragt."
 
 #: src/Ui/ProjectListView.php:44 src/Ui/ProjectsShortcode.php:91
 msgid "Project fields"
@@ -2260,7 +2272,7 @@ msgstr ""
 "Es gibt keine aktuellen Projekte. Neue Projekte erscheinen hier, sobald die "
 "Organisatoren sie öffnen."
 
-#: src/Ui/ProjectListView.php:88
+#: src/Ui/ProjectListView.php:90
 msgid "Ended, please complete"
 msgstr "Vorbei, bitte abschließen"
 

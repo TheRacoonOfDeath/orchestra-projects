@@ -394,15 +394,6 @@ final class AssignmentsView
         return \in_array(HistoryMark::Never, $history, true) ? null : 'earlier';
     }
 
-    private static function rank(?string $played): int
-    {
-        return match ($played) {
-            'last' => 0,
-            'earlier' => 1,
-            default => 2,
-        };
-    }
-
     /**
      * @param list<Assignment> $assigned
      * @param array<int, true> $new IDs of the assignments to a part the member plays for the first time
@@ -468,21 +459,15 @@ final class AssignmentsView
             Assets::enqueue();
         }
 
-        // Green first, then yellow, then the others; by name within each group.
-        $played = [];
-        foreach (\array_keys($candidates) as $userId) {
-            $played[$userId] = $marks === [] ? null : self::played($marks[$userId] ?? []);
-        }
-        \uksort($candidates, static fn (int $a, int $b): int => self::rank($played[$a]) <=> self::rank($played[$b])
-            ?: \strnatcasecmp($candidates[$a], $candidates[$b]));
-
-        $boxes = '';
+        // With the history, grouped into green, yellow and the others; by name within each group.
+        \asort($candidates, \SORT_NATURAL | \SORT_FLAG_CASE);
+        $groups = ['last' => '', 'earlier' => '', 'never' => ''];
         foreach ($candidates as $userId => $name) {
             $history = $marks[$userId] ?? [];
-            // The color says it; the marks remain for screen readers.
-            $notes = \array_map(static fn (HistoryMark $mark): string => $mark->label(), $history);
-            $state = $played[$userId];
-            $boxes .= '<label class="orchestra-checkbox'
+            $state = $marks === [] ? null : self::played($history);
+            // The group heading says whether it was last time, before or never; "completed" is only read out.
+            $notes = \in_array(HistoryMark::Completed, $history, true) ? HistoryMark::Completed->label() : '';
+            $groups[$state ?? 'never'] .= '<label class="orchestra-checkbox'
                 . ($state === null ? '' : ' orchestra-projects-played orchestra-projects-played--' . $state) . '">'
                 . '<input type="checkbox" name="users[]" value="' . $userId . '"'
                 . ($history === [] ? '' : ' data-history="' . \esc_attr(\implode(' ', \array_map(
@@ -490,11 +475,30 @@ final class AssignmentsView
                     $history
                 ))) . '"')
                 . '> <span>' . \esc_html($name)
-                . ($notes === []
-                    ? ''
-                    : '<span class="screen-reader-text"> — ' . \esc_html(\implode(', ', $notes)) . '</span>')
+                . ($notes === '' ? '' : '<span class="screen-reader-text"> — ' . \esc_html($notes) . '</span>')
                 . (isset($newMembers[$userId]) ? ' ' . Badges::newMember() : '')
                 . '</span></label>';
+        }
+
+        $boxes = '';
+        if ($marks === []) {
+            $boxes = $groups['never'];
+        } else {
+            // Empty groups are left out; a single one keeps its heading as a reminder of the history.
+            $labels = [
+                'last' => \__('Played last time', 'orchestra-projects'),
+                'earlier' => \__('Played before', 'orchestra-projects'),
+                'never' => \__('Never played', 'orchestra-projects'),
+            ];
+            foreach ($groups as $state => $group) {
+                if ($group !== '') {
+                    $headingId = 'orchestra-projects-history-' . $part->id . '-' . $state;
+                    $boxes .= '<div class="orchestra-checklist orchestra-projects-history-group" role="group"'
+                        . ' aria-labelledby="' . $headingId . '"><span id="' . $headingId
+                        . '" class="orchestra-projects-history-heading">' . \esc_html($labels[$state]) . '</span>'
+                        . $group . '</div>';
+                }
+            }
         }
 
         return '<details class="orchestra-disclosure"><summary>' . \esc_html__('Assign members', 'orchestra-projects')

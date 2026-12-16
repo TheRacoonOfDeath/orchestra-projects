@@ -407,8 +407,13 @@ The marks are shown to users with `orchestra_projects_assignment_history_read` (
 Since 0.30, the members in the form of a part are also colored: green for the part they played
 last time, yellow for a part they played before that in any other project (also a running one),
 no color if they never played it (`assets/orchestra-projects.css`, `orchestra-projects-played--last`
-and `--earlier`). The members are listed green first, then yellow, then the others, each group by
-name (since 0.31); the marks in words ("played last time", …) are only read out by screen readers. orchestra-seating colors the parts in its voice dropdowns the same way
+and `--earlier`). Since 0.58, they are grouped under the visible headings "Played last time" (green), "Played
+before" (yellow) and "Never played" (each a `role="group"` labelled by its heading), each group by
+name (before, since 0.31, only sorted that way), so the colors no longer need explaining and
+themes or browsers that drop them lose nothing. Empty groups are left out, but a single group keeps
+its heading as a reminder. Only "played in a completed project" is still read out to screen readers
+alone. Without the history capability there are no groups, just the members by name.
+orchestra-seating groups and colors the parts in its voice dropdowns the same way
 (`ProjectsService::playedParts()`).
 
 **New parts:** an assignment to a part the member was never assigned to in another project
