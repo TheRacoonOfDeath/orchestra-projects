@@ -13,7 +13,7 @@ active status, only through their public services.
 | Registration deadline (since 0.41) | post meta `orchestra_projects_registration_deadline` (Y-m-d), `_deadline_set_on` (the day it was set), `_opened_on` (the day the project was last opened), `_reminder_sent` (the deadline the reminder was sent for), `_last_chance_sent` (since 0.45, the deadline the last chance was sent for) |
 | Project fields (since 0.41) | option `orchestra_projects_fields` (the fields, in display order); post meta `orchestra_projects_fields` (the IDs of the fields a project shows) |
 | Answers to the project fields (since 0.41) | table `orchestra_projects_answers` (project, user, field ID, answer; schema version 7); empty answers are not stored |
-| Conductors and organizers of a project | table `orchestra_projects_staff` |
+| Conductors and organizers of a project | table `orchestra_projects_staff` (project, user, role; since 0.57 `plays`, schema version 9) |
 | Program | table `orchestra_projects_program` (project, piece, position) |
 | Participation | table `orchestra_projects_participation` (project, user, status, responded at, changed by and at, member's comment, organizers' note; schema version 4; since 0.46 the payment of the fee: `fee_variant`, `paid_at`, `payment_verified_at`, schema version 8) |
 | Project fee (since 0.46) | post meta `orchestra_projects_fee_amount` and `_fee_discounted` (cents), `_fee_discount_field` (profile field ID), `_fee_recipient`, `_fee_iban`, `_fee_purpose`, since 0.51 `_fee_deadline` (Y-m-d, the payment deadline) and `_fee_deadline_set_on` (the day it was set); none without a fee |
@@ -45,7 +45,7 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
 - **Tools → Export Personal Data**: every participation (project, decision, responded, last
   changed, comment, organizers' note, and since 0.46 the fee paid, when it was marked as paid and
   verified), the answers to the project fields per project, every
-  assigned part and the projects the person runs as conductor or organizer. The note is exported because it is data about the member, although the
+  assigned part and the projects the person runs as conductor or organizer (since 0.57 with whether they play). The note is exported because it is data about the member, although the
   site shows it to organizers only.
 - **Tools → Erase Personal Data** (since 0.38): deletes comments and notes, the answers to the
   project fields (since 0.41), the staff entries and the changed parts not yet reported, and removes the person as the one who changed decisions or
@@ -62,12 +62,12 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
 - The Participation tab and the participation counts list inactive members only if they accepted
   (`ParticipationView`): who took part is history, a pending or declined response of someone who
   left is not. The records are kept, so a reactivated member shows up again.
-- **Settings → Privacy** suggests a text for the privacy policy: who sees decisions, comments, payments of fees,
+- **Settings → Privacy** suggests a text for the privacy policy: who sees decisions, who runs a project and whether they play (since 0.57), comments, payments of fees,
   answers to project fields, assignments, the participants export, and why the history is kept.
 - The payments of project fees are shown only to the member and the organizers
-  (`orchestra_projects_participation_manage`); conductors do not see them.
+  (`orchestra_projects_participation_manage`); conductors see only their own, when they play.
 - The answers to the project fields are not history: only the member and the organizers
-  (`orchestra_projects_participation_manage`) see them, like the comments; conductors do not.
+  (`orchestra_projects_participation_manage`) see them, like the comments; conductors only their own.
 - Deleting a project deletes its rows in all tables (`ProjectCleanup`, on `before_delete_post`).
 
 ## Rules
@@ -103,9 +103,30 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
   (`orchestra_projects_assignment_manage`) always see them, also organizers who play.
   orchestra-seating hides the seating from members in the same phases.
 - Opening a project creates Open participation records for all active users with the role
-  member, organizer or librarian (since 0.36; a member who also maintains the library) who have
-  none yet. New accounts, reactivated members and users who get one of these roles while a project
-  is open receive one as well. Librarians have the project capabilities of members.
+  member, conductor (since 0.57), organizer or librarian (since 0.36; a member who also maintains
+  the library) who have none yet (`ParticipationService::PLAYER_ROLES`), except the staff of the
+  project (see below). New accounts, reactivated members and users who get one of these roles while
+  a project is open receive one as well. Librarians and conductors have the project capabilities of
+  members for their own participation.
+- **Staff who play** (since 0.57, `Participation\StaffParticipation`): the project form lists
+  the conductors and organizers of the project (the staff), each with a checkbox "Plays". Until
+  0.56 the staff was only shown on the project page, conductors never played, and orchestra-seating
+  had a switch "Seat organizers" per project; whether someone plays now belongs to the
+  participation. The choice is applied once the project is open and until it is completed
+  (drafts only store it; opening applies it), on every save of the form:
+  - staff who play get an Accepted record without being asked (`changed_by` is the one who saved
+    the form; a pending or declined record is accepted), so they can be seated and given parts;
+  - staff who don't play are not asked; an unanswered (Open) record is removed, an answer given
+    before they were put on the staff stays;
+  - taking "Plays" away removes the record (and its answers to the project fields), as if they had
+    never been asked. While they have parts in the project or a recorded payment, this is refused
+    with a message and they keep playing; their participation is then changed on the Participation
+    tab, like a member's.
+  - Taking someone off the staff does not change their participation. Organizers can still change
+    every decision on the Participation tab.
+  - Updating to schema version 9 marks the staff who had accepted as playing and asks the active
+    conductors in the projects that are open (except the staff). Staff of drafts start as not
+    playing.
 - Members respond once; the decision is final. Organizers change any decision at any time, also
   for several people at once (checkboxes per group, `op=participation_bulk`; each change follows the
   same rules). Leaving Accepted removes the member's assignments in the project, after a
@@ -420,7 +441,8 @@ part in a project for over a year. Its text says when they last took part and in
 if they never did, when the account was created, and recommends setting them inactive.
 
 - Only accepted participations in projects that still exist count (trashed projects do not), like
-  for "new member". A project counts with its last day (`Project::lastDay()`: start, end or last
+  for "new member". Since 0.57, running a project as staff (conductor or organizer) also counts as
+  taking part, also without playing (`StaffRepository::projectIdsForUsers()`). A project counts with its last day (`Project::lastDay()`: start, end or last
   concert). Accepting an upcoming project therefore counts as taking part. A project without dates
   counts as today while it is running (`ProjectStatus::current()`) and is left out otherwise.
 - "Over a year": the last day is before the same day one year ago (site time zone). Players who
@@ -428,8 +450,10 @@ if they never did, when the account was created, and recommends setting them ina
   get a year.
 - orchestra-members asks only for users with `orchestra_members_status_edit` and only for the active
   members whose status they may change; orchestra-projects also requires
-  `orchestra_projects_participation_read_others`. Conductors are not players and get no hint.
-- One query for the participations of the whole list (`ParticipationRepository::acceptedForUsers()`).
+  `orchestra_projects_participation_read_others`. Since 0.57 conductors are players and get the
+  hint too (until 0.56 they got none).
+- One query each for the participations and the staff entries of the whole list
+  (`ParticipationRepository::acceptedForUsers()`).
 
 ## Archive hints
 
@@ -461,12 +485,12 @@ views in **Projects** in wp-admin (views in `src/Ui`, shared by both).
 |------|-----|---------|
 | Project list | everyone | a card per project: the status above the title, the dates (the concerts only on the project page) and, while open for participation, the registration deadline (in red while the user has not responded yet); members who take part: response, "Questions" (members who accepted, see [Project fields](#project-fields)), "Fee" (see [Project fees](#project-fees)) and "Your parts", closed until opened (since 0.40, `<details class="orchestra-projects-parts">`): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; staff: all projects; organizers: "New project". The whole card opens the project (`orchestra-card--linked` of orchestra-core 0.15; its buttons and downloads stay clickable); the cards fill the width, up to three per row, and are as high as their content |
 | Project → Overview | everyone who may see the project | details (with the registration deadline), staff, description, own response, questions and fee; email buttons and status changes for staff |
-| Project → Your parts | members who take part (accepted) or have parts, if the program is not empty (`MemberProjectView::hasParts()`); right after the overview | since 0.56 (on the overview before): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; "Download all as a zip file". Conductors and administrators who do not play have no such tab |
+| Project → Your parts | members who take part (accepted) or have parts, if the program is not empty (`MemberProjectView::hasParts()`); right after the overview | since 0.56 (on the overview before): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; "Download all as a zip file". Conductors (since 0.57 players) and administrators who do not play have no such tab |
 | Project → Who accepted | members | the names of everyone who accepted (conductors and organizers see them on the Participation tab) |
 | Project → Program | everyone who may see the project | members: the ordered list of pieces; conductors and organizers: add, order and remove pieces. Since 0.54, users with `orchestra_library_piece_edit` (conductors, organizers, librarians) see the titles as links to the piece editor of the library (`LibraryService::pieceEditUrl()` of orchestra-library 0.16), whose back link and "Cancel" lead to the Program tab and show the project title |
 | Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
 | Project → Assignments | everyone who may see the project | "By piece": parts with assigned members; conductors and organizers assign there, members only see it (no forms, history marks, warnings or PDF); "By member" (`&orchestra_assignments_view=members`): a read-only table with a row per member and a column per piece (`AssignmentMatrix`); in Parts assigned, the changed parts to inform the members about (see above) |
-| Project form | organizers | name, description, dates and registration deadline, staff, questions, fee, payment deadline and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
+| Project form | organizers | name, description, dates and registration deadline, staff with "Plays" (since 0.57, see [Rules](#rules)), questions, fee, payment deadline and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form; the server checks the dates too) |
 
 URLs on the projects page: `?orchestra_project=ID&orchestra_tab=program`, `&orchestra_edit=1`,
 `?orchestra_project=new`. All forms post to `admin-post.php` with a nonce per project (or per

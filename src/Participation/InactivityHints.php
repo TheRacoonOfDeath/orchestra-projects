@@ -9,13 +9,15 @@ use Orchestra\Members\MembersService;
 use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectRepository;
+use Orchestra\Projects\Project\StaffRepository;
 use Orchestra\Projects\Ui\Dates;
 use WP_User;
 
 /**
  * Tells organizers in the member list (orchestra-members 0.25) which players have not taken part in
  * a project for over a year, so they can set them inactive. Nothing is stored; it is derived from
- * the accepted participations.
+ * the accepted participations and the staff of the projects (conductors and organizers who run a
+ * project take part in it, also when they don't play).
  */
 final class InactivityHints
 {
@@ -26,6 +28,7 @@ final class InactivityHints
         private readonly ParticipationRepository $participations,
         private readonly ProjectRepository $projects,
         private readonly MembersService $members,
+        private readonly StaffRepository $staff,
     ) {
     }
 
@@ -59,15 +62,18 @@ final class InactivityHints
         }
 
         $accepted = $this->participations->acceptedForUsers(\array_keys($players));
+        $staff = $this->staff->projectIdsForUsers(\array_keys($players));
+        $projectIds = \array_map(static fn (Participation $participation): int => $participation->projectId, $accepted);
+        foreach ($staff as $ids) {
+            $projectIds = [...$projectIds, ...$ids];
+        }
         $projects = [];
-        foreach ($accepted as $participation) {
-            $id = $participation->projectId;
-            if (!\array_key_exists($id, $projects)) {
-                $projects[$id] = $this->projects->find($id);
-            }
+        foreach (\array_unique($projectIds) as $id) {
+            $projects[$id] = $this->projects->find($id);
         }
 
-        foreach (self::among($players, $accepted, \array_filter($projects), Dates::today()) as $userId => $last) {
+        $today = Dates::today();
+        foreach (self::among($players, $accepted, \array_filter($projects), $today, $staff) as $userId => $last) {
             $hints[$userId] = $last['project'] === null
                 ? \sprintf(
                     /* translators: %s: date */
@@ -93,29 +99,42 @@ final class InactivityHints
     }
 
     /**
-     * The players whose last project ended more than a year before today. A project counts with its
-     * last day; one without dates counts as today while it is running and is left out otherwise.
-     * Players who never took part count from the day their account was created.
+     * The players whose last project ended more than a year before today. Players take part in the
+     * projects they accepted and in those they run as staff. A project counts with its last day; one
+     * without dates counts as today while it is running and is left out otherwise. Players who never
+     * took part count from the day their account was created.
      *
      * @param array<int, string|null> $players user ID => the day the account was created (Y-m-d), null if unknown
      * @param list<Participation> $accepted Accepted participations of the players, in any project
      * @param array<int, Project> $projects project ID => project, for the projects that still exist
      * @param string $today Y-m-d
+     * @param array<int, list<int>> $staff user ID => the projects they run as conductor or organizer
      * @return array<int, array{date: string, project: ?Project}> user ID => the last day they took part
      *     and the project, or the day the account was created and null
      */
-    public static function among(array $players, array $accepted, array $projects, string $today): array
-    {
-        $last = [];
+    public static function among(
+        array $players,
+        array $accepted,
+        array $projects,
+        string $today,
+        array $staff = [],
+    ): array {
+        $takenPart = [];
         foreach ($accepted as $participation) {
-            $project = $projects[$participation->projectId] ?? null;
-            $userId = $participation->userId;
-            if (
-                $userId === null
-                || !\array_key_exists($userId, $players)
-                || $participation->status !== ParticipationStatus::Accepted
-                || $project === null
-            ) {
+            if ($participation->userId !== null && $participation->status === ParticipationStatus::Accepted) {
+                $takenPart[] = [$participation->userId, $participation->projectId];
+            }
+        }
+        foreach ($staff as $userId => $projectIds) {
+            foreach ($projectIds as $projectId) {
+                $takenPart[] = [$userId, $projectId];
+            }
+        }
+
+        $last = [];
+        foreach ($takenPart as [$userId, $projectId]) {
+            $project = $projects[$projectId] ?? null;
+            if (!\array_key_exists($userId, $players) || $project === null) {
                 continue;
             }
             $day = $project->lastDay() ?? ($project->status->current() ? $today : null);

@@ -111,6 +111,23 @@ final class InactivityHintsTest extends TestCase
         $this->assertSame([10 => ['date' => '2025-06-01', 'project' => null]], $inactive);
     }
 
+    public function testRunningAProjectCountsAsTakingPartAlsoWithoutPlaying(): void
+    {
+        $old = self::project(1, '2024-05-01', '2024-05-10', ProjectStatus::Completed);
+        $recent = self::project(2, '2026-03-01', '2026-03-10', ProjectStatus::Completed);
+
+        $inactive = InactivityHints::among(
+            [10 => self::OLD_ACCOUNT, 11 => self::OLD_ACCOUNT, 12 => self::OLD_ACCOUNT],
+            [self::accepted(1, 1, 11)],
+            [1 => $old, 2 => $recent],
+            self::TODAY,
+            [10 => [2], 11 => [1, 2], 12 => [3]]
+        );
+
+        // 12 runs only a project that no longer exists, so it does not count.
+        $this->assertSame([12 => ['date' => self::OLD_ACCOUNT, 'project' => null]], $inactive);
+    }
+
     private static function project(int $id, ?string $start, ?string $end, ProjectStatus $status): Project
     {
         return new Project($id, 'Project ' . $id, '', $status, $start, $end);

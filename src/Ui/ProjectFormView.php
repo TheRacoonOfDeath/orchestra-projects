@@ -349,7 +349,9 @@ final class ProjectFormView
             StaffRepository::ORGANIZER => \__('Organizers', 'orchestra-projects'),
         ];
 
+        Assets::enqueue();
         $html = '';
+        $playing = $projectId > 0 ? $this->staff->playingIds($projectId) : [];
         foreach (ProjectFormHandler::staffRoles() as $staffRole => $role) {
             $selected = $projectId > 0 ? $this->staff->userIds($projectId, $staffRole) : [];
             $html .= '<fieldset class="orchestra-fieldset"><legend>' . \esc_html($labels[$staffRole]) . '</legend>';
@@ -360,16 +362,24 @@ final class ProjectFormView
             }
             $html .= '<div class="orchestra-checklist">';
             foreach ($candidates as $member) {
-                $html .= '<label class="orchestra-checkbox"><input type="checkbox" name="'
+                $html .= '<div class="orchestra-projects-staff-member">'
+                    . '<label class="orchestra-checkbox"><input type="checkbox" name="'
                     . ProjectFormHandler::FIELD_STAFF . '[' . $staffRole . '][]" value="' . $member->id . '"'
-                    . \checked(\in_array($member->id, $selected, true), true, false) . '> <span>'
-                    . \esc_html($member->displayName) . '</span></label>';
+                    . \checked(\in_array($member->id, $selected, true), true, false) . ' data-orchestra-staff> <span>'
+                    . \esc_html($member->displayName) . '</span></label>'
+                    . '<label class="orchestra-checkbox orchestra-projects-staff-plays"><input type="checkbox" name="'
+                    . ProjectFormHandler::FIELD_STAFF_PLAYS . '[]" value="' . $member->id . '"'
+                    . \checked(\in_array($member->id, $playing, true), true, false) . '> <span>'
+                    . \esc_html__('Plays', 'orchestra-projects') . '</span></label></div>';
             }
             $html .= '</div></fieldset>';
         }
 
         return $html . '<p class="orchestra-muted">' . \esc_html__(
-            'Shown on the project page. Every conductor and organizer has their rights in all projects.',
+            'Shown on the project page. Every conductor and organizer has their rights in all projects.'
+                . ' Staff who play are accepted right away once the project is open, and can be seated and'
+                . ' given parts; staff who don\'t play are not asked. Conductors and organizers who are not'
+                . ' on the staff are asked like members.',
             'orchestra-projects'
         ) . '</p>';
     }

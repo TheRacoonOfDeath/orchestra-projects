@@ -8,7 +8,8 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 
 ## Features
 
-- Projects with dates, conductors and organizers, moving through Draft → Open for Participation →
+- Projects with dates, conductors and organizers (the staff, each with "Plays": staff who play are
+  accepted right away, staff who don't are not asked), moving through Draft → Open for Participation →
   Preparation → Parts assigned → Completed; the project list has tabs for the active and the
   completed projects
 - A registration deadline per project, shown on the card and the project page while the project is
@@ -34,7 +35,8 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - An ordered program of pieces from the library, with the duration of each piece and the total;
   conductors, organizers and librarians click a piece's title to edit it in the library and come back
   to the program (orchestra-library 0.16)
-- Participation: opening a project asks every active member and organizer to accept or decline;
+- Participation: opening a project asks every active member, librarian, conductor and organizer who
+  is not on the project's staff to accept or decline;
   the decision is final, organizers can change it. On the Participation tab, the accepted, pending
   and declined members are groups that open with a click
 - Organizers export the accepted participants with their birth date, their age at the start of the
@@ -51,7 +53,8 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - Members who play their first project (no earlier project accepted) are labelled "new member" for
   conductors and organizers, on the Participation tab and on the assignments
 - In the member list of orchestra-members (0.25 or later), organizers see a "?" next to the status
-  of players who have not taken part in a project for over a year, with the date of their last
+  of players who have not taken part in a project for over a year (running a project as staff counts),
+  with the date of their last
   project and the recommendation to set them inactive
 - In the library of orchestra-library (0.15 or later), conductors, organizers and librarians see a
   "?" next to pieces that have not been in a project's program for over a year, with the date of the

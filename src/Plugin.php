@@ -6,6 +6,7 @@ namespace Orchestra\Projects;
 
 use LogicException;
 use Orchestra\Core\Authorization\CapabilityRegistry;
+use Orchestra\Core\Authorization\Roles;
 use Orchestra\Core\Dependencies;
 use Orchestra\Core\Plugin as CorePlugin;
 use Orchestra\Core\Ui\Menu;
@@ -216,14 +217,21 @@ final class Plugin
         $library = LibraryPlugin::instance()->library();
         $members = MembersPlugin::instance()->members();
         Ui\Assets::register($this->pluginFile);
-        $this->schema->migrateIfOutdated();
+        $previousSchema = $this->schema->migrateIfOutdated();
 
         $participation = new ParticipationService(
             $this->participations,
             $this->assignments,
             $this->projectRepository,
-            $members
+            $members,
+            $this->staff
         );
+        if ($previousSchema !== null && $previousSchema > 0 && $previousSchema < 9) {
+            // Conductors play since schema version 9: they are asked in the projects open right now.
+            foreach ($members->activeMemberIds([Roles::CONDUCTOR]) as $conductorId) {
+                $participation->createForUser($conductorId);
+            }
+        }
         $programService = new ProgramService($this->program, $this->assignments, $library);
         $assignmentService = new AssignmentService(
             $this->assignments,
@@ -235,7 +243,14 @@ final class Plugin
         $statusService = new ProjectStatusService($this->projectRepository, $participation);
         $feeRepository = new FeeRepository();
         $fees = new FeeService($feeRepository, $this->participations, $members);
-        $formHandler = new ProjectFormHandler($this->projectRepository, $this->staff, $members, $this->fields, $fees);
+        $formHandler = new ProjectFormHandler(
+            $this->projectRepository,
+            $this->staff,
+            $members,
+            $this->fields,
+            $fees,
+            $participation
+        );
         $projectAnswers = new ProjectAnswers($this->fields, $this->answers);
         $names = new Names($members);
         // The export needs the names and profile fields of orchestra-members 0.9. Plugins are
@@ -302,7 +317,7 @@ final class Plugin
             $this->answers
         ))->register();
         $this->registerParticipationTriggers($participation);
-        (new InactivityHints($this->participations, $this->projectRepository, $members))->register();
+        (new InactivityHints($this->participations, $this->projectRepository, $members, $this->staff))->register();
         (new ArchiveHints($this->program, $this->projectRepository, $library))->register();
         (new PersonalData(
             $this->projectRepository,

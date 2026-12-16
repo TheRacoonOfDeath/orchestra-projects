@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:01+0100\n"
+"POT-Creation-Date: 2026-12-16 19:31+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -160,7 +160,7 @@ msgid "Questions"
 msgstr "Fragen"
 
 #: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
-#: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:292
+#: src/Privacy/PersonalData.php:317 src/Ui/MemberProjectView.php:292
 #: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:265
 #: src/Ui/ProjectView.php:239
 msgid "Fee"
@@ -172,7 +172,7 @@ msgstr "Projekt verwalten"
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:450 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:465 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr "Projekte"
 
@@ -666,11 +666,11 @@ msgstr "Alter bei Projektbeginn"
 msgid "Birth date"
 msgstr "Geburtsdatum"
 
-#: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:313
+#: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:322
 msgid "Marked as paid"
 msgstr "Als bezahlt markiert"
 
-#: src/Export/ParticipantsExport.php:183 src/Privacy/PersonalData.php:315
+#: src/Export/ParticipantsExport.php:183 src/Privacy/PersonalData.php:324
 #: src/Ui/MemberProjectView.php:277
 msgid "Payment verified"
 msgstr "Zahlung bestätigt"
@@ -812,11 +812,11 @@ msgstr "Bitte beantworte „%s“."
 msgid "%1$s must not be longer than %2$d characters."
 msgstr "„%1$s“ darf höchstens %2$d Zeichen lang sein."
 
-#: src/Field/ProjectField.php:134
+#: src/Field/ProjectField.php:134 src/Privacy/PersonalData.php:185
 msgid "No"
 msgstr "Nein"
 
-#: src/Field/ProjectField.php:134
+#: src/Field/ProjectField.php:134 src/Privacy/PersonalData.php:185
 msgid "Yes"
 msgstr "Ja"
 
@@ -900,7 +900,7 @@ msgstr "Danke! Du hast dich angemeldet."
 msgid "Thank you! You have declined to participate."
 msgstr "Danke! Du hast deine Teilnahme abgesagt."
 
-#: src/Participation/InactivityHints.php:75
+#: src/Participation/InactivityHints.php:81
 #, php-format
 msgid ""
 "Has not taken part in any project since the account was created on %s. "
@@ -909,7 +909,7 @@ msgstr ""
 "Hat seit der Erstellung des Kontos am %s an keinem Projekt teilgenommen. "
 "Erwäge, dieses Mitglied auf inaktiv zu setzen."
 
-#: src/Participation/InactivityHints.php:84
+#: src/Participation/InactivityHints.php:90
 #, php-format
 msgid ""
 "Last took part in a project on %1$s (%2$s). Consider setting this member "
@@ -934,21 +934,30 @@ msgstr ""
 "Du hast bereits geantwortet. Bitte wende dich an einen Organisator, um deine "
 "Entscheidung zu ändern."
 
-#: src/Participation/ParticipationService.php:70
+#: src/Participation/ParticipationService.php:127
+#, php-format
+msgid ""
+"%s has parts or a payment in this project and keeps playing. Change their "
+"participation on the Participation tab."
+msgstr ""
+"%s hat Stimmen oder eine Zahlung in diesem Projekt und spielt weiter mit. "
+"Ändere die Teilnahme im Reiter Teilnahme."
+
+#: src/Participation/ParticipationService.php:148
 msgid "This response is not possible."
 msgstr "Diese Antwort ist nicht möglich."
 
-#: src/Participation/ParticipationService.php:92
+#: src/Participation/ParticipationService.php:170
 msgid "This comment is not possible."
 msgstr "Dieser Kommentar ist nicht möglich."
 
-#: src/Participation/ParticipationService.php:96
+#: src/Participation/ParticipationService.php:174
 msgid ""
 "Comments can only be changed while the project is open for participation."
 msgstr ""
 "Kommentare können nur geändert werden, solange die Anmeldung offen ist."
 
-#: src/Participation/ParticipationService.php:141
+#: src/Participation/ParticipationService.php:219
 msgid ""
 "The member has assignments in this project. Confirm that they are removed."
 msgstr ""
@@ -967,20 +976,20 @@ msgstr "Angemeldet"
 msgid "Declined"
 msgstr "Abgesagt"
 
-#: src/Plugin.php:442
+#: src/Plugin.php:457
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr "Projekte planen, dich anmelden und deine Noten herunterladen."
 
-#: src/Plugin.php:445
+#: src/Plugin.php:460
 msgid "Plan projects: program, participation, parts and seating."
 msgstr "Projekte planen: Programm, Teilnahme, Stimmverteilung und Sitzplan."
 
-#: src/Plugin.php:446
+#: src/Plugin.php:461
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 "Auf Projekte antworten, deine Stimmen sehen und deine Noten herunterladen."
 
-#: src/Plugin.php:475
+#: src/Plugin.php:490
 msgid "Orchestra Projects requires Orchestra Core 0.24 or later to be active."
 msgstr ""
 "Orchestra Projects braucht Orchestra Core 0.24 oder neuer, und es muss "
@@ -1045,7 +1054,11 @@ msgstr "Dirigent"
 msgid "Organizer"
 msgstr "Organisator"
 
-#: src/Privacy/PersonalData.php:213
+#: src/Privacy/PersonalData.php:184 src/Ui/ProjectFormView.php:373
+msgid "Plays"
+msgstr "Spielt mit"
+
+#: src/Privacy/PersonalData.php:217
 msgid ""
 "Participation, payments of project fees and assigned parts are kept as "
 "history and proof of payment, and anonymized when the account is deleted."
@@ -1054,13 +1067,13 @@ msgstr ""
 "als Historie und Zahlungsnachweis erhalten und werden anonymisiert, wenn das "
 "Konto gelöscht wird."
 
-#: src/Privacy/PersonalData.php:233
+#: src/Privacy/PersonalData.php:237
 msgid "For each project, we store whether members accepted or declined."
 msgstr ""
 "Für jedes Projekt speichern wir, ob Mitglieder sich angemeldet oder abgesagt "
 "haben."
 
-#: src/Privacy/PersonalData.php:235
+#: src/Privacy/PersonalData.php:239
 msgid ""
 "Everyone who can see a project sees the names of those who accepted; who "
 "declined or has not responded yet is only visible to conductors and "
@@ -1070,7 +1083,16 @@ msgstr ""
 "angemeldet haben; wer abgesagt oder noch nicht geantwortet hat, sehen nur "
 "Dirigenten und Organisatoren."
 
-#: src/Privacy/PersonalData.php:240
+#: src/Privacy/PersonalData.php:244
+msgid ""
+"For each project, we store which conductors and organizers run it and "
+"whether they play in it; their names are shown on the project page."
+msgstr ""
+"Für jedes Projekt speichern wir, welche Dirigenten und Organisatoren es "
+"leiten und ob sie mitspielen; ihre Namen werden auf der Projektseite "
+"angezeigt."
+
+#: src/Privacy/PersonalData.php:249
 msgid ""
 "Members can add a comment for the organizers, and organizers can add a note; "
 "only organizers see them on the website."
@@ -1078,7 +1100,7 @@ msgstr ""
 "Mitglieder können einen Kommentar für die Organisatoren hinzufügen und "
 "Organisatoren eine Notiz; auf der Website sehen nur Organisatoren sie."
 
-#: src/Privacy/PersonalData.php:245
+#: src/Privacy/PersonalData.php:254
 msgid ""
 "Projects can ask the members who accepted a few questions, e.g. how they "
 "arrive. Only the member and the organizers see the answers; they are deleted "
@@ -1088,7 +1110,7 @@ msgstr ""
 "wie sie anreisen. Die Antworten sehen nur das Mitglied und die "
 "Organisatoren; sie werden auf Anfrage und mit dem Konto gelöscht."
 
-#: src/Privacy/PersonalData.php:253
+#: src/Privacy/PersonalData.php:262
 msgid ""
 "Projects can have a fee. We store whether members who accepted marked it as "
 "paid, which of the amounts they paid and whether the organizers verified the "
@@ -1106,7 +1128,7 @@ msgstr ""
 "Zahlungsnachweis erhalten und zeigen keinen Namen mehr, sobald das Konto "
 "gelöscht ist."
 
-#: src/Privacy/PersonalData.php:263
+#: src/Privacy/PersonalData.php:272
 msgid ""
 "We store which parts members play in each project, to plan future projects. "
 "Once the parts are assigned, all members can see who plays which part; "
@@ -1117,7 +1139,7 @@ msgstr ""
 "Mitglieder sehen, wer welche Stimme spielt; Dirigenten und Organisatoren "
 "können dies als PDF herunterladen."
 
-#: src/Privacy/PersonalData.php:271
+#: src/Privacy/PersonalData.php:280
 msgid ""
 "Organizers can download the profiles of the members who accepted a project, "
 "including the information they entered in their profile and their answers to "
@@ -1128,7 +1150,7 @@ msgstr ""
 "Antworten auf die Fragen des Projekts als Datei herunterladen, um das "
 "Projekt zu planen."
 
-#: src/Privacy/PersonalData.php:279
+#: src/Privacy/PersonalData.php:288
 msgid ""
 "This history is kept after members leave, based on the legitimate interest "
 "of the orchestra in its history, and no longer shows their name once their "
@@ -1140,7 +1162,7 @@ msgstr ""
 "zeigt ihren Namen nicht mehr, sobald ihr Konto gelöscht ist. Auf Anfrage "
 "werden Kommentare, Notizen und Antworten sofort gelöscht."
 
-#: src/Privacy/PersonalData.php:290
+#: src/Privacy/PersonalData.php:299
 msgid "Orchestra Projects"
 msgstr "Orchesterprojekte"
 
@@ -2193,17 +2215,22 @@ msgstr "Dirigenten"
 msgid "Organizers"
 msgstr "Organisatoren"
 
-#: src/Ui/ProjectFormView.php:359
+#: src/Ui/ProjectFormView.php:361
 msgid "Nobody has this role yet."
 msgstr "Noch niemand hat diese Rolle."
 
-#: src/Ui/ProjectFormView.php:372
+#: src/Ui/ProjectFormView.php:379
 msgid ""
 "Shown on the project page. Every conductor and organizer has their rights in "
-"all projects."
+"all projects. Staff who play are accepted right away once the project is "
+"open, and can be seated and given parts; staff who don't play are not asked. "
+"Conductors and organizers who are not on the staff are asked like members."
 msgstr ""
 "Wird auf der Projektseite angezeigt. Alle Dirigenten und Organisatoren haben "
-"ihre Rechte in allen Projekten."
+"ihre Rechte in allen Projekten. Wer hier mitspielt, ist angemeldet, sobald "
+"das Projekt zur Anmeldung offen ist, und bekommt einen Sitzplatz und Stimmen; "
+"wer nicht mitspielt, wird nicht gefragt. Dirigenten und Organisatoren, die "
+"hier nicht ausgewählt sind, werden wie Mitglieder gefragt."
 
 #: src/Ui/ProjectListView.php:44 src/Ui/ProjectsShortcode.php:91
 msgid "Project fields"
@@ -2481,6 +2508,13 @@ msgstr "Du darfst die Projekte nicht sehen."
 #~ "Wird verschickt, wenn Organisatoren ein Projekt auf „Stimmverteilung "
 #~ "abgeschlossen“ setzen und die Mitglieder informieren. Die E-Mail geht an "
 #~ "alle Mitglieder, die zugesagt haben."
+
+#~ msgid ""
+#~ "Shown on the project page. Every conductor and organizer has their rights "
+#~ "in all projects."
+#~ msgstr ""
+#~ "Wird auf der Projektseite angezeigt. Alle Dirigenten und Organisatoren "
+#~ "haben ihre Rechte in allen Projekten."
 
 #~ msgid ""
 #~ "Some selected members already play another part of this piece. Move them "

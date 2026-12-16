@@ -176,3 +176,19 @@
     font-weight: 600;
     padding: 0.05em 0.4em;
 }
+
+/* A conductor or organizer of the project form with "Plays" next to the name, only once ticked. */
+.orchestra .orchestra-projects-staff-member {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.orchestra .orchestra-projects-staff-plays {
+    font-size: 0.875em;
+}
+
+.orchestra .orchestra-projects-staff-member:has([data-orchestra-staff]:not(:checked)) .orchestra-projects-staff-plays {
+    display: none;
+}

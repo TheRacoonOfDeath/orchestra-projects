@@ -140,6 +140,41 @@ final class ParticipationRepository
         return $created;
     }
 
+    /**
+     * Creates an accepted record without a response, for staff who play (see
+     * {@see StaffParticipation}). The caller checks that the user has none yet.
+     */
+    public function createAccepted(int $projectId, int $userId, int $changedBy): void
+    {
+        $this->wpdb->insert(
+            $this->schema->participationTable(),
+            [
+                'project_id' => $projectId,
+                'user_id' => $userId,
+                'status' => ParticipationStatus::Accepted->value,
+                'changed_by' => $changedBy,
+                'changed_at' => \current_time('mysql', true),
+            ],
+            ['%d', '%d', '%s', '%d', '%s']
+        );
+    }
+
+    /**
+     * Deletes a record and the answers to the project questions that belong to it, as if the user
+     * had never been asked. Only for records that are no history (see {@see StaffParticipation}).
+     */
+    public function delete(Participation $participation): void
+    {
+        $this->wpdb->delete($this->schema->participationTable(), ['id' => $participation->id], ['%d']);
+        if ($participation->userId !== null) {
+            $this->wpdb->delete(
+                $this->schema->answersTable(),
+                ['project_id' => $participation->projectId, 'user_id' => $participation->userId],
+                ['%d', '%d']
+            );
+        }
+    }
+
     public function setStatus(int $participationId, ParticipationStatus $status, int $changedBy, bool $isResponse): void
     {
         $now = \current_time('mysql', true);

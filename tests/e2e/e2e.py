@@ -146,7 +146,7 @@ def act(session, project, op, **fields):
     return session.post("/wp-admin/admin-post.php", data)
 
 
-def create_project(session, title, start, end, concerts=(), conductors=(), organizers=()):
+def create_project(session, title, start, end, concerts=(), conductors=(), organizers=(), playing=()):
     """Creates a project with the form on the projects page."""
     _, page = session.get(f"{DASHBOARD}&orchestra_project=new")
     data = {
@@ -157,6 +157,7 @@ def create_project(session, title, start, end, concerts=(), conductors=(), organ
         "orchestra_projects_concert_date[]": list(concerts),
         "orchestra_projects_staff[conductor][]": [str(i) for i in conductors],
         "orchestra_projects_staff[organizer][]": [str(i) for i in organizers],
+        "orchestra_projects_staff_plays[]": [str(i) for i in playing],
     }
     _, page = session.post("/wp-admin/admin-post.php", data)
     project_id = wp_eval(f'echo (new WP_Query(["post_type" => "orchestra_project", "title" => "{title}",'
@@ -245,7 +246,7 @@ caps = wp_json(
 check("orchestra_projects_participation_respond_own" in caps[0]
       and "orchestra_projects_program_manage" not in caps[0], "members can respond but not plan")
 check("orchestra_projects_assignment_manage" in caps[1]
-      and "orchestra_projects_participation_respond_own" not in caps[1], "conductors assign but do not play")
+      and "orchestra_projects_participation_respond_own" in caps[1], "conductors assign and may play")
 check({"orchestra_projects_project_manage", "orchestra_projects_participation_manage",
        "orchestra_projects_participation_respond_own", "orchestra_projects_assignment_manage"} <= set(caps[2]),
       "organizers manage projects, assign and play")
@@ -268,16 +269,19 @@ _, page = organizer.get(f"{DASHBOARD}&orchestra_project=new")
 check("+ Add concert" in page and page.count('name="orchestra_projects_concert_date[]"') == 2,
       "new projects have no concert, only the template and the field without JavaScript")
 spring, page = create_project(organizer, "Spring Concert 2027", "2027-03-01", "2027-05-10", ["2027-05-09", "2027-05-08"],
-                              conductors=[ids["conductor"], ids["mia"]], organizers=[ids["organizer"]])
+                              conductors=[ids["conductor"], ids["mia"]], organizers=[ids["organizer"]],
+                              playing=[ids["organizer"], ids["mia"]])
 project = projects_api(f'$x = $p->project({spring}); echo json_encode($x ? [$x->title, $x->status->value,'
                        f' $x->startDate, $x->endDate, $x->concertDates] : null);')
 check(project == ["Spring Concert 2027", "draft", "2027-03-01", "2027-05-10", ["2027-05-08", "2027-05-09"]],
       "organizer creates a project as draft with its dates and several concerts")
-staff = wp_json(f'global $wpdb; echo json_encode($wpdb->get_results("SELECT user_id, role FROM'
+staff = wp_json(f'global $wpdb; echo json_encode($wpdb->get_results("SELECT user_id, role, plays FROM'
                 f' {{$wpdb->prefix}}orchestra_projects_staff WHERE project_id = {spring} ORDER BY role", ARRAY_A));')
-check(staff == [{"user_id": str(ids["conductor"]), "role": "conductor"},
-                {"user_id": str(ids["organizer"]), "role": "organizer"}],
-      "staff is stored, members cannot be selected as conductors")
+check(staff == [{"user_id": str(ids["conductor"]), "role": "conductor", "plays": "0"},
+                {"user_id": str(ids["organizer"]), "role": "organizer", "plays": "1"}],
+      "staff is stored with whether they play, members cannot be selected as conductors")
+check(projects_api(f"echo json_encode($p->participantIds({spring}));") == [],
+      "a draft only stores who plays, nobody is asked or accepted yet")
 
 bad, page = create_project(organizer, "Broken dates", "2027-05-10", "2027-03-01", ["2027-02-30"])
 check("The end date must not be before the start date." in text(page) and "Concert date is not a valid date." in text(page),
@@ -300,6 +304,7 @@ organizer.post("/wp-admin/admin-post.php", {
     "orchestra_projects_end_date": "2027-05-10", "orchestra_projects_concert_date[]": ["2027-05-09"],
     "orchestra_projects_staff[conductor][]": [str(ids["conductor"])],
     "orchestra_projects_staff[organizer][]": [str(ids["organizer"])],
+    "orchestra_projects_staff_plays[]": [str(ids["organizer"])],
 })
 check(projects_api(f'echo json_encode($p->project({spring})->description);') == "Description of Spring Concert 2027",
       "organizers edit projects on the projects page")
@@ -383,15 +388,17 @@ before = len(mails())
 _, page = act(organizer, spring, "status", target="open", inform="1")
 rows = projects_api(f"echo json_encode($p->participantIds({spring}));")
 check(sorted(rows) == sorted([ids["organizer"], ids["mia"], ids["max"], ids["mo"]]),
-      "opening asks all active members and organizers, not conductors, inactive members or others")
+      "opening asks all active players, not staff who don't play, inactive members or others")
+check(participation_of(spring, "organizer")["status"] == "accepted",
+      "staff who play are accepted when the project opens, without being asked")
 sent = mails()[before:]
-check(sorted(m["to"] for m in sent) == ["max@example.com", "mia@example.com", "mo@example.com", "organizer@example.com"],
+check(sorted(m["to"] for m in sent) == ["max@example.com", "mia@example.com", "mo@example.com"],
       f"opening emails all players who have not responded: {[m['to'] for m in sent]}")
 check(sent and sent[0]["subject"] == "Spring Concert 2027 is open for participation"
       and f"orchestra_project={spring}" in sent[0]["message"],
       "the email links to the project, where the members respond")
 check(sent and "Description of Spring Concert 2027" in sent[0]["message"], "the email contains the description")
-check('The status is now "Open for Participation". 4 of 4 members were informed by email.' in text(page),
+check('The status is now "Open for Participation". 3 of 3 members were informed by email.' in text(page),
       "the organizer is told how many members were informed")
 
 # --- Responses ------------------------------------------------------------------------------
@@ -413,9 +420,6 @@ check(status == 403 and participation_of(spring, "max")["status"] == "open", "me
 _, page = max_.get(DASHBOARD)
 respond(max_, max_participation, "declined", page)
 check(participation_of(spring, "max")["status"] == "declined", "member declines")
-_, page = organizer.get(DASHBOARD)
-respond(organizer, participation_of(spring, "organizer")["id"], "accepted", page)
-check(participation_of(spring, "organizer")["status"] == "accepted", "organizers respond for themselves")
 _, page = mia.get(DASHBOARD)
 check("Accepted" in page and response_nonce(page, mia_participation) is None, "no response buttons after responding")
 _, page = mo.get(f"{DASHBOARD}&orchestra_project={spring}")
@@ -689,7 +693,7 @@ check(participation_of(spring, "ina") is not None, "reactivated members are aske
 wp("user", "set-role", "sam", "orchestra_member")
 check(participation_of(spring, "sam") is not None, "users promoted to member are asked to respond")
 wp("user", "create", "cleo", "cleo@example.com", "--role=orchestra_conductor", "--user_pass=pass")
-check(participation_of(spring, "cleo") is None, "new conductors are not asked")
+check(participation_of(spring, "cleo") is not None, "new conductors are asked like members")
 wp("user", "create", "lea", "lea@example.com", "--role=orchestra_librarian", "--user_pass=pass", "--display_name=Lea")
 check(participation_of(spring, "lea") is not None, "new librarians are asked to respond like members")
 _, page = Session("lea").get(manage_url(spring, "program"))
@@ -1544,15 +1548,21 @@ check(len(mails()) == before + len(sent), "the overdue email is sent once")
 # --- Upgrading from the fees of 0.23 and 0.24 ------------------------------------------------
 wp_eval('global $wpdb; $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_projects_participation'
         ' ADD COLUMN fee_paid tinyint(1) NOT NULL DEFAULT 0");'
-        f' update_post_meta({spring}, "orchestra_projects_fee", "120 €"); update_option("orchestra_projects_schema_version", 3);')
+        f' update_post_meta({spring}, "orchestra_projects_fee", "120 €"); update_option("orchestra_projects_schema_version", 3);'
+        ' $wpdb->query("UPDATE {$wpdb->prefix}orchestra_projects_staff SET plays = 0");')
 organizer.get(DASHBOARD)
 columns = wp_json('global $wpdb; echo json_encode($wpdb->get_col("SHOW COLUMNS FROM {$wpdb->prefix}orchestra_projects_participation"));')
 check("fee_paid" not in columns and "organizer_note" in columns
       and wp_eval(f'echo get_post_meta({spring}, "orchestra_projects_fee", true);') == ""
-      and wp_eval('echo get_option("orchestra_projects_schema_version");') == "8"
+      and wp_eval('echo get_option("orchestra_projects_schema_version");') == "9"
       and wp_eval(f'echo get_post_meta({autumn}, "orchestra_projects_fee_amount", true);') == "12000"
       and "paid_at" in columns,
       "updating removes the fees of 0.23 and 0.24 and keeps the new ones")
+check(wp_eval('global $wpdb; echo $wpdb->get_var("SELECT plays FROM {$wpdb->prefix}orchestra_projects_staff'
+              f' WHERE project_id = {spring} AND user_id = {ids["organizer"]}");') == "1"
+      and wp_eval('global $wpdb; echo $wpdb->get_var("SELECT plays FROM {$wpdb->prefix}orchestra_projects_staff'
+                  f' WHERE project_id = {spring} AND user_id = {ids["conductor"]}");') == "0",
+      "updating marks the staff who accepted as playing")
 created_by = wp_json('global $wpdb; echo json_encode($wpdb->get_row("SHOW COLUMNS FROM'
                      ' {$wpdb->prefix}orchestra_projects_assignments LIKE \'created_by\'", ARRAY_A));')
 check(created_by["Null"] == "YES", "who made an assignment can be anonymized")
@@ -1582,7 +1592,7 @@ _, page = admin.get("/wp-admin/options-privacy.php?tab=policyguide")
 check("Orchestra Projects" in page, "suggests a privacy policy text")
 
 wp("user", "delete", "max", "--yes")
-check(projects_api(f"echo json_encode(count($p->participantIds({spring})));") == 7
+check(projects_api(f"echo json_encode(count($p->participantIds({spring})));") == 8
       and wp_eval('global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_projects_participation'
                   f' WHERE project_id = {spring} AND user_id IS NULL");') == "1",
       "deleting a user anonymizes their participation")
@@ -1697,6 +1707,60 @@ if wp_eval('echo (int) class_exists("Orchestra\\Library\\Piece\\ArchiveHints");'
     for piece in hint_pieces.values():
         wp("post", "delete", str(piece), "--force")
     wp("post", "delete", str(library_page), "--force")
+
+# --- Staff who play ---------------------------------------------------------------------------
+def save_staff(project, title, conductors=(), organizers=(), playing=()):
+    """Saves the project form with the given staff; returns the page shown after saving."""
+    _, page = organizer.get(f"{DASHBOARD}&orchestra_project={project}&orchestra_edit=1")
+    _, page = organizer.post("/wp-admin/admin-post.php", {
+        "action": "orchestra_projects", "op": "save", "project": str(project),
+        "_wpnonce": field(page, "_wpnonce") or "x", "redirect_to": field(page, "redirect_to") or DASHBOARD,
+        "orchestra_projects_title": title, "orchestra_projects_start_date": "2029-09-01",
+        "orchestra_projects_end_date": "2029-09-02",
+        "orchestra_projects_staff[conductor][]": [str(i) for i in conductors],
+        "orchestra_projects_staff[organizer][]": [str(i) for i in organizers],
+        "orchestra_projects_staff_plays[]": [str(i) for i in playing],
+    })
+    return page
+
+
+def plays_of(project, login):
+    return wp_eval(f'global $wpdb; echo $wpdb->get_var("SELECT plays FROM {{$wpdb->prefix}}orchestra_projects_staff'
+                   f' WHERE project_id = {project} AND user_id = {ids[login]}");')
+
+
+band, _ = create_project(organizer, "Band 2029", "2029-09-01", "2029-09-02", organizers=[ids["organizer"]])
+_, page = organizer.get(f"{DASHBOARD}&orchestra_project={band}&orchestra_edit=1")
+check(f'name="orchestra_projects_staff_plays[]" value="{ids["organizer"]}"' in page and "Plays" in page,
+      "the project form asks whether the staff play")
+act(organizer, band, "status", target="open")
+check(participation_of(band, "conductor")["status"] == "open" and participation_of(band, "organizer") is None,
+      "conductors who are not on the staff are asked like members, staff who don't play are not")
+_, page = conductor.get(DASHBOARD)
+respond(conductor, participation_of(band, "conductor")["id"], "accepted", page)
+check(participation_of(band, "conductor")["status"] == "accepted", "conductors respond for themselves")
+save_staff(band, "Band 2029", conductors=[ids["conductor"]], organizers=[ids["organizer"]])
+check(participation_of(band, "conductor")["status"] == "accepted",
+      "putting someone who already answered on the staff keeps their answer")
+
+save_staff(band, "Band 2029", organizers=[ids["organizer"]], playing=[ids["organizer"]])
+check(participation_of(band, "organizer")["status"] == "accepted" and plays_of(band, "organizer") == "1",
+      "staff who are marked as playing in an open project are accepted right away")
+save_staff(band, "Band 2029", organizers=[ids["organizer"]])
+check(participation_of(band, "organizer") is None and plays_of(band, "organizer") == "0",
+      "taking away Plays removes the participation")
+save_staff(band, "Band 2029", organizers=[ids["organizer"]], playing=[ids["organizer"]])
+act(conductor, band, "program_add", piece=PIRATES)
+act(conductor, band, "assign", part=HORN1, **{"users[]": [str(ids["organizer"])]})
+page = save_staff(band, "Band 2029", organizers=[ids["organizer"]])
+check("has parts or a payment in this project and keeps playing" in text(page)
+      and participation_of(band, "organizer")["status"] == "accepted" and plays_of(band, "organizer") == "1",
+      "Plays cannot be taken away from staff with parts")
+export = wp_json(f'echo json_encode(apply_filters("wp_privacy_personal_data_exporters", [])'
+                 f'["orchestra-projects"]["callback"]("organizer@example.com", 1)["data"]);')
+check(any(i["group_id"] == "orchestra-projects-staff" and {"name": "Plays", "value": "Yes"} in i["data"]
+          for i in export or []), "the personal data export says whether the staff play")
+wp("post", "delete", str(band), "--force")
 
 # --- Deleting projects and uninstalling -----------------------------------------------------
 def delete_form(session, project):

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Orchestra\Projects\Database;
 
+use Orchestra\Projects\Participation\ParticipationStatus;
 use wpdb;
 
 /**
@@ -16,7 +17,7 @@ use wpdb;
 final class Schema
 {
     /** Increase whenever a table definition changes; dbDelta() applies the difference. */
-    public const VERSION = 8;
+    public const VERSION = 9;
 
     public const OPTION_VERSION = 'orchestra_projects_schema_version';
 
@@ -71,14 +72,21 @@ final class Schema
         ];
     }
 
-    public function migrateIfOutdated(): void
+    /**
+     * @return int|null the version that was installed before (0 for a new install), null if the
+     *         schema was up to date
+     */
+    public function migrateIfOutdated(): ?int
     {
         $installed = \get_option(self::OPTION_VERSION, 0);
         if (\is_numeric($installed) && (int) $installed >= self::VERSION) {
-            return;
+            return null;
         }
 
-        $this->migrate(\is_numeric($installed) ? (int) $installed : 0);
+        $installed = \is_numeric($installed) ? (int) $installed : 0;
+        $this->migrate($installed);
+
+        return $installed;
     }
 
     /**
@@ -104,6 +112,7 @@ final class Schema
   project_id bigint(20) unsigned NOT NULL,
   user_id bigint(20) unsigned NOT NULL,
   role varchar(20) NOT NULL,
+  plays tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY project_role_user (project_id,role,user_id),
   KEY user_id (user_id)
@@ -182,6 +191,9 @@ final class Schema
             $this->removeFees();
         }
         $this->allowAnonymousCreators();
+        if ($installed > 0 && $installed < 9) {
+            $this->markPlayingStaff();
+        }
         \update_option(self::OPTION_VERSION, self::VERSION, true);
     }
 
@@ -204,6 +216,23 @@ final class Schema
                 )
             );
         }
+    }
+
+    /**
+     * Version 9: staff choose whether they play. Before, staff who play had simply accepted, so
+     * they are marked as playing.
+     */
+    private function markPlayingStaff(): void
+    {
+        $this->wpdb->query(
+            (string) $this->wpdb->prepare(
+                'UPDATE %i s INNER JOIN %i p ON p.project_id = s.project_id AND p.user_id = s.user_id'
+                    . ' SET s.plays = 1 WHERE p.status = %s',
+                $this->staffTable(),
+                $this->participationTable(),
+                ParticipationStatus::Accepted->value
+            )
+        );
     }
 
     /**

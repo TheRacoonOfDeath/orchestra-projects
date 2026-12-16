@@ -180,6 +180,10 @@ final class PersonalData
                             ? \__('Conductor', 'orchestra-projects')
                             : \__('Organizer', 'orchestra-projects'),
                     ],
+                    [
+                        'name' => \__('Plays', 'orchestra-projects'),
+                        'value' => $staff['plays'] ? \__('Yes', 'orchestra-projects') : \__('No', 'orchestra-projects'),
+                    ],
                 ],
             ];
         }
@@ -234,6 +238,11 @@ final class PersonalData
                 \__(
                     'Everyone who can see a project sees the names of those who accepted; who declined or has not'
                         . ' responded yet is only visible to conductors and organizers.',
+                    'orchestra-projects'
+                ),
+                \__(
+                    'For each project, we store which conductors and organizers run it and whether they play in'
+                        . ' it; their names are shown on the project page.',
                     'orchestra-projects'
                 ),
                 \__(
