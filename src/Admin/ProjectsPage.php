@@ -143,7 +143,7 @@ final class ProjectsPage
         if ($project === null) {
             \wp_die(\esc_html__('The project does not exist.', 'orchestra-projects'), 404);
         }
-        if (!\array_key_exists(self::requestedTab(), ProjectView::tabs($project))) {
+        if (!\array_key_exists(self::requestedTab(), $this->projectView->tabs($project))) {
             \wp_die(\esc_html__('You are not allowed to view this page.', 'orchestra-projects'), 403);
         }
     }

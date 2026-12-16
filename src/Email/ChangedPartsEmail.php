@@ -98,7 +98,7 @@ final class ChangedPartsEmail
         $base = Pages::url(ProjectsShortcode::TAG);
         $link = $base === null
             ? \home_url('/')
-            : ProjectsShortcode::urls($base)->project($project->id, ProjectView::ASSIGNMENTS);
+            : ProjectsShortcode::urls($base)->project($project->id, ProjectView::PARTS);
 
         $values = [];
         foreach (AssignmentChanges::byUser($changes) as $userId => $own) {

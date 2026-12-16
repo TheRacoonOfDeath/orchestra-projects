@@ -98,7 +98,7 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
   "Complete the project" for projects that are over moves through it.
 - **Members see the assignments only from Parts assigned on**
   (`ProjectStatus::assignmentsVisibleToMembers()`): before, the assignments tab and "Your parts"
-  on the project list and overview only say "The parts have not been assigned yet." ("Stimmverteilung
+  on the project list and its tab on the project page only say "The parts have not been assigned yet." ("Stimmverteilung
   noch nicht abgeschlossen"), without parts or sheet music downloads. Conductors and organizers
   (`orchestra_projects_assignment_manage`) always see them, also organizers who play.
   orchestra-seating hides the seating from members in the same phases.
@@ -298,7 +298,8 @@ made after that are communicated:
     automatic emails turned off in the profile). **Send** (`op=changes_inform`, after a
     confirmation) sends the automatic email `orchestra_projects_changed_parts` of orchestra-email:
     every member gets only their own changes, as a list per piece in program order, with "new"
-    for parts they never played, and a link to the assignments tab. The request carries a
+    for parts they never played, and a link to the member's "Your parts" tab (since 0.56; the
+    assignments tab before). The request carries a
     fingerprint of the reviewed changes; if the parts changed in the meantime, nothing is sent and
     the review has to be opened again.
   - **Don't inform members** (`op=changes_forget`, after a confirmation that explains it) keeps
@@ -330,7 +331,7 @@ Since 0.37, with orchestra-email 0.10 (`Email\StatusEmails`):
   pending, after the missing participations were created. Its link goes to the project, where they
   respond.
 - Parts assigned sends `orchestra_projects_parts_assigned` to the participants who accepted, with
-  a link to the assignments tab.
+  a link to their "Your parts" tab (since 0.56; the assignments tab before).
 - Inactive members, members without an address and members who turned automatic emails off are
   left out by orchestra-email. The notice after the status change says how many of the meant
   members were emailed, or that the members were not informed when the box was unticked.
@@ -392,8 +393,8 @@ name (since 0.31); the marks in words ("played last time", …) are only read ou
 **New parts:** an assignment to a part the member was never assigned to in another project
 (`AssignmentHistory::newParts()`) is labelled "new", as a yellow starburst (`Ui\Badges::newPart()`;
 `assets/orchestra-projects.css`, the plugin's only stylesheet, is enqueued by the label and the
-project list, so it is loaded only where they are shown; it also gives the project cards more room): on the member's own parts (project list and
-overview), next to the player on the assignments tab, and with an asterisk after the name in the
+project list, so it is loaded only where they are shown; it also gives the project cards more room): on the member's own parts (project list and the
+"Your parts" tab), next to the player on the assignments tab, and with an asterisk after the name in the
 PDF, which then ends with a legend. A member's first project makes every part new.
 
 **New members** (since 0.49, `Participation\NewMembers`): a member is new in a project when they
@@ -459,7 +460,8 @@ views in **Projects** in wp-admin (views in `src/Ui`, shared by both).
 | View | Who | Content |
 |------|-----|---------|
 | Project list | everyone | a card per project: the status above the title, the dates (the concerts only on the project page) and, while open for participation, the registration deadline (in red while the user has not responded yet); members who take part: response, "Questions" (members who accepted, see [Project fields](#project-fields)), "Fee" (see [Project fees](#project-fees)) and "Your parts", closed until opened (since 0.40, `<details class="orchestra-projects-parts">`): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; staff: all projects; organizers: "New project". The whole card opens the project (`orchestra-card--linked` of orchestra-core 0.15; its buttons and downloads stay clickable); the cards fill the width, up to three per row, and are as high as their content |
-| Project → Overview | everyone who may see the project | details (with the registration deadline), staff, description, own response, questions, fee and parts (always open); email buttons and status changes for staff |
+| Project → Overview | everyone who may see the project | details (with the registration deadline), staff, description, own response, questions and fee; email buttons and status changes for staff |
+| Project → Your parts | members who take part (accepted) or have parts, if the program is not empty (`MemberProjectView::hasParts()`); right after the overview | since 0.56 (on the overview before): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; "Download all as a zip file". Conductors and administrators who do not play have no such tab |
 | Project → Who accepted | members | the names of everyone who accepted (conductors and organizers see them on the Participation tab) |
 | Project → Program | everyone who may see the project | members: the ordered list of pieces; conductors and organizers: add, order and remove pieces. Since 0.54, users with `orchestra_library_piece_edit` (conductors, organizers, librarians) see the titles as links to the piece editor of the library (`LibraryService::pieceEditUrl()` of orchestra-library 0.16), whose back link and "Cancel" lead to the Program tab and show the project title |
 | Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |

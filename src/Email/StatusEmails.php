@@ -218,7 +218,7 @@ final class StatusEmails
 
         return ProjectsShortcode::urls($base)->project(
             $project->id,
-            $project->status === ProjectStatus::PartsAssigned ? ProjectView::ASSIGNMENTS : ProjectView::OVERVIEW
+            $project->status === ProjectStatus::PartsAssigned ? ProjectView::PARTS : ProjectView::OVERVIEW
         );
     }
 }

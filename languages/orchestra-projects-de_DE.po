@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 22:55+0100\n"
+"POT-Creation-Date: 2026-12-16 19:01+0100\n"
 "PO-Revision-Date: 2026-10-16 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -162,7 +162,7 @@ msgstr "Fragen"
 #: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
 #: src/Privacy/PersonalData.php:308 src/Ui/MemberProjectView.php:292
 #: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:265
-#: src/Ui/ProjectView.php:232
+#: src/Ui/ProjectView.php:239
 msgid "Fee"
 msgstr "Teilnahmebeitrag"
 
@@ -631,7 +631,7 @@ msgid "Parts by member"
 msgstr "Stimmen nach Mitgliedern"
 
 #: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:163
-#: src/Ui/ProgramView.php:129 src/Ui/ProjectView.php:97
+#: src/Ui/ProgramView.php:129 src/Ui/ProjectView.php:102
 msgid "Assignments"
 msgstr "Stimmverteilung"
 
@@ -720,7 +720,7 @@ msgid "The purpose can have at most %d characters."
 msgstr "Der Verwendungszweck darf höchstens %d Zeichen haben."
 
 #: src/Fee/FeeInput.php:39 src/Ui/MemberProjectView.php:248
-#: src/Ui/ProjectFormView.php:282 src/Ui/ProjectView.php:234
+#: src/Ui/ProjectFormView.php:282 src/Ui/ProjectView.php:241
 msgid "Payment deadline"
 msgstr "Zahlungsfrist"
 
@@ -982,7 +982,9 @@ msgstr ""
 
 #: src/Plugin.php:475
 msgid "Orchestra Projects requires Orchestra Core 0.24 or later to be active."
-msgstr "Orchestra Projects braucht Orchestra Core 0.24 oder neuer, und es muss aktiviert sein."
+msgstr ""
+"Orchestra Projects braucht Orchestra Core 0.24 oder neuer, und es muss "
+"aktiviert sein."
 
 #: src/Privacy/PersonalData.php:62 src/Privacy/PersonalData.php:77
 msgid "Orchestra projects"
@@ -998,8 +1000,8 @@ msgstr "Projektteilnahme"
 msgid "Project"
 msgstr "Projekt"
 
-#: src/Privacy/PersonalData.php:105 src/Ui/ProjectView.php:90
-#: src/Ui/ProjectView.php:239
+#: src/Privacy/PersonalData.php:105 src/Ui/ProjectView.php:95
+#: src/Ui/ProjectView.php:246
 msgid "Participation"
 msgstr "Teilnahme"
 
@@ -1219,7 +1221,7 @@ msgid "End date"
 msgstr "Enddatum"
 
 #: src/Project/ProjectDates.php:37 src/Ui/ProjectFormView.php:141
-#: src/Ui/ProjectView.php:218
+#: src/Ui/ProjectView.php:225
 msgid "Registration deadline"
 msgstr "Anmeldeschluss"
 
@@ -1516,19 +1518,19 @@ msgstr ""
 "Z. B. wenn du nur bei einigen Konzerten dabei sein kannst. Nur die "
 "Organisatoren sehen ihn."
 
-#: src/Ui/MemberProjectView.php:151 src/Ui/MemberProjectView.php:476
+#: src/Ui/MemberProjectView.php:151 src/Ui/MemberProjectView.php:488
 msgid "Accept to participate? Your decision is final."
 msgstr "Anmelden? Deine Entscheidung ist endgültig."
 
-#: src/Ui/MemberProjectView.php:152 src/Ui/MemberProjectView.php:477
+#: src/Ui/MemberProjectView.php:152 src/Ui/MemberProjectView.php:489
 msgid "Decline to participate? Your decision is final."
 msgstr "Teilnahme absagen? Deine Entscheidung ist endgültig."
 
-#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:473
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:485
 msgid "Accept"
 msgstr "Anmelden"
 
-#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:473
+#: src/Ui/MemberProjectView.php:157 src/Ui/MemberProjectView.php:485
 msgid "Decline"
 msgstr "Absagen"
 
@@ -1588,27 +1590,27 @@ msgstr "Welchen Beitrag hast du bezahlt?"
 msgid "I have paid"
 msgstr "Ich habe bezahlt"
 
-#: src/Ui/MemberProjectView.php:391
+#: src/Ui/MemberProjectView.php:402
 msgid "No part assigned yet"
 msgstr "Noch keine Stimme zugeteilt"
 
-#: src/Ui/MemberProjectView.php:392
+#: src/Ui/MemberProjectView.php:403
 msgid "No part"
 msgstr "Keine Stimme"
 
-#: src/Ui/MemberProjectView.php:418
+#: src/Ui/MemberProjectView.php:429
 msgid "No sheet music yet"
 msgstr "Noch keine Noten"
 
-#: src/Ui/MemberProjectView.php:421
+#: src/Ui/MemberProjectView.php:432
 msgid "Download"
 msgstr "Herunterladen"
 
-#: src/Ui/MemberProjectView.php:434
+#: src/Ui/MemberProjectView.php:445
 msgid "Download all as a zip file"
 msgstr "Alle als ZIP-Datei herunterladen"
 
-#: src/Ui/MemberProjectView.php:448
+#: src/Ui/MemberProjectView.php:460 src/Ui/ProjectView.php:88
 msgid "Your parts"
 msgstr "Deine Stimmen"
 
@@ -1642,7 +1644,7 @@ msgstr ""
 "Fortfahren?"
 
 #: src/Ui/PartChangesView.php:115 src/Ui/PartChangesView.php:133
-#: src/Ui/ProjectView.php:264
+#: src/Ui/ProjectView.php:271
 msgid "Email"
 msgstr "E-Mail"
 
@@ -1755,7 +1757,7 @@ msgstr[1] "%d Stimmen"
 msgid "Select %s"
 msgstr "%s auswählen"
 
-#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:144
+#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:149
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -2034,7 +2036,7 @@ msgstr "Neues Projekt"
 msgid "Edit project"
 msgstr "Projekt bearbeiten"
 
-#: src/Ui/ProjectFormView.php:57 src/Ui/ProjectView.php:140
+#: src/Ui/ProjectFormView.php:57 src/Ui/ProjectView.php:145
 #: src/Ui/ProjectsShortcode.php:90 src/Ui/ProjectsShortcode.php:95
 #: src/Ui/ProjectsShortcode.php:108
 msgid "All projects"
@@ -2183,11 +2185,11 @@ msgstr ""
 msgid "Change the default bank details"
 msgstr "Standard-Bankverbindung ändern"
 
-#: src/Ui/ProjectFormView.php:348 src/Ui/ProjectView.php:222
+#: src/Ui/ProjectFormView.php:348 src/Ui/ProjectView.php:229
 msgid "Conductors"
 msgstr "Dirigenten"
 
-#: src/Ui/ProjectFormView.php:349 src/Ui/ProjectView.php:226
+#: src/Ui/ProjectFormView.php:349 src/Ui/ProjectView.php:233
 msgid "Organizers"
 msgstr "Organisatoren"
 
@@ -2235,7 +2237,7 @@ msgstr ""
 msgid "Ended, please complete"
 msgstr "Vorbei, bitte abschließen"
 
-#: src/Ui/ProjectView.php:60
+#: src/Ui/ProjectView.php:61
 #, php-format
 msgid ""
 "%d member has not been informed about changed parts; the changes will be "
@@ -2250,24 +2252,24 @@ msgstr[1] ""
 "%d Mitglieder wurden nicht über geänderte Stimmen informiert; die Änderungen "
 "werden verworfen."
 
-#: src/Ui/ProjectView.php:84
+#: src/Ui/ProjectView.php:85
 msgid "Overview"
 msgstr "Übersicht"
 
-#: src/Ui/ProjectView.php:87
+#: src/Ui/ProjectView.php:92
 msgid "Program"
 msgstr "Programm"
 
-#: src/Ui/ProjectView.php:93
+#: src/Ui/ProjectView.php:98
 msgid "Who accepted"
 msgstr "Anmeldungen"
 
-#: src/Ui/ProjectView.php:139
+#: src/Ui/ProjectView.php:144
 msgid "Completed projects"
 msgstr "Abgeschlossene Projekte"
 
 #. translators: %s: date
-#: src/Ui/ProjectView.php:178
+#: src/Ui/ProjectView.php:185
 #, php-format
 msgid ""
 "The project ended on %s. Complete it to move it to the completed projects."
@@ -2275,11 +2277,11 @@ msgstr ""
 "Das Projekt ist am %s zu Ende gegangen. Schließe es ab, damit es unter den "
 "abgeschlossenen Projekten steht."
 
-#: src/Ui/ProjectView.php:183
+#: src/Ui/ProjectView.php:190
 msgid "Complete the project"
 msgstr "Projekt abschließen"
 
-#: src/Ui/ProjectView.php:186
+#: src/Ui/ProjectView.php:193
 msgid ""
 "Complete the project? Its program, participation and parts can no longer be "
 "changed."
@@ -2287,33 +2289,33 @@ msgstr ""
 "Projekt abschließen? Programm, Teilnahme und Stimmverteilung können danach "
 "nicht mehr geändert werden."
 
-#: src/Ui/ProjectView.php:210 src/Ui/ProjectView.php:313
+#: src/Ui/ProjectView.php:217 src/Ui/ProjectView.php:320
 msgid "Status"
 msgstr "Status"
 
-#: src/Ui/ProjectView.php:213
+#: src/Ui/ProjectView.php:220
 msgid "Dates"
 msgstr "Termine"
 
-#: src/Ui/ProjectView.php:257
+#: src/Ui/ProjectView.php:264
 msgid "Email accepted participants"
 msgstr "E-Mail an Angemeldete"
 
-#: src/Ui/ProjectView.php:259
+#: src/Ui/ProjectView.php:266
 msgid "Email pending participants"
 msgstr "E-Mail an Unentschlossene"
 
-#: src/Ui/ProjectView.php:261
+#: src/Ui/ProjectView.php:268
 msgid "Email accepted and pending"
 msgstr "E-Mail an Angemeldete und Unentschlossene"
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:284
+#: src/Ui/ProjectView.php:291
 #, php-format
 msgid "Change the status to \"%s\"?"
 msgstr "Den Status zu „%s“ ändern?"
 
-#: src/Ui/ProjectView.php:290
+#: src/Ui/ProjectView.php:297
 msgid ""
 "All active members and organizers who have not been asked yet will be asked "
 "to respond."
@@ -2322,18 +2324,18 @@ msgstr ""
 "werden um eine Antwort gebeten."
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:296
+#: src/Ui/ProjectView.php:303
 #, php-format
 msgid "Move to \"%s\""
 msgstr "Weiter zu „%s“"
 
 #. translators: %s: project status
-#: src/Ui/ProjectView.php:298
+#: src/Ui/ProjectView.php:305
 #, php-format
 msgid "Back to \"%s\""
 msgstr "Zurück zu „%s“"
 
-#: src/Ui/ProjectView.php:339
+#: src/Ui/ProjectView.php:346
 msgid "Inform the members by email"
 msgstr "Mitglieder per E-Mail informieren"
 

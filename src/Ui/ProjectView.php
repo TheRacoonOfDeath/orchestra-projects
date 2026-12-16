@@ -20,8 +20,8 @@ use Orchestra\Projects\Project\StaffRepository;
 use Orchestra\Projects\ProjectsService;
 
 /**
- * A project with its tabs. Members see the overview; conductors and organizers also the program,
- * participation and assignments.
+ * A project with its tabs. Members see the overview and, if they play, their parts in a tab of their
+ * own; conductors and organizers also the program, participation and assignments.
  */
 final class ProjectView
 {
@@ -30,6 +30,7 @@ final class ProjectView
     public const PARTICIPATION = 'participation';
     public const ASSIGNMENTS = 'assignments';
     public const ACCEPTED = 'accepted';
+    public const PARTS = 'parts';
 
     public function __construct(
         private readonly StaffRepository $staff,
@@ -79,9 +80,13 @@ final class ProjectView
      * @return array<string, string> the tabs the current user may open, including those of other
      *         plugins ({@see ProjectsService::TABS_FILTER})
      */
-    public static function tabs(Project $project): array
+    public function tabs(Project $project): array
     {
         $tabs = [self::OVERVIEW => \__('Overview', 'orchestra-projects')];
+        // Those who play find their parts and the sheet music right after the overview.
+        if ($this->memberView->hasParts($project)) {
+            $tabs[self::PARTS] = \__('Your parts', 'orchestra-projects');
+        }
         // Conductors and organizers arrange the program, members see it as a list.
         if (\current_user_can(Capabilities::PROGRAM_MANAGE) || \current_user_can(Capabilities::PROJECT_READ)) {
             $tabs[self::PROGRAM] = \__('Program', 'orchestra-projects');
@@ -130,7 +135,7 @@ final class ProjectView
 
     public function render(Project $project, string $tab, ProjectUrls $urls, bool $withHeading = true): string
     {
-        $tabs = self::tabs($project);
+        $tabs = $this->tabs($project);
         $tab = isset($tabs[$tab]) ? $tab : self::OVERVIEW;
 
         $completed = $project->status === ProjectStatus::Completed;
@@ -158,6 +163,8 @@ final class ProjectView
                 : $this->programView->list($project, $urls),
             self::PARTICIPATION => $this->participationView->render($project),
             self::ACCEPTED => $this->participationView->accepted($project),
+            self::PARTS => '<div class="orchestra-card orchestra-stack">' . $this->memberView->parts($project)
+                . '</div>',
             self::ASSIGNMENTS => $this->assignmentsView->render($project),
             self::OVERVIEW => $this->overview($project, !$withHeading),
             default => self::pluginTab($project, $tab, $urls),
@@ -246,7 +253,7 @@ final class ProjectView
         $html .= '</div>';
 
         $own = $this->memberView->participation($project) . $this->memberView->answers($project)
-            . $this->memberView->fee($project) . $this->memberView->parts($project);
+            . $this->memberView->fee($project);
         if ($own !== '') {
             $html .= '<div class="orchestra-card orchestra-stack">' . $own . '</div>';
         }

@@ -609,8 +609,10 @@ check("The parts have not been assigned yet." in text(page) and "Horn 1" not in 
 _, page = mia.get(DASHBOARD)
 check("The parts have not been assigned yet." in text(page) and "Horn 1" not in text(page)
       and "orchestra_library_download" not in page, "members see neither their parts nor their sheet music yet")
-_, page = organizer.get(f"{DASHBOARD}&orchestra_project={spring}")
+_, page = organizer.get(f"{DASHBOARD}&orchestra_project={spring}&orchestra_tab=parts")
 check("Horn 2" in text(page), "organizers who play see their parts before the parts are assigned")
+_, page = conductor.get(manage_url(spring))
+check("orchestra_tab=parts" not in page, "conductors, who do not play, have no tab of their own parts")
 wp("post", "meta", "update", str(spring), "orchestra_projects_status", "parts_assigned")
 _, page = mia.get(f"{DASHBOARD}&orchestra_project={spring}")
 check("orchestra_tab=assignments" in page, "members have the assignments tab")
@@ -974,12 +976,16 @@ check(summer_parts == {login: spring_parts[login] for login in accepted} and "mo
 _, page = conductor.get(manage_url(summer, "assignments"))
 check("Assign the parts played last time" not in page, "the button is gone once there is nothing left to assign")
 wp("post", "meta", "update", str(summer), "orchestra_projects_status", "parts_assigned")
-_, mo_page = mo.get(f"{DASHBOARD}&orchestra_project={summer}")
+_, mo_overview = mo.get(f"{DASHBOARD}&orchestra_project={summer}")
+_, mo_page = mo.get(f"{DASHBOARD}&orchestra_project={summer}&orchestra_tab=parts")
 wp("post", "meta", "update", str(summer), "orchestra_projects_status", "open")
 mo_parts = text(mo_page).split("Your parts", 1)[1] if "Your parts" in text(mo_page) else ""
 check("Pirates of the Caribbean" in mo_parts and "No part assigned yet" in mo_parts,
       "members who take part see every piece, also those without a part yet")
 check("orchestra-projects-parts" not in mo_page, "the project page shows the parts open")
+check("orchestra_tab=parts" in mo_overview and "Your parts" in text(mo_overview)
+      and "No part assigned yet" not in text(mo_overview),
+      "the parts are on a tab of their own, not on the overview")
 check(NEW_BADGE not in page and "plays this part for the first time" not in assignments_pdf_html(summer),
       "parts played in another project before are not new")
 check("At least one member has not been assigned a part yet" in page.split("<h3>Pirates of the Caribbean", 1)[1]
@@ -1023,8 +1029,8 @@ accepted = sorted(f"{login}@example.com" for login in ("organizer", "mia", "max"
 check(accepted and sorted(m["to"] for m in sent) == accepted,
       f"assigning the parts emails the accepted participants only: {[m['to'] for m in sent]}")
 check(sent and sent[0]["subject"] == "Your parts in Spring Concert 2027 are assigned"
-      and "orchestra_tab=assignments" in sent[0]["message"].replace("&#038;", "&").replace("&amp;", "&"),
-      "the email links to the parts of the project")
+      and "orchestra_tab=parts" in sent[0]["message"].replace("&#038;", "&").replace("&amp;", "&"),
+      "the email links to the member's own parts")
 check(f"{len(accepted)} of {len(accepted)} members were informed by email." in text(page),
       "the organizer is told that the participants were informed")
 act(conductor, spring, "assign", part=VIOLIN1, **{"users[]": [str(ids["organizer"])]})
@@ -1078,7 +1084,8 @@ sent = mails()[before:]
 check([m["to"] for m in sent] == ["organizer@example.com"], "only affected members who want automatic emails get one")
 body = sent[0]["message"] if sent else ""
 check(sent and sent[0]["subject"] == "Your parts in Spring Concert 2027 have changed" and "Hello Olga" in body
-      and "now Violin 1" in body and "Horn 2" not in body and "orchestra_project=" in body,
+      and "now Violin 1" in body and "Horn 2" not in body
+      and "orchestra_tab=parts" in body.replace("&#038;", "&").replace("&amp;", "&"),
       "the email has only the member's own changes and a link to the project")
 check(sent and sent[0].get("from_name") == "Orchestra",
       f"automatic emails come from \"Orchestra\": {sent[0].get('from_name') if sent else None}")
@@ -1146,7 +1153,7 @@ _, page = mia.get(f"{DASHBOARD}&orchestra_completed=1")
 check("Spring Concert 2027" in page and "Summer 2028" not in page, "completed projects are listed under Completed")
 _, page = conductor.get(DASHBOARD)
 check("Spring Concert 2027" not in page and "Summer 2028" in page, "conductors see only active projects by default")
-_, page = mia.get(f"{DASHBOARD}&orchestra_project={spring}")
+_, page = mia.get(f"{DASHBOARD}&orchestra_project={spring}&orchestra_tab=parts")
 check("Spring Concert 2027" in page and "Horn 1" in page and "orchestra_completed=1" in page,
       "completed projects can still be opened and lead back to the completed projects")
 _, page = organizer.get(COMPOSE)

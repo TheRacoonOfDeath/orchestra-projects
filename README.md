@@ -44,8 +44,8 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - Assignments of members to parts, with hints who played the part last time or in a completed
   project, and a button that gives everyone the part they played last time; the assignments can be
   downloaded as a PDF (with orchestra-core 0.8 or later)
-- Members see their parts with the sheet music downloads on the project page and on the cards of
-  the project list, where "Your parts" opens with a click
+- Members see their parts with the sheet music downloads on the "Your parts" tab of the project
+  page and on the cards of the project list, where "Your parts" opens with a click
 - Parts a member plays for the first time are labelled "new", for the member and on the
   assignments; the PDF marks them with an asterisk and a legend
 - Members who play their first project (no earlier project accepted) are labelled "new member" for

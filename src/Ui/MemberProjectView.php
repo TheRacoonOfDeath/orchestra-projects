@@ -359,23 +359,34 @@ final class MemberProjectView
     }
 
     /**
+     * Whether the current user has a "Your parts" section in the project: the program is not empty
+     * and they accepted or have parts. The project page shows it as a tab of its own.
+     */
+    public function hasParts(Project $project): bool
+    {
+        if (!\current_user_can(Capabilities::ASSIGNMENT_READ) || $this->program->pieceIds($project->id) === []) {
+            return false;
+        }
+        $userId = \get_current_user_id();
+
+        return $this->participations->findFor($project->id, $userId)?->status === ParticipationStatus::Accepted
+            || $this->assignments->forProjectAndUser($project->id, $userId) !== [];
+    }
+
+    /**
      * The member's part in every piece of the program, with the sheet music; pieces in which they
-     * have no part yet say so. Shown to members who take part or have parts. Until the parts are
-     * assigned, members only learn that ({@see AssignmentsView::hiddenFromMembers()}). The cards of
-     * the project list show them collapsed, so the cards stay short.
+     * have no part yet say so. Shown to members who take part or have parts ({@see hasParts()}).
+     * Until the parts are assigned, members only learn that
+     * ({@see AssignmentsView::hiddenFromMembers()}). The cards of the project list show them
+     * collapsed, so the cards stay short; the project page in a tab of its own.
      */
     public function parts(Project $project, bool $collapsed = false): string
     {
-        if (!\current_user_can(Capabilities::ASSIGNMENT_READ)) {
+        if (!$this->hasParts($project)) {
             return '';
         }
-        $userId = \get_current_user_id();
-        $assignments = $this->assignments->forProjectAndUser($project->id, $userId);
-        $participation = $this->participations->findFor($project->id, $userId);
+        $assignments = $this->assignments->forProjectAndUser($project->id, \get_current_user_id());
         $pieceIds = $this->program->pieceIds($project->id);
-        if ($pieceIds === [] || ($assignments === [] && $participation?->status !== ParticipationStatus::Accepted)) {
-            return '';
-        }
 
         if (AssignmentsView::hiddenFromMembers($project)) {
             return self::partsSection('<p class="orchestra-muted">'
@@ -445,6 +456,7 @@ final class MemberProjectView
      */
     private static function partsSection(string $content, bool $collapsed): string
     {
+        Assets::enqueue();
         $title = '<h4 class="orchestra-projects-section-title">' . \esc_html__('Your parts', 'orchestra-projects')
             . '</h4>';
 
