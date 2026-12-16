@@ -648,6 +648,8 @@ check(page.count(NEW_BADGE) == 2, "members see which of their parts they play fo
 check('<details class="orchestra-projects-parts"><summary><h4 class="orchestra-projects-section-title">Your parts</h4>'
       '</summary>' in page, "the cards of the project list show the parts closed")
 check("assets/orchestra-projects.css" in page, "the page loads the stylesheet of the label")
+check('<div class="orchestra-cards orchestra-projects-cards" data-orchestra-projects-equal>' in page
+      and "assets/orchestra-projects.js" in page, "the project list loads the script that makes the cards equally high")
 match = re.search(r'href="([^"]*orchestra_library_download_bundle[^"]*)"', page)
 check(match is not None, "the dashboard offers the sheet music download")
 if match:

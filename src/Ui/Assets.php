@@ -8,7 +8,8 @@ use Orchestra\Core\Ui\Assets as CoreAssets;
 
 /**
  * The stylesheet of orchestra-projects, on top of orchestra-core's, and the script of the project
- * form. They are enqueued by the markup that needs them, so they are only loaded where they are used.
+ * form and the project list. They are enqueued by the markup that needs them, so they are only
+ * loaded where they are used.
  */
 final class Assets
 {
@@ -29,7 +30,7 @@ final class Assets
     }
 
     /**
-     * The script of the project form. Everything also works without it.
+     * The script of the project form and the project list. Everything also works without it.
      */
     public static function enqueueScript(): void
     {

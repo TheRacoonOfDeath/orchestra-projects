@@ -3,12 +3,22 @@
  */
 
 /*
- * The project list fills the width (up to three cards per row) and every card is as high as its
- * content.
+ * The project list fills the width (up to three cards per row). While their sections are closed,
+ * all cards are equally high: assets/orchestra-projects.js measures the tallest one and adds
+ * `--equal`, so an opened card grows on its own. Without the script, the cards of a row are equally
+ * high.
  */
 .orchestra .orchestra-projects-cards {
-    align-items: start;
+    align-items: stretch;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.orchestra .orchestra-projects-cards--equal {
+    align-items: start;
+}
+
+.orchestra .orchestra-projects-cards--equal > .orchestra-projects-card {
+    min-height: var(--orchestra-projects-card-height, auto);
 }
 
 /* The name of the project is the largest text of the card; "Your parts" is a section label. */
@@ -35,13 +45,26 @@
     margin-bottom: 0.5rem;
 }
 
-/* The project list: more room between status, title, dates and parts than core's cards have. */
-.orchestra .orchestra-projects-card > * + * {
-    margin-top: 0.9rem;
+/*
+ * The project list: more room between status, title, dates and parts than core's cards have. The
+ * closed sections (questions, fee, parts) sit at the bottom, so they line up from card to card.
+ */
+.orchestra .orchestra-projects-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.orchestra .orchestra-projects-card > * {
+    margin-block: 0;
 }
 
 .orchestra .orchestra-projects-card > .orchestra-card__title {
-    margin-top: 0.7rem;
+    margin-top: -0.2rem;
+}
+
+.orchestra .orchestra-projects-card > details.orchestra-projects-parts:first-of-type {
+    margin-top: auto;
 }
 
 /* A part the member plays for the first time: a yellow starburst that catches the eye. */

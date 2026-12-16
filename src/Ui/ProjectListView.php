@@ -71,9 +71,11 @@ final class ProjectListView
         }
 
         Assets::enqueue();
+        // Makes the cards equally high while their sections are closed.
+        Assets::enqueueScript();
         $manager = \current_user_can(Capabilities::PROJECT_MANAGE);
         $today = Dates::today();
-        $html .= '<div class="orchestra-cards orchestra-projects-cards">';
+        $html .= '<div class="orchestra-cards orchestra-projects-cards" data-orchestra-projects-equal>';
         foreach ($projects as $project) {
             // The concerts are on the project page; the list stays short.
             $meta = '<span>' . \esc_html(Dates::range($project)) . '</span>';
