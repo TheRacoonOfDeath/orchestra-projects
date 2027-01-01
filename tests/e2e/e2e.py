@@ -282,6 +282,9 @@ check(staff == [{"user_id": str(ids["conductor"]), "role": "conductor", "plays":
       "staff is stored with whether they play, members cannot be selected as conductors")
 check(projects_api(f"echo json_encode($p->participantIds({spring}));") == [],
       "a draft only stores who plays, nobody is asked or accepted yet")
+_, page = organizer.get(manage_url(spring, "participation"))
+check('id="orchestra-participation-staff"' not in page and "Export participants" not in page,
+      "drafts list no staff who don't play and have no export")
 
 bad, page = create_project(organizer, "Broken dates", "2027-05-10", "2027-03-01", ["2027-02-30"])
 check("The end date must not be before the start date." in text(page) and "Concert date is not a valid date." in text(page),
@@ -488,9 +491,14 @@ wp("user", "meta", "update", str(ids["mia"]), "orchestra_members_financial_suppo
 wp("user", "meta", "update", str(ids["mia"]), "orchestra_members_dietary_restrictions", '=1+1, "vegan"\nno nuts')
 EXPORT = f"/wp-admin/admin-post.php?action=orchestra_projects_export_participants&project={spring}"
 _, page = organizer.get(manage_url(spring, "participation"))
-check("Export accepted participants (CSV)" in page, "organizers see the export on the participation tab")
+check("Export participants (CSV)" in page, "organizers see the export on the participation tab")
+staff_group = page.split('id="orchestra-participation-staff"', 1)[1].split("</details>", 1)[0] \
+    if 'id="orchestra-participation-staff"' in page else ""
+check("Staff who don&#039;t play" in staff_group and "Carl" in staff_group and "Conductor" in staff_group
+      and "Olga" not in staff_group and 'name="status"' not in staff_group,
+      "the participation tab lists the staff who don't play with their role, without decisions to change")
 _, page = conductor.get(manage_url(spring, "participation"))
-check("Export accepted participants" not in page, "conductors do not see the export")
+check("Export participants" not in page, "conductors do not see the export")
 status, _, _ = conductor.request(EXPORT)
 check(status == 403, "conductors cannot export participants")
 status, headers, body = organizer.request(EXPORT)
@@ -499,18 +507,20 @@ check(status == 200 and headers.get("content-type") == "text/csv; charset=UTF-8"
       and "Spring%20Concert%202027%20-%20participants.csv" in headers.get("content-disposition", ""),
       "organizers download the participants as a CSV file")
 check(body.startswith(b"\xef\xbb\xbf") and csv.endswith("\r\n"), "the export is UTF-8 with BOM and Windows line endings")
-check(csv.lstrip("﻿").split("\r\n")[:3] == [
+check(csv.lstrip("﻿").split("\r\n")[:4] == [
     '"Last name","First name","Email address","Birth date","Age at project start","Financial support",'
     '"Dietary restrictions","Comment","Organizer note"',
+    '"Carl","","conductor@example.com","","","No","","",""',
     '"Müller","Mia","mia@example.com","","","Yes","\'=1+1, ""vegan""\nno nuts","Only from the 28th","Room booked from the 28th"',
     '"Olga","","organizer@example.com","","","No","","",""',
-] and "max@example.com" not in csv, "one column per property and profile field, accepted participants only, no formulas")
+] and "max@example.com" not in csv,
+      "one column per property and profile field, accepted participants and staff who don't play, no formulas")
 wp_eval('update_option("orchestra_members_profile_fields", [["id" => "diet", "label" => "Diet", "type" => "select",'
         ' "hint" => "", "choices" => ["vegetarian", "vegan"], "checked" => false, "other" => true]]);'
         f' update_user_meta({ids["mia"]}, "orchestra_members_diet", "vegan");')
 _, _, body = organizer.request(EXPORT)
 tail = body.decode("utf-8").split("\r\n")[-6:]
-check(tail == ["", '"Diet","Number"', '"vegetarian","0"', '"vegan","1"', '"No answer","1"', ""],
+check(tail == ["", '"Diet","Number"', '"vegetarian","0"', '"vegan","1"', '"No answer","2"', ""],
       f"the export counts the answers of every choice list: {tail}")
 wp("option", "delete", "orchestra_members_profile_fields")
 wp("option", "update", "orchestra_core_language", "de_DE")

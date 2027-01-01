@@ -55,4 +55,26 @@ final class StaffParticipation
         // Asked before the choice was made (e.g. a conductor invited when the project opened).
         return $current === ParticipationStatus::Open && !$isHistory ? self::REMOVE : self::NONE;
     }
+
+    /**
+     * The staff who don't play and are listed with the participants anyway (on the Participation
+     * tab and in the export), because they take part in the project: those not accepted (the
+     * accepted ones are listed as participants already). None in drafts, where the choice is only
+     * stored.
+     *
+     * @param list<int> $notPlayingIds the staff of the project who don't play
+     * @param list<int> $acceptedIds the accepted participants
+     * @return list<int>
+     */
+    public static function listedNotPlaying(
+        ProjectStatus $projectStatus,
+        array $notPlayingIds,
+        array $acceptedIds,
+    ): array {
+        if ($projectStatus === ProjectStatus::Draft) {
+            return [];
+        }
+
+        return \array_values(\array_unique(\array_diff($notPlayingIds, $acceptedIds)));
+    }
 }

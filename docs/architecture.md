@@ -124,6 +124,12 @@ See also the [GDPR documentation of orchestra-core](https://github.com/TheRacoon
     tab, like a member's.
   - Taking someone off the staff does not change their participation. Organizers can still change
     every decision on the Participation tab.
+  - Staff who don't play still take part in the project (they lead or organize it): since 0.59,
+    once the project is open (not in drafts), the Participation tab lists them in a read-only group
+    "Staff who don't play" with their role, and the participants export includes them
+    (`StaffParticipation::listedNotPlaying()`; those who accepted before they were put on the staff
+    are listed as accepted). They still have no participation record, so they are in no email
+    group, are not seated and get no parts.
   - Updating to schema version 9 marks the staff who had accepted as playing and asks the active
     conductors in the projects that are open (except the staff). Staff of drafts start as not
     playing.
@@ -493,7 +499,7 @@ views in **Projects** in wp-admin (views in `src/Ui`, shared by both).
 | Project → Your parts | members who take part (accepted) or have parts, if the program is not empty (`MemberProjectView::hasParts()`); right after the overview | since 0.56 (on the overview before): every piece of the program with its composer, below it their part with "new" and the download, or "No part assigned yet"; "Download all as a zip file". Conductors (since 0.57 players) and administrators who do not play have no such tab |
 | Project → Who accepted | members | the names of everyone who accepted (conductors and organizers see them on the Participation tab) |
 | Project → Program | everyone who may see the project | members: the ordered list of pieces; conductors and organizers: add, order and remove pieces. Since 0.54, users with `orchestra_library_piece_edit` (conductors, organizers, librarians) see the titles as links to the piece editor of the library (`LibraryService::pieceEditUrl()` of orchestra-library 0.16), whose back link and "Cancel" lead to the Program tab and show the project title |
-| Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the accepted participants. The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
+| Project → Participation | conductors (read), organizers | accepted, pending, declined, each a group that is closed until opened (since 0.39; the forms of a group return to `&orchestra_group=<status>#orchestra-participation-<status>`, which opens it again), with the last change and who entered it; since 0.59 a fourth, read-only group "Staff who don't play" (`#orchestra-participation-staff`) with name and role; organizers see the members' comments, write notes, change decisions, record the payments of the fee and export the participants ("Export participants (CSV)", until 0.58 "Export accepted participants (CSV)"). The number of a member's parts is shown as "3 parts". On phones the rows are compact (orchestra-core 0.15): name, then the last change and the parts on one line, then "Edit" with the comment, the note and the change |
 | Project → Assignments | everyone who may see the project | "By piece": parts with assigned members; conductors and organizers assign there, members only see it (no forms, history marks, warnings or PDF); "By member" (`&orchestra_assignments_view=members`): a read-only table with a row per member and a column per piece (`AssignmentMatrix`); in Parts assigned, the changed parts to inform the members about (see above) |
 | Project form | organizers | name, description, dates and registration deadline, staff with "Plays" (since 0.57, see [Rules](#rules)), questions, fee, payment deadline and bank details (in wp-admin: the WordPress editor with the same fields). The end date takes the start date while it is empty or earlier, and cannot be before it (`min`), so its date picker opens in the month of the project (`assets/orchestra-projects.js`, the plugin's only script, enqueued by the form and the project list; the server checks the dates too) |
 
@@ -527,13 +533,16 @@ after their name, explained below the last piece. It is created by orchestra-cor
 
 ## Participants export
 
-Organizers download the accepted participants of a project as a CSV file from the Participation
-tab (`admin-post.php?action=orchestra_projects_export_participants&project=ID`). It has one column
+Organizers download the accepted participants of a project and (since 0.59) the conductors and
+organizers of its staff who don't play (not in drafts, see [Rules](#rules)) as a CSV file from the
+Participation tab (`admin-post.php?action=orchestra_projects_export_participants&project=ID`). It has one column
 each for last name, first name and email address, then (since 0.43, with orchestra-members 0.22)
 the birth date and the age at the start of the project, then one per profile field of
 orchestra-members in their order; checkboxes are exported as "Yes" or "No"; then one per project field the project
 shows (since 0.41), the same way; then the member's comment and the organizers' note. Users without first and last name get their display name as last name. Rows are
-ordered by last and first name.
+ordered by last and first name. Staff who don't play are rows like the others, without marking;
+having no participation, their answers, fee, comment and note are empty, and they count in the
+choice lists (e.g. for catering).
 
 Below the participants, after an empty line, every choice list among the profile fields and the
 project fields gets a small table of its own (since 0.39; project fields since 0.41): the field's label and "Number", then each choice with the

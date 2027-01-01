@@ -72,6 +72,17 @@ final class StaffParticipationTest extends TestCase
         $this->assertSame(StaffParticipation::NONE, self::action(ProjectStatus::Preparation, false, true, null));
     }
 
+    public function testListsTheStaffWhoDontPlayWithTheParticipantsOnceTheProjectIsOpen(): void
+    {
+        $this->assertSame([], StaffParticipation::listedNotPlaying(ProjectStatus::Draft, [5, 6], []));
+        $this->assertSame([5, 6], StaffParticipation::listedNotPlaying(ProjectStatus::Open, [5, 6, 5], [1, 2]));
+        $this->assertSame(
+            [6],
+            StaffParticipation::listedNotPlaying(ProjectStatus::Completed, [5, 6], [1, 5]),
+            'staff who accepted before they were put on the staff are listed as participants already'
+        );
+    }
+
     private static function action(
         ProjectStatus $projectStatus,
         bool $plays,

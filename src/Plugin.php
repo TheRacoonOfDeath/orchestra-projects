@@ -350,7 +350,8 @@ final class Plugin
             $exportAvailable,
             $projectAnswers,
             $fees,
-            $newMembers
+            $newMembers,
+            $this->staff
         );
         $listView = new ProjectListView($this->projectRepository, $memberView, $participationView);
         $deletion = new ProjectDeletion($this->participations);
@@ -394,7 +395,14 @@ final class Plugin
         if ($exportAvailable) {
             (new ParticipantsExportController(
                 $this->projectRepository,
-                new ParticipantsExport($this->participations, $members, $projectAnswers, $birthDates, $fees)
+                new ParticipantsExport(
+                    $this->participations,
+                    $members,
+                    $projectAnswers,
+                    $birthDates,
+                    $fees,
+                    $this->staff
+                )
             ))->register();
         }
         (new AssignmentsPdfController(

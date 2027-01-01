@@ -277,9 +277,10 @@ final class PersonalData
             ],
             [
                 \__(
-                    'Organizers can download the profiles of the members who accepted a project, including the'
-                        . ' information they entered in their profile and their answers to the questions of the'
-                        . ' project, as a file to plan the project.',
+                    'Organizers can download the profiles of the members who accepted a project and of the'
+                        . ' conductors and organizers running it, including the information they entered in their'
+                        . ' profile and their answers to the questions of the project, as a file to plan the'
+                        . ' project.',
                     'orchestra-projects'
                 ),
             ],

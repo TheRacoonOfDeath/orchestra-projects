@@ -17,14 +17,18 @@ use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationStatus;
+use Orchestra\Projects\Participation\StaffParticipation;
+use Orchestra\Projects\Project\StaffRepository;
 
 /**
- * The accepted participants of a project as a table: last name, first name, email address, birth
- * date and age at the start of the project, one column per profile field, one per project field the
- * project shows, the fee with when it was marked as paid and verified (if the project has a fee), the
- * member's comment and the organizers' note. Below them, the number of
- * participants per answer of every choice list (e.g. 5 vegetarian, 3 vegan). Profile values,
- * answers, comments and notes are for organizers; the caller checks the capabilities.
+ * The accepted participants of a project and the conductors and organizers of its staff who don't
+ * play (they have no participation, so no answers, fee, comment or note) as a table: last name,
+ * first name, email address, birth date and age at the start of the project, one column per
+ * profile field, one per project field the project shows, the fee with when it was marked as paid
+ * and verified (if the project has a fee), the member's comment and the organizers' note. Below
+ * them, the number of participants per answer of every choice list (e.g. 5 vegetarian, 3 vegan).
+ * Profile values, answers, comments and notes are for organizers; the caller checks the
+ * capabilities.
  */
 final class ParticipantsExport
 {
@@ -37,18 +41,32 @@ final class ParticipantsExport
         private readonly ?ProjectAnswers $answers = null,
         private readonly bool $birthDates = false,
         private readonly ?FeeService $fees = null,
+        private readonly ?StaffRepository $staff = null,
     ) {
     }
 
     /**
-     * @return list<int> the accepted participants; deleted users are left out
+     * @return list<int> the accepted participants and the staff who don't play; deleted users are
+     *     left out
      */
-    public function userIds(int $projectId): array
+    public function userIds(Project $project): array
     {
-        return \array_values(\array_filter(\array_map(
+        $accepted = \array_values(\array_filter(\array_map(
             static fn (Participation $participation): ?int => $participation->userId,
-            $this->participations->forProject($projectId, ParticipationStatus::Accepted)
+            $this->participations->forProject($project->id, ParticipationStatus::Accepted)
         )));
+        if ($this->staff === null) {
+            return $accepted;
+        }
+
+        return [
+            ...$accepted,
+            ...StaffParticipation::listedNotPlaying(
+                $project->status,
+                $this->staff->notPlayingIds($project->id),
+                $accepted
+            ),
+        ];
     }
 
     /**

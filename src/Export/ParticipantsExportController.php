@@ -10,7 +10,7 @@ use Orchestra\Projects\Capabilities;
 use Orchestra\Projects\Project\ProjectRepository;
 
 /**
- * Downloads the accepted participants of a project as a CSV file
+ * Downloads the participants of a project (the accepted ones and the staff who don't play) as a CSV file
  * (admin-post.php?action=orchestra_projects_export_participants&project=ID).
  *
  * Like the library downloads, the export changes nothing and needs no nonce.
@@ -48,7 +48,7 @@ final class ParticipantsExportController
         }
 
         // The profiles are sensitive: export them only if every one of them may be read.
-        $userIds = $this->export->userIds($project->id);
+        $userIds = $this->export->userIds($project);
         foreach ($userIds as $userId) {
             if (!\current_user_can(MembersCapabilities::PROFILE_READ, $userId)) {
                 self::forbidden();

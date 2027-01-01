@@ -24,13 +24,16 @@ use Orchestra\Projects\Participation\Participation;
 use Orchestra\Projects\Participation\ParticipationRepository;
 use Orchestra\Projects\Participation\ParticipationRules;
 use Orchestra\Projects\Participation\ParticipationStatus;
+use Orchestra\Projects\Participation\StaffParticipation;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectStatus;
+use Orchestra\Projects\Project\StaffRepository;
 
 /**
  * Who accepted, declined or has not responded; organizers change decisions here. Every group can
  * be closed and opened and starts closed, because the lists are long. Inactive members are listed
- * only if they accepted, since that is the history of who took part.
+ * only if they accepted, since that is the history of who took part. The staff who don't play
+ * take part too and are listed in a group of their own, without decisions to change.
  */
 final class ParticipationView
 {
@@ -39,6 +42,9 @@ final class ParticipationView
      * return to it, so that it stays open after each change.
      */
     public const GROUP_PARAMETER = 'orchestra_group';
+
+    /** The group of the staff who don't play, in {@see self::GROUP_PARAMETER} and its anchor. */
+    private const STAFF_GROUP = 'staff';
 
     public function __construct(
         private readonly ParticipationRepository $participations,
@@ -49,6 +55,7 @@ final class ParticipationView
         private readonly ?ProjectAnswers $answers = null,
         private readonly ?FeeService $fees = null,
         private readonly ?NewMembers $newMembers = null,
+        private readonly ?StaffRepository $staff = null,
     ) {
     }
 
@@ -102,7 +109,8 @@ final class ParticipationView
     public function render(Project $project): string
     {
         $all = $this->listed($project);
-        if ($all === []) {
+        $staffNotPlaying = $this->staffNotPlaying($project, $all);
+        if ($all === [] && $staffNotPlaying === []) {
             return Html::empty($project->status === ProjectStatus::Draft
                 ? \__('Members are asked to respond when the project is opened.', 'orchestra-projects')
                 : \__('Nobody has been asked to respond.', 'orchestra-projects'));
@@ -139,7 +147,7 @@ final class ParticipationView
 
         $html = '<p class="orchestra-muted">' . \esc_html($this->summary($project)) . '</p>'
             . ($fee === null ? '' : self::paymentSummary($all))
-            . $this->exportButton($project, $all)
+            . $this->exportButton($project, $all, $staffNotPlaying)
             . '<div class="orchestra-aligned-tables orchestra-stack">';
         foreach ([ParticipationStatus::Accepted, ParticipationStatus::Open, ParticipationStatus::Declined] as $status) {
             $group = \array_values(\array_filter($all, static fn (Participation $p): bool => $p->status === $status));
@@ -227,8 +235,73 @@ final class ParticipationView
             }
             $html .= '</details>';
         }
+        if ($staffNotPlaying !== []) {
+            $html .= $this->staffGroup($project, $staffNotPlaying, $requested);
+        }
 
         return $html . '</div>';
+    }
+
+    /**
+     * The conductors and organizers of the project who don't play, with their role.
+     *
+     * @param list<int> $userIds
+     */
+    private function staffGroup(Project $project, array $userIds, string $requested): string
+    {
+        $conductors = $this->staff?->userIds($project->id, StaffRepository::CONDUCTOR) ?? [];
+        $organizers = $this->staff?->userIds($project->id, StaffRepository::ORGANIZER) ?? [];
+        \usort($userIds, fn (int $a, int $b): int => \strcasecmp($this->names->of($a), $this->names->of($b)));
+        $rows = [];
+        foreach ($userIds as $userId) {
+            $roles = [];
+            if (\in_array($userId, $conductors, true)) {
+                $roles[] = \__('Conductor', 'orchestra-projects');
+            }
+            if (\in_array($userId, $organizers, true)) {
+                $roles[] = \__('Organizer', 'orchestra-projects');
+            }
+            $rows[] = [
+                '<span class="orchestra-compact-title">' . \esc_html($this->names->of($userId)) . '</span>',
+                '<span class="orchestra-compact-meta">' . \esc_html(\implode(', ', $roles)) . '</span>',
+            ];
+        }
+
+        return '<details class="orchestra-group" id="orchestra-participation-' . self::STAFF_GROUP . '"'
+            . ($requested === self::STAFF_GROUP ? ' open' : '') . '><summary>'
+            . \esc_html__("Staff who don't play", 'orchestra-projects')
+            . ' <span class="orchestra-muted">(' . \count($rows) . ')</span></summary>'
+            . Html::table(
+                [\__('Member', 'orchestra-projects'), \__('Role', 'orchestra-projects')],
+                $rows,
+                '',
+                false,
+                true
+            )
+            . '</details>';
+    }
+
+    /**
+     * @param list<Participation> $all
+     * @return list<int>
+     */
+    private function staffNotPlaying(Project $project, array $all): array
+    {
+        if ($this->staff === null) {
+            return [];
+        }
+        $accepted = [];
+        foreach ($all as $participation) {
+            if ($participation->status === ParticipationStatus::Accepted && $participation->userId !== null) {
+                $accepted[] = $participation->userId;
+            }
+        }
+
+        return StaffParticipation::listedNotPlaying(
+            $project->status,
+            $this->staff->notPlayingIds($project->id),
+            $accepted
+        );
     }
 
     /**
@@ -394,20 +467,25 @@ final class ParticipationView
 
     /**
      * @param list<Participation> $all
+     * @param list<int> $staffNotPlaying
      */
-    private function exportButton(Project $project, array $all): string
+    private function exportButton(Project $project, array $all, array $staffNotPlaying): string
     {
         $accepted = \array_filter(
             $all,
             static fn (Participation $p): bool => $p->status === ParticipationStatus::Accepted
         );
-        if (!$this->exportAvailable || $accepted === [] || !\current_user_can(Capabilities::PARTICIPATION_EXPORT)) {
+        if (
+            !$this->exportAvailable
+            || ($accepted === [] && $staffNotPlaying === [])
+            || !\current_user_can(Capabilities::PARTICIPATION_EXPORT)
+        ) {
             return '';
         }
 
         return '<div class="orchestra-actions">' . Form::link(
             ParticipantsExportController::url($project->id),
-            \__('Export accepted participants (CSV)', 'orchestra-projects'),
+            \__('Export participants (CSV)', 'orchestra-projects'),
             'small'
         ) . '</div>';
     }

@@ -38,8 +38,10 @@ Part of the Orchestra plugin suite. Requires [orchestra-core](https://github.com
 - Participation: opening a project asks every active member, librarian, conductor and organizer who
   is not on the project's staff to accept or decline;
   the decision is final, organizers can change it. On the Participation tab, the accepted, pending
-  and declined members are groups that open with a click
-- Organizers export the accepted participants with their birth date, their age at the start of the
+  and declined members are groups that open with a click, followed by the conductors and organizers
+  of the project who don't play
+- Organizers export the accepted participants and the conductors and organizers of the project who
+  don't play with their birth date, their age at the start of the
   project (orchestra-members 0.22 or later), their profile fields and their answers to the project
   fields as a CSV file for Excel; below them, every choice list is counted (e.g. "vegetarian
   5, vegan 3")

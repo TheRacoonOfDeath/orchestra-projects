@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-projects\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 00:31+0100\n"
+"POT-Creation-Date: 2027-01-01 14:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -155,9 +155,9 @@ msgstr ""
 msgid "Questions"
 msgstr ""
 
-#: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:181
-#: src/Privacy/PersonalData.php:317 src/Ui/MemberProjectView.php:292
-#: src/Ui/ParticipationView.php:176 src/Ui/ProjectFormView.php:265
+#: src/Admin/ProjectEditor.php:48 src/Export/ParticipantsExport.php:199
+#: src/Privacy/PersonalData.php:318 src/Ui/MemberProjectView.php:292
+#: src/Ui/ParticipationView.php:184 src/Ui/ProjectFormView.php:265
 #: src/Ui/ProjectView.php:239
 msgid "Fee"
 msgstr ""
@@ -168,7 +168,7 @@ msgstr ""
 
 #: src/Admin/ProjectsPage.php:71 src/Admin/ProjectsPage.php:72
 #: src/Admin/ProjectsPage.php:85 src/Admin/ProjectsPage.php:159
-#: src/Plugin.php:465 src/Project/ProjectPostType.php:53
+#: src/Plugin.php:473 src/Project/ProjectPostType.php:53
 msgid "Projects"
 msgstr ""
 
@@ -569,7 +569,8 @@ msgid "Assignments: %s"
 msgstr ""
 
 #: src/Export/AssignmentsPdf.php:132 src/Ui/AssignmentsView.php:212
-#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:161
+#: src/Ui/PartChangesView.php:131 src/Ui/ParticipationView.php:169
+#: src/Ui/ParticipationView.php:275
 msgid "Member"
 msgstr ""
 
@@ -577,7 +578,7 @@ msgstr ""
 msgid "Parts by member"
 msgstr ""
 
-#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:163
+#: src/Export/AssignmentsPdfController.php:73 src/Ui/ParticipationView.php:171
 #: src/Ui/ProgramView.php:129 src/Ui/ProjectView.php:102
 msgid "Assignments"
 msgstr ""
@@ -589,58 +590,58 @@ msgctxt "CSV column separator"
 msgid ","
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:74 src/Ui/ParticipationView.php:301
+#: src/Export/ParticipantsExport.php:92 src/Ui/ParticipationView.php:374
 msgid "member chooses"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:172
+#: src/Export/ParticipantsExport.php:190
 msgid "Last name"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:173
+#: src/Export/ParticipantsExport.php:191
 msgid "First name"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:174
+#: src/Export/ParticipantsExport.php:192
 msgid "Email address"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:176
+#: src/Export/ParticipantsExport.php:194
 msgid "Age at project start"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:176
+#: src/Export/ParticipantsExport.php:194
 msgid "Birth date"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:182 src/Privacy/PersonalData.php:322
+#: src/Export/ParticipantsExport.php:200 src/Privacy/PersonalData.php:323
 msgid "Marked as paid"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:183 src/Privacy/PersonalData.php:324
+#: src/Export/ParticipantsExport.php:201 src/Privacy/PersonalData.php:325
 #: src/Ui/MemberProjectView.php:277
 msgid "Payment verified"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:185
+#: src/Export/ParticipantsExport.php:203
 msgid "Comment"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:186 src/Privacy/PersonalData.php:117
+#: src/Export/ParticipantsExport.php:204 src/Privacy/PersonalData.php:117
 msgid "Organizer note"
 msgstr ""
 
 #. translators: PHP date format of dates in the participants export, which Excel reads as dates
-#: src/Export/ParticipantsExport.php:233
+#: src/Export/ParticipantsExport.php:251
 msgctxt "CSV date format"
 msgid "Y-m-d"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:277
+#: src/Export/ParticipantsExport.php:295
 msgid "Number"
 msgstr ""
 
-#: src/Export/ParticipantsExport.php:282
+#: src/Export/ParticipantsExport.php:300
 msgid "No answer"
 msgstr ""
 
@@ -908,19 +909,19 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
-#: src/Plugin.php:457
+#: src/Plugin.php:465
 msgid "Plan projects, respond to them and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:460
+#: src/Plugin.php:468
 msgid "Plan projects: program, participation, parts and seating."
 msgstr ""
 
-#: src/Plugin.php:461
+#: src/Plugin.php:469
 msgid "Respond to projects, see your parts and download your sheet music."
 msgstr ""
 
-#: src/Plugin.php:490
+#: src/Plugin.php:498
 msgid "Orchestra Projects requires Orchestra Core 0.24 or later to be active."
 msgstr ""
 
@@ -971,15 +972,15 @@ msgstr ""
 msgid "Projects you run"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:178
+#: src/Privacy/PersonalData.php:178 src/Ui/ParticipationView.php:275
 msgid "Role"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:180
+#: src/Privacy/PersonalData.php:180 src/Ui/ParticipationView.php:259
 msgid "Conductor"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:181
+#: src/Privacy/PersonalData.php:181 src/Ui/ParticipationView.php:262
 msgid "Organizer"
 msgstr ""
 
@@ -1042,12 +1043,13 @@ msgstr ""
 
 #: src/Privacy/PersonalData.php:280
 msgid ""
-"Organizers can download the profiles of the members who accepted a project, "
-"including the information they entered in their profile and their answers to "
-"the questions of the project, as a file to plan the project."
+"Organizers can download the profiles of the members who accepted a project "
+"and of the conductors and organizers running it, including the information "
+"they entered in their profile and their answers to the questions of the "
+"project, as a file to plan the project."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:288
+#: src/Privacy/PersonalData.php:289
 msgid ""
 "This history is kept after members leave, based on the legitimate interest "
 "of the orchestra in its history, and no longer shows their name once their "
@@ -1055,7 +1057,7 @@ msgid ""
 "once."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:299
+#: src/Privacy/PersonalData.php:300
 msgid "Orchestra Projects"
 msgstr ""
 
@@ -1579,59 +1581,59 @@ msgid "No email: turned off in the profile"
 msgstr ""
 
 #. translators: 1: number accepted, 2: number declined, 3: number pending
-#: src/Ui/ParticipationView.php:67
+#: src/Ui/ParticipationView.php:74
 #, php-format
 msgid "%1$d accepted, %2$d declined, %3$d pending"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:87
+#: src/Ui/ParticipationView.php:94
 msgid ""
 "Nobody has accepted yet. Everyone who registers for the project is listed "
 "here."
 msgstr ""
 
 #. translators: %d: number of people
-#: src/Ui/ParticipationView.php:95
+#: src/Ui/ParticipationView.php:102
 #, php-format
 msgid "%d person has accepted."
 msgid_plural "%d people have accepted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ui/ParticipationView.php:107
+#: src/Ui/ParticipationView.php:115
 msgid "Members are asked to respond when the project is opened."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:108
+#: src/Ui/ParticipationView.php:116
 msgid "Nobody has been asked to respond."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:155
+#: src/Ui/ParticipationView.php:163
 msgid "Nobody"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:162
+#: src/Ui/ParticipationView.php:170
 msgid "Last change"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:168
+#: src/Ui/ParticipationView.php:176
 msgid "Select"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:172
+#: src/Ui/ParticipationView.php:180
 msgid "Answers"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:180
+#: src/Ui/ParticipationView.php:188
 msgid "Comment and note"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:181 src/Ui/ParticipationView.php:530
+#: src/Ui/ParticipationView.php:189 src/Ui/ParticipationView.php:608
 msgid "Change"
 msgstr ""
 
 #. translators: %d: number of parts the member plays in the project
-#: src/Ui/ParticipationView.php:193
+#: src/Ui/ParticipationView.php:201
 #, php-format
 msgid "%d part"
 msgid_plural "%d parts"
@@ -1639,115 +1641,119 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: member name
-#: src/Ui/ParticipationView.php:201
+#: src/Ui/ParticipationView.php:209
 #, php-format
 msgid "Select %s"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:218 src/Ui/ProjectView.php:149
+#: src/Ui/ParticipationView.php:226 src/Ui/ProjectView.php:149
 msgid "Edit"
 msgstr ""
 
+#: src/Ui/ParticipationView.php:272
+msgid "Staff who don't play"
+msgstr ""
+
 #. translators: 1: number of answered questions, 2: number of questions
-#: src/Ui/ParticipationView.php:258
+#: src/Ui/ParticipationView.php:331
 #, php-format
 msgid "%1$d of %2$d answered"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:261
+#: src/Ui/ParticipationView.php:334
 msgid "Required missing"
 msgstr ""
 
 #. translators: 1: number marked as paid, 2: number of accepted participants, 3: number verified
-#: src/Ui/ParticipationView.php:284
+#: src/Ui/ParticipationView.php:357
 #, php-format
 msgid "Fee: %1$d of %2$d marked as paid, %3$d verified"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:305 src/Ui/ParticipationView.php:344
+#: src/Ui/ParticipationView.php:378 src/Ui/ParticipationView.php:417
 msgid "Not paid"
 msgstr ""
 
 #. translators: %s: date
-#: src/Ui/ParticipationView.php:309
+#: src/Ui/ParticipationView.php:382
 #, php-format
 msgid "Marked as paid on %s"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:313
+#: src/Ui/ParticipationView.php:386
 msgid "Verified"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:331
+#: src/Ui/ParticipationView.php:404
 msgid "Paid fee"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:336
+#: src/Ui/ParticipationView.php:409
 msgid "Mark as paid"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:338
+#: src/Ui/ParticipationView.php:411
 msgid "Verify"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:351
+#: src/Ui/ParticipationView.php:424
 msgid "Undo verification"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:410
-msgid "Export accepted participants (CSV)"
+#: src/Ui/ParticipationView.php:488
+msgid "Export participants (CSV)"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:440
+#: src/Ui/ParticipationView.php:518
 msgid ""
 "Selected members who are no longer accepted lose their parts in this "
 "project. Continue?"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:455
+#: src/Ui/ParticipationView.php:533
 msgid "Selected:"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:456 src/Ui/ParticipationView.php:528
+#: src/Ui/ParticipationView.php:534 src/Ui/ParticipationView.php:606
 msgid "New status"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:458
+#: src/Ui/ParticipationView.php:536
 msgid "Change selected"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:474
+#: src/Ui/ParticipationView.php:552
 msgid "No comment"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:481
+#: src/Ui/ParticipationView.php:559
 msgid "Add a note"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:482
+#: src/Ui/ParticipationView.php:560
 msgid "Note:"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:491
+#: src/Ui/ParticipationView.php:569
 msgid "Note for the organizers"
 msgstr ""
 
-#: src/Ui/ParticipationView.php:493
+#: src/Ui/ParticipationView.php:571
 msgid "Only organizers see the note."
 msgstr ""
 
-#: src/Ui/ParticipationView.php:494
+#: src/Ui/ParticipationView.php:572
 msgid "Save note"
 msgstr ""
 
 #. translators: %d: number of assignments
-#: src/Ui/ParticipationView.php:513
+#: src/Ui/ParticipationView.php:591
 #, php-format
 msgid "The member's %d assignments in this project will be removed. Continue?"
 msgstr ""
 
 #. translators: %s: name of the organizer
-#: src/Ui/ParticipationView.php:549
+#: src/Ui/ParticipationView.php:627
 #, php-format
 msgid "entered by %s"
 msgstr ""
